@@ -3,23 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>행사전문 스탭 원라인™ | 대한민국 No.1 행사 전문인력 파견 & 물품 렌탈</title>
-  
+  <title>프라이스원 (PriceOne) | 쿠팡 · 네이버 · 주요 쇼핑몰 체감 최저가 통합 비교</title>
+
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Since 2014, 전국 6,000+ 스탭 인프라와 15년차 이벤트 전문 PD가 이끄는 대한민국 대표 행사 전문인력 파견 파트너. 운영스탭, 의전도우미, 리에종/통역, 행사물품 렌탈, 실시간 견적 계산기 제공.">
-  <meta name="keywords" content="스탭원라인, 행사스탭, 행사인력파견, 의전도우미, 통역스탭, 리에종, 행사물품렌탈, 행사대행, 단기알바섭외, 세미나스탭, 축제스탭, 박람회도우미, 진행팀장파견">
-  <meta name="author" content="주식회사 스탭원라인 (하나로이엔에스)">
-  
-  <!-- Open Graph / SNS -->
+  <meta name="description" content="쿠팡 로켓와우, 네이버플러스 멤버십 적립금, 11번가, G마켓, SSG, 알리익스프레스까지! 배송비·카드할인·적립 포인트를 모두 반영한 진짜 '체감 실구매가'와 90일 시세 추이를 한눈에 비교하세요.">
+  <meta name="keywords" content="가격비교, 쿠팡 네이버 가격비교, 최저가 검색, 체감가 계산기, 로켓와우, 네이버플러스멤버십, 다나와, 11번가, G마켓, 알리익스프레스, 역대최저가">
+  <meta name="author" content="PriceOne">
+
+  <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="행사전문 스탭 원라인™ (STAFF-ONE)">
-  <meta property="og:description" content="섭외 계약, 출결 관리, 현장 팀장 인솔부터 정산까지! 전국 6,000여 명의 행사 전문인력 파견 파트너 스탭원라인">
+  <meta property="og:title" content="프라이스원 (PriceOne) - 쿠팡·네이버·쇼핑몰 통합 체감 최저가 비교">
+  <meta property="og:description" content="표면 가격에 속지 마세요! 멤버십 적립금·카드 즉시할인·배송비까지 계산한 진짜 최저가 쇼핑 플랫폼">
   <meta property="og:url" content="https://ittechkjh.github.io/staff-one/">
-  <meta property="og:image" content="https://storage.googleapis.com/cr-resource/image/74ec5edb3e123c0444adfcb38c675844/1489152/650/2edc655eb2c99fe00ab359d03456e6c2.jpg?_1792228494">
-  
-  <!-- Pretendard Font -->
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- Pretendard Variable Font -->
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-  
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -27,1581 +28,706 @@
       darkMode: 'class',
       theme: {
         extend: {
-          colors: {
-            brand: {
-              navy: '#090d16',
-              card: '#0f172a',
-              blue: '#3b82f6',
-              amber: '#f59e0b',
-              yellow: '#facc15',
-            }
+          fontFamily: {
+            sans: ['Pretendard Variable', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif']
           }
         }
       }
-    }
+    };
   </script>
-  
+
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  
-  <!-- Custom CSS -->
+
+  <!-- Custom Styles -->
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="bg-[#090d16] text-slate-100 font-sans antialiased selection:bg-amber-500 selection:text-black keep-all">
+<body class="min-h-screen flex flex-col">
 
   <!-- ==========================================================================
-       1. GLOBAL HEADER & NAVIGATION
+       1. STICKY HEADER
        ========================================================================== -->
-  <header class="fixed top-0 left-0 right-0 z-50 glass-header transition-all duration-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      
-      <!-- Logo -->
-      <a href="#" class="flex items-center gap-3 group flex-shrink-0">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center font-black text-black text-xl shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform flex-shrink-0">
-          S1
+  <header class="sticky top-0 z-40 sticky-glass-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 flex-shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-slate-900 flex items-center justify-center text-white font-black text-sm shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform">
+          <span class="text-emerald-400">P</span>1
         </div>
         <div>
-          <span class="text-xl font-extrabold tracking-tight text-white flex items-center gap-1.5 whitespace-nowrap">
-            STAFF ONELINE
-            <span class="text-xs px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-semibold border border-amber-500/30">™</span>
-          </span>
-          <p class="text-[11px] text-slate-400 font-medium tracking-wider whitespace-nowrap">행사 전문인력 파견 파트너</p>
+          <div class="flex items-center gap-1.5">
+            <span class="text-lg font-black tracking-tight text-slate-900 dark:text-white">프라이스원</span>
+            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded-md bg-blue-600/10 text-blue-600 dark:text-blue-400 text-[10px] font-extrabold">PriceOne</span>
+          </div>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold leading-none">쿠팡 · 네이버 · 오픈마켓 체감 최저가 비교</p>
         </div>
       </a>
 
-      <!-- Desktop Nav -->
-      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-300 whitespace-nowrap">
-        <a href="#strengths" class="hover:text-amber-400 transition-colors">스탭원라인 강점</a>
-        <a href="#services" class="hover:text-amber-400 transition-colors">파견분야</a>
-        <a href="#rental" class="hover:text-amber-400 transition-colors">운영물품 렌탈</a>
-        <a href="#portfolio" class="hover:text-amber-400 transition-colors">행사사례</a>
-        <a href="#calculator" class="hover:text-amber-400 transition-colors flex items-center gap-1 text-amber-400 font-semibold">
-          <i data-lucide="calculator" class="w-4 h-4"></i> 실시간 견적계산기
+      <!-- Quick Anchor Nav (Desktop) -->
+      <nav class="hidden md:flex items-center gap-6 text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-300">
+        <a href="#catalog-section" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">통합 최저가 비교</a>
+        <a href="#direct-hub-section" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">쇼핑몰 원클릭 검색</a>
+        <a href="#calculator-section" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors flex items-center gap-1 text-blue-600 dark:text-blue-400">
+          <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
+          <span>실구매가 계산기</span>
         </a>
-        <a href="#guide" class="hover:text-amber-400 transition-colors">섭외안내</a>
-        <a href="#contact" class="hover:text-amber-400 transition-colors">섭외문의</a>
+        <a href="#guide-section" class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors">최저가 쇼핑 팁</a>
       </nav>
 
-      <!-- Header CTA -->
-      <div class="hidden sm:flex items-center gap-3 flex-shrink-0">
-        <a href="tel:01088270486" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-slate-200 text-xs font-semibold transition-all whitespace-nowrap">
-          <i data-lucide="phone-call" class="w-3.5 h-3.5 text-amber-400 flex-shrink-0"></i>
-          <span>김용 실장 010-8827-0486</span>
-        </a>
-        <a href="#contact" class="btn-primary px-4 py-2 rounded-xl text-xs flex items-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="send" class="w-3.5 h-3.5"></i>
-          <span>빠른 견적 문의</span>
-        </a>
-      </div>
+      <!-- Utility Actions -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <!-- API Settings -->
+        <button id="btn-open-api-modal" type="button"
+          class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-500 text-xs font-bold flex items-center gap-1.5 transition-colors"
+          title="실시간 네이버 쇼핑 API 연동 설정">
+          <span id="api-active-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span class="hidden sm:inline">실시간 API</span>
+          <i data-lucide="sliders" class="w-3.5 h-3.5 text-slate-500"></i>
+        </button>
 
-      <!-- Mobile Menu Toggle Button -->
-      <button id="mobile-menu-btn" class="lg:hidden p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-white" aria-label="메뉴 열기">
-        <i data-lucide="menu" class="w-6 h-6"></i>
-      </button>
+        <!-- Wishlist Drawer Button -->
+        <button id="btn-open-wishlist" type="button"
+          class="relative px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-rose-400 text-xs font-bold flex items-center gap-1.5 transition-colors"
+          title="찜한 관심상품">
+          <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500"></i>
+          <span class="hidden sm:inline">관심상품</span>
+          <span id="wishlist-count-badge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px] font-black tabular-nums">0</span>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button id="btn-theme-toggle" type="button"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-500 text-slate-600 dark:text-slate-300 transition-colors"
+          aria-label="다크 모드 전환" title="라이트/다크 테마 전환">
+          <i data-lucide="sun-moon" class="w-4 h-4"></i>
+        </button>
+      </div>
 
     </div>
   </header>
 
-  <!-- Mobile Drawer Backdrop & Menu -->
-  <div id="mobile-backdrop" class="fixed inset-0 bg-black/70 z-50 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300"></div>
-  <aside id="mobile-drawer" class="fixed top-0 right-0 bottom-0 w-80 max-w-[85vw] bg-slate-900 border-l border-slate-800 z-50 p-6 flex flex-col justify-between transform translate-x-full transition-transform duration-300 ease-in-out">
-    <div>
-      <div class="flex items-center justify-between pb-6 border-b border-slate-800">
-        <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-lg bg-amber-500 flex items-center justify-center font-bold text-black text-sm">S1</div>
-          <span class="font-bold text-white text-base">스탭 원라인™</span>
-        </div>
-        <button id="mobile-menu-close" class="p-2 text-slate-400 hover:text-white" aria-label="메뉴 닫기">
-          <i data-lucide="x" class="w-6 h-6"></i>
-        </button>
-      </div>
+  <main class="flex-1">
 
-      <nav class="flex flex-col gap-4 mt-6 text-base font-medium text-slate-300">
-        <a href="#strengths" class="mobile-nav-link py-2 hover:text-amber-400 flex items-center gap-3">
-          <i data-lucide="shield-check" class="w-5 h-5 text-amber-400"></i> 스탭원라인 강점
-        </a>
-        <a href="#services" class="mobile-nav-link py-2 hover:text-amber-400 flex items-center gap-3">
-          <i data-lucide="users" class="w-5 h-5 text-blue-400"></i> 파견분야
-        </a>
-        <a href="#rental" class="mobile-nav-link py-2 hover:text-amber-400 flex items-center gap-3">
-          <i data-lucide="radio" class="w-5 h-5 text-emerald-400"></i> 운영물품 렌탈
-        </a>
-        <a href="#portfolio" class="mobile-nav-link py-2 hover:text-amber-400 flex items-center gap-3">
-          <i data-lucide="calendar-check" class="w-5 h-5 text-purple-400"></i> 행사사례
-        </a>
-        <a href="#calculator" class="mobile-nav-link py-2 hover:text-amber-400 flex items-center gap-3 font-semibold text-amber-300">
-          <i data-lucide="calculator" class="w-5 h-5 text-amber-400"></i> 실시간 견적계산기
-        </a>
-        <a href="#guide" class="mobile-nav-link py-2 hover:text-amber-400 flex items-center gap-3">
-          <i data-lucide="book-open" class="w-5 h-5 text-cyan-400"></i> 섭외안내 & 프로세스
-        </a>
-        <a href="#contact" class="mobile-nav-link py-2 hover:text-amber-400 flex items-center gap-3">
-          <i data-lucide="mail" class="w-5 h-5 text-rose-400"></i> 견적 상담문의
-        </a>
-      </nav>
-    </div>
-
-    <div class="pt-6 border-t border-slate-800 space-y-3">
-      <a href="tel:01088270486" class="w-full py-3 rounded-xl bg-slate-800 text-white font-semibold flex items-center justify-center gap-2 border border-slate-700">
-        <i data-lucide="phone" class="w-4 h-4 text-amber-400"></i> 010-8827-0486
-      </a>
-      <a href="#contact" class="mobile-nav-link w-full py-3 rounded-xl btn-primary font-bold flex items-center justify-center gap-2 text-black">
-        <i data-lucide="send" class="w-4 h-4"></i> 온라인 견적 문의
-      </a>
-    </div>
-  </aside>
-
-  <main>
     <!-- ==========================================================================
-         2. HERO SECTION
+         2. HERO SEARCH & PERSONALIZED MEMBERSHIP BENEFIT FILTER
          ========================================================================== -->
-    <section class="relative pt-32 pb-20 md:pt-44 md:pb-32 overflow-hidden">
-      <!-- Glow Gradients -->
-      <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-blue-600/20 to-amber-500/15 rounded-full blur-[120px] -z-10 pointer-events-none"></div>
+    <section class="relative pt-8 pb-10 sm:pt-12 sm:pb-12 border-b border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-b from-blue-50/70 via-white to-slate-50 dark:from-slate-900 dark:via-[#090d16] dark:to-[#090d16]">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
 
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        
-        <!-- Top Badge -->
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-pill text-xs sm:text-sm font-medium text-amber-300 mb-6 border border-amber-500/20 shadow-inner">
-          <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping flex-shrink-0"></span>
-          <span class="whitespace-nowrap">Since 2014 • 대한민국 No.1 행사 전문인력 파견 파트너</span>
+        <!-- Title Copy -->
+        <div class="text-center max-w-3xl mx-auto mb-7">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-600/10 text-blue-700 dark:text-blue-300 border border-blue-500/20 text-xs font-extrabold mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+            <span>쿠팡 · 네이버 · 11번가 · G마켓 · SSG · 알리 통합 분석</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl lg:text-[42px] font-black tracking-tight leading-tight text-slate-900 dark:text-white">
+            표시 가격에 속지 마세요,<br>
+            <span class="text-blue-600 dark:text-blue-400">배송비·멤버십 적립 포함 진짜 최저가</span>를 찾습니다
+          </h1>
+          <p class="mt-3 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+            내가 보유한 <strong>쿠팡 와우 · 네이버플러스 멤버십 · 카드 즉시할인</strong>을 켜고 끄면 쇼핑몰 순위가 실시간으로 재계산됩니다.
+          </p>
         </div>
 
-        <!-- Main Headline -->
-        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-snug sm:leading-tight text-white max-w-4xl mx-auto">
-          성공적인 행사의 완벽한 파트너,<br>
-          <span class="gradient-accent">스탭 원라인™</span>이 책임집니다.
-        </h1>
+        <!-- Unified Search Box -->
+        <form id="main-search-form" class="relative max-w-3xl mx-auto">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-2xl bg-white dark:bg-slate-900 border-2 border-blue-600/80 shadow-xl shadow-blue-600/10">
+            <div class="flex items-center flex-1 gap-2.5 px-3 py-1.5">
+              <i data-lucide="search" class="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0"></i>
+              <input
+                id="main-search-input"
+                type="text"
+                autocomplete="off"
+                placeholder="비교할 상품명·모델명 입력 (예: 에어팟 프로 2, 삼다수 2L, 로보락 S8, 신라면)"
+                class="w-full bg-transparent text-sm sm:text-base font-semibold text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none"
+              />
+              <button id="btn-clear-search" type="button" class="hidden p-1 text-slate-400 hover:text-slate-600" aria-label="검색어 지우기">
+                <i data-lucide="x-circle" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="flex items-center gap-1.5 px-1 sm:px-0">
+              <button type="submit"
+                class="flex-1 sm:flex-initial px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-extrabold transition-colors whitespace-nowrap">
+                최저가 비교
+              </button>
+              <button id="btn-open-coupang-naver" type="button"
+                class="px-3.5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-extrabold transition-colors whitespace-nowrap flex items-center gap-1"
+                title="현재 검색어로 쿠팡과 네이버쇼핑 최저가순 탭을 동시에 엽니다">
+                <span>쿠팡+네이버 동시열기</span>
+                <i data-lucide="layers" class="w-3.5 h-3.5 text-blue-600"></i>
+              </button>
+            </div>
+          </div>
+        </form>
 
-        <!-- Subheadline -->
-        <p class="mt-6 text-base sm:text-lg lg:text-xl text-slate-300 max-w-2xl mx-auto leading-relaxed font-normal">
-          스탭 섭외 계약부터 출결 관리, 현장 진행팀장 인솔, 정산까지!<br class="hidden sm:inline">
-          <strong class="text-white font-semibold">6,000여 명의 전국 스탭 네트워크</strong>와 <strong class="text-white font-semibold">15년차 이벤트 전문 PD</strong>의 노하우로 한 번에 편하게 준비하세요.
-        </p>
-
-        <!-- CTA Buttons -->
-        <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <a href="#calculator" class="w-full sm:w-auto btn-primary px-8 py-4 rounded-2xl text-base flex items-center justify-center gap-3">
-            <i data-lucide="calculator" class="w-5 h-5"></i>
-            <span>실시간 예상 견적 계산하기</span>
-          </a>
-          <a href="tel:01088270486" class="w-full sm:w-auto btn-secondary px-8 py-4 rounded-2xl text-base flex items-center justify-center gap-3">
-            <i data-lucide="phone-call" class="w-5 h-5 text-amber-400"></i>
-            <span>전화 직통 상담 (김용 실장)</span>
-          </a>
+        <!-- Trending Keywords -->
+        <div class="max-w-3xl mx-auto mt-3.5 flex flex-wrap items-center gap-2 py-1">
+          <span class="text-[11px] font-extrabold text-slate-400 flex-shrink-0">인기 검색:</span>
+          <div id="trending-keywords-strip" class="flex flex-wrap items-center gap-1.5"></div>
+          <span id="live-api-status-pill" class="hidden ml-auto px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[11px] font-extrabold flex-shrink-0"></span>
         </div>
 
-        <!-- Live Trust Counters -->
-        <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 max-w-4xl mx-auto text-left">
-          
-          <div class="glass-card p-5 sm:p-6 border-slate-800/80">
-            <div class="flex items-center gap-2.5 mb-2">
-              <div class="p-2 rounded-xl bg-amber-500/10 text-amber-400 flex-shrink-0">
-                <i data-lucide="award" class="w-4 h-4"></i>
-              </div>
-              <span class="text-xs text-slate-400 font-medium whitespace-nowrap">누적 수행 실적</span>
+        <!-- Personalized Benefit Filter Bar (Killer Feature!) -->
+        <div class="max-w-3xl mx-auto mt-5 p-3.5 sm:p-4 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-1.5 text-xs font-extrabold text-slate-700 dark:text-slate-200">
+              <i data-lucide="sparkles" class="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0"></i>
+              <span>내 쇼핑 혜택 맞춤 반영 <span class="text-[11px] font-normal text-slate-400">(클릭 시 체감가 즉시 재계산)</span></span>
             </div>
-            <div class="text-2xl sm:text-3xl font-black text-white whitespace-nowrap">1,800<span class="text-amber-400">+</span> <span class="text-sm font-normal text-slate-400">건</span></div>
-            <p class="text-[11px] text-slate-500 mt-1 whitespace-nowrap">대형 국제행사·컨벤션·페스티벌</p>
-          </div>
-
-          <div class="glass-card p-5 sm:p-6 border-slate-800/80">
-            <div class="flex items-center gap-2.5 mb-2">
-              <div class="p-2 rounded-xl bg-blue-500/10 text-blue-400 flex-shrink-0">
-                <i data-lucide="users" class="w-4 h-4"></i>
-              </div>
-              <span class="text-xs text-slate-400 font-medium whitespace-nowrap">전국 스탭 인프라</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="chip-coupang-wow" type="button" class="benefit-chip active-coupang">
+                <span class="chip-indicator font-black">✓</span>
+                <span>🚀 쿠팡 와우 멤버십</span>
+              </button>
+              <button id="chip-naver-plus" type="button" class="benefit-chip active-naver">
+                <span class="chip-indicator font-black">✓</span>
+                <span>💚 네이버플러스 적립(+4%)</span>
+              </button>
+              <button id="chip-card-discount" type="button" class="benefit-chip active">
+                <span class="chip-indicator font-black">✓</span>
+                <span>💳 카드 즉시할인 반영</span>
+              </button>
+              <button id="chip-include-shipping" type="button" class="benefit-chip active">
+                <span class="chip-indicator font-black">✓</span>
+                <span>📦 배송비 포함 비교</span>
+              </button>
             </div>
-            <div class="text-2xl sm:text-3xl font-black text-white whitespace-nowrap">6,000<span class="text-blue-400">+</span> <span class="text-sm font-normal text-slate-400">명</span></div>
-            <p class="text-[11px] text-slate-500 mt-1 whitespace-nowrap">24시간 상시대기 & 긴급대체</p>
           </div>
-
-          <div class="glass-card p-5 sm:p-6 border-slate-800/80">
-            <div class="flex items-center gap-2.5 mb-2">
-              <div class="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 flex-shrink-0">
-                <i data-lucide="user-check" class="w-4 h-4"></i>
-              </div>
-              <span class="text-xs text-slate-400 font-medium whitespace-nowrap">진행팀장 파견</span>
-            </div>
-            <div class="text-2xl sm:text-3xl font-black text-white whitespace-nowrap">100<span class="text-emerald-400">%</span> <span class="text-sm font-normal text-slate-400">원칙</span></div>
-            <p class="text-[11px] text-slate-500 mt-1 whitespace-nowrap">관리자급 팀 리더 동행 인솔</p>
-          </div>
-
-          <div class="glass-card p-5 sm:p-6 border-slate-800/80">
-            <div class="flex items-center gap-2.5 mb-2">
-              <div class="p-2 rounded-xl bg-purple-500/10 text-purple-400 flex-shrink-0">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
-              </div>
-              <span class="text-xs text-slate-400 font-medium whitespace-nowrap">이벤트 전문가</span>
-            </div>
-            <div class="text-2xl sm:text-3xl font-black text-white whitespace-nowrap">15<span class="text-purple-400">년</span> <span class="text-sm font-normal text-slate-400">경력</span></div>
-            <p class="text-[11px] text-slate-500 mt-1 whitespace-nowrap">실제 이벤트 총괄 운영PD 직영</p>
-          </div>
-
         </div>
 
       </div>
     </section>
 
     <!-- ==========================================================================
-         3. 3 CORE STRENGTHS (스탭 원라인 3대 특장점)
+         3. ONE-CLICK MULTI-MALL DIRECT SEARCH LAUNCHER & MARKET PULSE
          ========================================================================== -->
-    <section id="strengths" class="py-20 bg-slate-950/60 relative border-t border-b border-slate-900">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-3xl mx-auto mb-16">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full badge-blue text-xs font-semibold uppercase tracking-wider mb-3">
-            Why Staff-One
+    <section id="direct-hub-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <!-- One-Click Mall Direct Search Strip -->
+      <div class="surface-card p-4 mb-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 text-xs font-extrabold text-slate-700 dark:text-slate-200 flex-shrink-0">
+            <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[10px]">원클릭 검색</span>
+            <span id="launcher-keyword-label" class="text-blue-600 dark:text-blue-400">"에어팟 프로 2"</span>
+            <span class="text-slate-500 dark:text-slate-400 font-semibold">8대 쇼핑몰 실시간 최저가순 바로가기:</span>
           </div>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-            단순 인력 공급이 아닌,<br>
-            <span class="gradient-text">현장을 책임지는 차별화된 시스템</span>
-          </h2>
-          <p class="mt-4 text-slate-400 text-sm sm:text-base">
-            클라이언트의 행사 당일 부담을 제로(Zero)로 만들어 드리는 스탭 원라인만의 3대 약속
-          </p>
+          <div id="direct-mall-launcher" class="flex flex-wrap items-center gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Real-time Market Winner Pulse Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+        <div class="surface-card p-4 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">현재 쿠팡 최저가 우세</span>
+            <strong id="stat-coupang-wins" class="text-lg sm:text-xl font-black text-rose-600 dark:text-rose-400 tabular-nums">0개 상품</strong>
+          </div>
+          <span class="mall-badge mall-coupang">쿠팡 1위</span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-          
-          <!-- Pillar 1: 진행팀장 파견제 -->
-          <div class="glass-card p-7 sm:p-8 relative flex flex-col justify-between group">
-            <div class="absolute -top-3.5 left-8 px-3 py-1 rounded-full bg-amber-500 text-black text-xs font-black shadow-md whitespace-nowrap">
-              CORE 01
-            </div>
-            <div>
-              <div class="w-14 h-14 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <i data-lucide="user-check" class="w-7 h-7"></i>
-              </div>
-              <h3 class="text-xl font-bold text-white mb-3">진행팀장(관리자급) 기본 파견 원칙</h3>
-              <p class="text-slate-400 text-sm leading-relaxed mb-4">
-                각 현장마다 스탭들을 직접 인솔하고, 포지션 로테이션 및 휴게시간 관리, 돌발 상황 대처까지 도맡는 <strong class="text-slate-200">업무 책임자 팀리더(팀장급 스탭)</strong>를 함께 파견합니다.
-              </p>
-            </div>
-            <div class="pt-4 border-t border-slate-800/80 text-xs text-amber-400/90 font-medium flex items-center gap-1.5">
-              <i data-lucide="check-circle-2" class="w-4 h-4 flex-shrink-0"></i> <span>클라이언트의 현장 스탭 통제 부담 완전 해소</span>
-            </div>
+        <div class="surface-card p-4 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">현재 네이버 체감가 우세</span>
+            <strong id="stat-naver-wins" class="text-lg sm:text-xl font-black text-emerald-600 dark:text-emerald-400 tabular-nums">0개 상품</strong>
           </div>
-
-          <!-- Pillar 2: 6000명 인프라 -->
-          <div class="glass-card p-7 sm:p-8 relative flex flex-col justify-between group">
-            <div class="absolute -top-3.5 left-8 px-3 py-1 rounded-full bg-blue-500 text-white text-xs font-black shadow-md whitespace-nowrap">
-              CORE 02
-            </div>
-            <div>
-              <div class="w-14 h-14 rounded-2xl bg-blue-500/10 text-blue-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <i data-lucide="network" class="w-7 h-7"></i>
-              </div>
-              <h3 class="text-xl font-bold text-white mb-3">전국 최대 6,000+ 스탭 네트워크</h3>
-              <p class="text-slate-400 text-sm leading-relaxed mb-4">
-                자체 운영 네트워크에 <strong class="text-slate-200">약 6천여 명의 검증된 스탭 자원</strong>이 상시대기 중입니다. 급박한 섭외도 즉각 대응 가능하며, 펑크 없는 100% 안심 대체 시스템을 가동합니다.
-              </p>
-            </div>
-            <div class="pt-4 border-t border-slate-800/80 text-xs text-blue-400/90 font-medium flex items-center gap-1.5">
-              <i data-lucide="check-circle-2" class="w-4 h-4 flex-shrink-0"></i> <span>긴급 당일 요청 및 대규모 인력 완벽 커버</span>
-            </div>
-          </div>
-
-          <!-- Pillar 3: 15년차 이벤트PD -->
-          <div class="glass-card p-7 sm:p-8 relative flex flex-col justify-between group">
-            <div class="absolute -top-3.5 left-8 px-3 py-1 rounded-full bg-emerald-500 text-black text-xs font-black shadow-md whitespace-nowrap">
-              CORE 03
-            </div>
-            <div>
-              <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                <i data-lucide="briefcase" class="w-7 h-7"></i>
-              </div>
-              <h3 class="text-xl font-bold text-white mb-3">15년차 이벤트 전문 PD 직영 지원</h3>
-              <p class="text-slate-400 text-sm leading-relaxed mb-4">
-                스탭원라인 운영진은 국가급 행사부터 기업체육대회, 지자체 축제 등 크고 작은 무대를 이끌어온 <strong class="text-slate-200">15년 업력의 실제 이벤트 총괄 운영 PD</strong>입니다.
-              </p>
-            </div>
-            <div class="pt-4 border-t border-slate-800/80 text-xs text-emerald-400/90 font-medium flex items-center gap-1.5">
-              <i data-lucide="check-circle-2" class="w-4 h-4 flex-shrink-0"></i> <span>동선 설계, 큐시트 피드백, 행사물품 렌탈 원스톱</span>
-            </div>
-          </div>
-
+          <span class="mall-badge mall-naver">네이버 1위</span>
         </div>
 
+        <div class="surface-card p-4 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">11번가·G마켓·SSG·알리 우세</span>
+            <strong id="stat-other-wins" class="text-lg sm:text-xl font-black text-amber-600 dark:text-amber-400 tabular-nums">0개 상품</strong>
+          </div>
+          <span class="mall-badge mall-aliexpress">오픈마켓 1위</span>
+        </div>
+
+        <div class="surface-card p-4 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">쇼핑몰 비교 평균 절약액</span>
+            <strong id="stat-avg-savings" class="text-lg sm:text-xl font-black text-blue-600 dark:text-blue-400 tabular-nums">0원</strong>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[11px] font-extrabold">체감가 기준</span>
+        </div>
       </div>
     </section>
 
     <!-- ==========================================================================
-         4. SERVICE SCOPE (7대 파견 분야)
+         4. MAIN PRODUCT PRICE COMPARISON CATALOG
          ========================================================================== -->
-    <section id="services" class="py-20 relative">
+    <section id="catalog-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+
+      <!-- Category Tabs + Sort Controls -->
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-6">
+        <div id="category-strip" class="flex flex-wrap items-center gap-2"></div>
+
+        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2.5 flex-shrink-0">
+          <span id="result-count-label" class="text-xs font-bold text-slate-500 dark:text-slate-400 mr-1"></span>
+
+          <select id="mall-winner-select" aria-label="최저가 쇼핑몰 필터"
+            class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold focus:outline-none focus:border-blue-500">
+            <option value="all">전체 쇼핑몰 1위 상품</option>
+            <option value="coupang">🚀 쿠팡이 최저가인 상품만</option>
+            <option value="naver">💚 네이버가 최저가인 상품만</option>
+            <option value="other">⚡ 타 쇼핑몰(G마켓/11번가/SSG/알리) 최저가만</option>
+          </select>
+
+          <select id="sort-select" aria-label="정렬 기준"
+            class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold focus:outline-none focus:border-blue-500">
+            <option value="savings_desc">가격차(절약금액) 큰 순</option>
+            <option value="effective_asc" selected>체감 최저가 낮은 순</option>
+            <option value="low_gap">90일 평균대비 할인율 순</option>
+            <option value="popular">리뷰/인기 많은 순</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Product Comparison Cards Grid -->
+      <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+    </section>
+
+    <!-- ==========================================================================
+         5. DIRECT REAL-EFFECTIVE-PRICE CALCULATOR (쿠팡 vs 네이버 vs 타몰 계산기)
+         ========================================================================== -->
+    <section id="calculator-section" class="py-16 border-t border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/50">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-3xl mx-auto mb-16">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full badge-highlight text-xs font-semibold uppercase tracking-wider mb-3">
-            Services
+
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-extrabold mb-2">
+              실구매가 & 단위당 단가 맞대결
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
+              쿠팡 vs 네이버 vs 타 쇼핑몰 <span class="text-blue-600 dark:text-blue-400">체감 실구매가 계산기</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              묶음 수량이 다른 상품(예: 생수 24병 vs 30병), 배송비, 카드할인, 네이버페이 포인트 적립까지 넣어 어디가 진짜 이득인지 1초 만에 계산하세요.
+            </p>
           </div>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-            어떤 행사든 딱 맞는 인재를 배정합니다<br>
-            <span class="gradient-accent">7대 전문 파견 분야</span>
-          </h2>
-          <p class="mt-4 text-slate-400 text-sm sm:text-base">
-            행사의 성격과 규모에 특화된 프로페셔널 인력으로 성공적인 현장을 만들어 드립니다.
-          </p>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <input id="calc-product-title" type="text" value="제주 삼다수 2L 묶음 비교"
+              placeholder="비교할 상품명 입력"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold w-52 focus:outline-none focus:border-blue-500" />
+            <button id="btn-calc-save-catalog" type="button"
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors">
+              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+              <span>내 비교목록에 추가</span>
+            </button>
+            <button id="btn-calc-copy" type="button"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-blue-500 text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>결과 복사</span>
+            </button>
+          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          
-          <!-- Service 1: 운영스탭 -->
-          <div class="glass-card overflow-hidden border-slate-800 hover:border-blue-500/50 transition-all flex flex-col justify-between group">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/service_festival.jpg" alt="야외축제 및 스포츠행사 현장 운영스탭" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 text-[11px] px-2.5 py-1 rounded-md bg-slate-900/90 text-blue-300 font-semibold border border-blue-500/30 backdrop-blur-md">
-                축제 / 스포츠 / 페스티벌
-              </span>
-            </div>
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 class="text-lg font-bold text-white mb-2">현장 운영스탭</h3>
-                <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
-                  야외 페스티벌, 스포츠 경기, 마라톤, 박람회, 팝업스토어 등 대규모 관람객 인솔 및 안전 동선 통제, 무대/부스 보조 지원.
-                </p>
-                <ul class="space-y-1.5 text-xs text-slate-300 mb-6">
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-blue-400 flex-shrink-0"></i> <span>안전 관리 및 펜스 동선 통제</span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-blue-400 flex-shrink-0"></i> <span>물품 운반 및 부스 운영 지원</span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-blue-400 flex-shrink-0"></i> <span>현장 정돈 및 관람객 질서 유지</span></li>
-                </ul>
-              </div>
-              <a href="#calculator" class="w-full py-2.5 rounded-xl bg-slate-800/80 hover:bg-blue-600 text-xs font-semibold text-center transition-colors">
-                운영스탭 견적 알아보기 →
-              </a>
-            </div>
-          </div>
+        <!-- Winner Verdict Banner -->
+        <div id="calc-verdict-banner" class="surface-card p-4 sm:p-5 mb-6 border-2 border-blue-500/30 bg-white dark:bg-slate-900"></div>
 
-          <!-- Service 2: 안내/등록스탭 -->
-          <div class="glass-card overflow-hidden border-slate-800 hover:border-amber-500/50 transition-all flex flex-col justify-between group">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/service_guide.jpg" alt="등록데스크 및 안내 스탭" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 text-[11px] px-2.5 py-1 rounded-md bg-slate-900/90 text-amber-300 font-semibold border border-amber-500/30 backdrop-blur-md">
-                컨퍼런스 / 포럼 / 박람회
-              </span>
-            </div>
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 class="text-lg font-bold text-white mb-2">안내 & 등록 데스크 스탭</h3>
-                <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
-                  행사의 첫인상을 결정짓는 로비 등록데스크, 명찰 배부, QR 체크인, 기념품 증정, 행사장 좌석 안내를 친절하고 신속하게 수행합니다.
-                </p>
-                <ul class="space-y-1.5 text-xs text-slate-300 mb-6">
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-amber-400 flex-shrink-0"></i> <span>참가자 사전/현장 등록 및 명찰 배부</span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-amber-400 flex-shrink-0"></i> <span>티켓팅 및 기념품 패키지 배포</span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-amber-400 flex-shrink-0"></i> <span>주요 세션장 및 편의시설 동선 안내</span></li>
-                </ul>
-              </div>
-              <a href="#calculator" class="w-full py-2.5 rounded-xl bg-slate-800/80 hover:bg-amber-600 hover:text-black text-xs font-semibold text-center transition-colors">
-                안내스탭 견적 알아보기 →
-              </a>
-            </div>
-          </div>
+        <!-- 3-Column Comparison Inputs -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
-          <!-- Service 3: 전문통역 / 리에종 -->
-          <div class="glass-card overflow-hidden border-slate-800 hover:border-purple-500/50 transition-all flex flex-col justify-between group">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/service_interpreter.jpg" alt="전문 통역스탭 및 리에종" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 text-[11px] px-2.5 py-1 rounded-md bg-slate-900/90 text-purple-300 font-semibold border border-purple-500/30 backdrop-blur-md">
-                국제회의 / 글로벌 VIP
-              </span>
-            </div>
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 class="text-lg font-bold text-white mb-2">전문 통역스탭 & 리에종 (Liaison)</h3>
-                <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
-                  국제 포럼, 해외 연사 전담 케어(인천공항 입국 영접~호텔~행사장 동행), 1:1 비즈니스 수출상담회 바이어 매칭 전문 인력입니다.
-                </p>
-                <ul class="space-y-1.5 text-xs text-slate-300 mb-6">
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-purple-400 flex-shrink-0"></i> <span>영어/중국어/일본어 등 다국어 대응</span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-purple-400 flex-shrink-0"></i> <span>공항 피켓팅 웰컴 영접 및 의전 수행</span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-purple-400 flex-shrink-0"></i> <span>수출상담회 현장 순차 통역</span></li>
-                </ul>
-              </div>
-              <a href="#calculator" class="w-full py-2.5 rounded-xl bg-slate-800/80 hover:bg-purple-600 text-xs font-semibold text-center transition-colors">
-                통역/리에종 견적 알아보기 →
-              </a>
-            </div>
-          </div>
-
-          <!-- Service 4: 시상식/의전도우미 -->
-          <div class="glass-card overflow-hidden border-slate-800 hover:border-rose-500/50 transition-all flex flex-col justify-between group">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/service_protocol.jpg" alt="시상식 및 의전도우미" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 text-[11px] px-2.5 py-1 rounded-md bg-slate-900/90 text-rose-300 font-semibold border border-rose-500/30 backdrop-blur-md">
-                정부 / 공공 / 기업기념식
-              </span>
-            </div>
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 class="text-lg font-bold text-white mb-2">시상식 & VIP 의전도우미</h3>
-                <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
-                  공식 시상식 상장/트로피 수반 의전, 테이프 커팅식, 현판 제막식, VIP 영빈관 안내 등 단정하고 품격 있는 전문 의전 서비스를 제공합니다.
-                </p>
-                <ul class="space-y-1.5 text-xs text-slate-300 mb-6">
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-rose-400 flex-shrink-0"></i> <span>상장·꽃다발·메달 트레이 수반 의전</span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-rose-400 flex-shrink-0"></i> <span>개막식 가위·장갑 테이프커팅 세팅</span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-rose-400 flex-shrink-0"></i> <span>통일된 유니폼과 철저한 사전 리허설</span></li>
-                </ul>
-              </div>
-              <a href="#calculator" class="w-full py-2.5 rounded-xl bg-slate-800/80 hover:bg-rose-600 text-xs font-semibold text-center transition-colors">
-                의전도우미 견적 알아보기 →
-              </a>
-            </div>
-          </div>
-
-          <!-- Service 5: 프로모터 -->
-          <div class="glass-card overflow-hidden border-slate-800 hover:border-emerald-500/50 transition-all flex flex-col justify-between group">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/service_promoter.jpg" alt="전시 박람회 프로모터" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 text-[11px] px-2.5 py-1 rounded-md bg-slate-900/90 text-emerald-300 font-semibold border border-emerald-500/30 backdrop-blur-md">
-                브랜드팝업 / 코엑스 / 킨텍스
-              </span>
-            </div>
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 class="text-lg font-bold text-white mb-2">전시·박람회 부스 프로모터</h3>
-                <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
-                  브랜드 부스 관람객 호객, 룰렛/퀴즈 이벤트 진행, 샘플링 배포, 설문조사 유치 등 높은 에너지와 세일즈 마인드로 모객을 극대화합니다.
-                </p>
-                <ul class="space-y-1.5 text-xs text-slate-300 mb-6">
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 flex-shrink-0"></i> <span>적극적인 보이스와 미소로 관람객 유치</span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 flex-shrink-0"></i> <span>인스타그램 팔로우/앱 다운로드 유도</span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 flex-shrink-0"></i> <span>판촉물 배포 및 시연/시식 보조</span></li>
-                </ul>
-              </div>
-              <a href="#calculator" class="w-full py-2.5 rounded-xl bg-slate-800/80 hover:bg-emerald-600 text-xs font-semibold text-center transition-colors">
-                프로모터 견적 알아보기 →
-              </a>
-            </div>
-          </div>
-
-          <!-- Service 6: 방송방청객 & 서포터즈 -->
-          <div class="glass-card overflow-hidden border-slate-800 hover:border-cyan-500/50 transition-all flex flex-col justify-between group">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/service_sports.jpg" alt="방송 방청객 및 행사 서포터즈" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 text-[11px] px-2.5 py-1 rounded-md bg-slate-900/90 text-cyan-300 font-semibold border border-cyan-500/30 backdrop-blur-md">
-                방송 / 쇼케이스 / 서포터즈
-              </span>
-            </div>
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 class="text-lg font-bold text-white mb-2">방송 방청객 & 대규모 서포터즈</h3>
-                <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
-                  공중파/종편/유튜브 예능 녹화 방청객 동원, 신제품 쇼케이스 관객 유치, 기업 박람회 대규모 참가 서포터즈를 신속하게 소싱합니다.
-                </p>
-                <ul class="space-y-1.5 text-xs text-slate-300 mb-6">
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-cyan-400 flex-shrink-0"></i> <span>연령별·성별 맞춤 타겟팅 관객 동원</span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-cyan-400 flex-shrink-0"></i> <span>리액션 및 프로그램 콘셉트 사전 교육</span></li>
-                  <li class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-cyan-400 flex-shrink-0"></i> <span>장시간 녹화 출결 관리 및 귀가 통제</span></li>
-                </ul>
-              </div>
-              <a href="#calculator" class="w-full py-2.5 rounded-xl bg-slate-800/80 hover:bg-cyan-600 text-xs font-semibold text-center transition-colors">
-                방청객/서포터즈 견적 알아보기 →
-              </a>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Extra Service Banner: 15년차 이벤트PD 현장 총괄지원 -->
-        <div class="mt-10 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-blue-900/40 via-slate-900/60 to-amber-900/30 border border-slate-700/80 flex flex-col lg:flex-row items-center justify-between gap-6">
-          <div class="flex items-start gap-4">
-            <div class="p-3.5 rounded-2xl bg-amber-500/20 text-amber-400 hidden sm:block flex-shrink-0">
-              <i data-lucide="sparkle" class="w-8 h-8"></i>
-            </div>
+          <!-- Column 1: Coupang -->
+          <div id="calc-box-coupang" class="surface-card p-5 flex flex-col justify-between">
             <div>
-              <span class="text-xs font-bold text-amber-400 uppercase tracking-wider whitespace-nowrap">Premium Solution</span>
-              <h4 class="text-lg sm:text-xl font-bold text-white mt-1">인력 파견을 넘어선 "현장 운영지원 & 연출 총괄 지원"</h4>
-              <p class="text-slate-400 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
-                행사 기획사가 아니더라도 걱정하지 마세요. 요청 시 15년 경력의 베테랑 이벤트 PD가 큐시트 검토, 동선 시뮬레이션, 현장 연출 및 무대 총괄까지 함께 지원합니다.
-              </p>
-            </div>
-          </div>
-          <a href="#contact" class="btn-primary whitespace-nowrap px-6 py-3.5 rounded-xl text-xs font-bold text-black flex items-center gap-2 shadow-lg flex-shrink-0">
-            <span>운영총괄 상담 신청</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
-          </a>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ==========================================================================
-         5. EQUIPMENT RENTAL (운영물품 렌탈 지원) - Real Photos Integrated!
-         ========================================================================== -->
-    <section id="rental" class="py-20 bg-slate-950/70 relative border-t border-b border-slate-900">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-3xl mx-auto mb-16">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full badge-green text-xs font-semibold uppercase tracking-wider mb-3">
-            One-Stop Rental
-          </div>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-            스탭과 함께 한 번에 빌리는<br>
-            <span class="gradient-text">행사 필수 운영물품 렌탈 지원</span>
-          </h2>
-          <p class="mt-4 text-slate-400 text-sm sm:text-base">
-            별도 렌탈 업체를 알아볼 필요 없이, 스탭 섭외와 함께 발주하시면 현장까지 배송 및 세팅을 지원합니다.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          
-          <!-- Item 1: 무전기 -->
-          <div class="glass-card overflow-hidden border-slate-800 flex flex-col justify-between group">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/rental_radio.jpg" alt="행사용 디지털 무전기 세트" class="w-full h-full object-cover">
-              <span class="absolute top-2 right-2 text-[10px] bg-amber-500 text-black font-extrabold px-2 py-0.5 rounded shadow whitespace-nowrap">인기 1위</span>
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="font-bold text-white text-base">행사용 디지털 무전기</h4>
-                <p class="text-slate-400 text-xs mt-1">렉케이스 보관함 + 귀걸이형 이어마이크 풀세트 포함</p>
-                <div class="mt-3 flex items-baseline gap-1.5 whitespace-nowrap">
-                  <span class="text-lg font-black text-amber-400">₩15,000</span>
-                  <span class="text-[11px] text-slate-500">/ 대당 (VAT별도)</span>
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                  <span class="mall-badge mall-coupang text-xs px-2.5 py-1">쿠팡 (Coupang)</span>
+                  <span class="text-xs font-bold text-slate-500">로켓배송 / 와우</span>
                 </div>
-              </div>
-              <button data-add-rental="radio" class="mt-4 w-full py-2.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-black text-xs font-semibold text-slate-200 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 견적 계산기에 담기
-              </button>
-            </div>
-          </div>
-
-          <!-- Item 2: 경광봉 -->
-          <div class="glass-card overflow-hidden border-slate-800 flex flex-col justify-between group">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/rental_baton.jpg" alt="안전 통제 경광봉" class="w-full h-full object-cover">
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="font-bold text-white text-base">안전 통제 경광봉</h4>
-                <p class="text-slate-400 text-xs mt-1">고휘도 LED 점멸/점등 기능, 새 건전지 풀 포함</p>
-                <div class="mt-3 flex items-baseline gap-1.5 whitespace-nowrap">
-                  <span class="text-lg font-black text-amber-400">₩6,000</span>
-                  <span class="text-[11px] text-slate-500">/ 개당 (VAT별도)</span>
-                </div>
-              </div>
-              <button data-add-rental="baton" class="mt-4 w-full py-2.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-black text-xs font-semibold text-slate-200 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 견적 계산기에 담기
-              </button>
-            </div>
-          </div>
-
-          <!-- Item 3: 스탭 티셔츠 -->
-          <div class="glass-card overflow-hidden border-slate-800 flex flex-col justify-between group">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/rental_tshirt.jpg" alt="스탭 식별 티셔츠" class="w-full h-full object-cover">
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="font-bold text-white text-base">스탭 식별 티셔츠</h4>
-                <p class="text-slate-400 text-xs mt-1">앞/뒤 STAFF 인쇄 완료 (반팔/긴팔 선택 가능)</p>
-                <div class="mt-3 flex items-baseline gap-1.5 whitespace-nowrap">
-                  <span class="text-lg font-black text-amber-400">₩5,000</span>
-                  <span class="text-[11px] text-slate-500">/ 벌당 (VAT별도)</span>
-                </div>
-              </div>
-              <button data-add-rental="tshirt" class="mt-4 w-full py-2.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-black text-xs font-semibold text-slate-200 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 견적 계산기에 담기
-              </button>
-            </div>
-          </div>
-
-          <!-- Item 4: 카드형 스탭 목걸이 (무료 혜택!) -->
-          <div class="glass-card overflow-hidden border-amber-500/40 bg-gradient-to-b from-amber-500/5 to-slate-900 flex flex-col justify-between group relative">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/rental_lanyard.jpg" alt="카드형 스탭 명찰 목걸이" class="w-full h-full object-cover">
-              <span class="absolute top-2 right-2 text-[10px] bg-amber-500 text-black font-extrabold px-2 py-0.5 rounded shadow whitespace-nowrap">섭외 시 무료!</span>
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="font-bold text-white text-base">카드형 스탭 목걸이</h4>
-                <p class="text-slate-400 text-xs mt-1">블랙/화이트 하드케이스 + 랜야드 줄 (스탭 섭외 시 무료)</p>
-                <div class="mt-3 flex items-baseline gap-1.5 whitespace-nowrap">
-                  <span class="text-lg font-black text-emerald-400">₩0 (무료 제공)</span>
-                  <span class="text-[11px] text-slate-500">/ 섭외 스탭 수량 지원</span>
-                </div>
-              </div>
-              <button data-add-rental="lanyard" class="mt-4 w-full py-2.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500 hover:text-black text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
-                <i data-lucide="check" class="w-3.5 h-3.5"></i> 기본 혜택 포함됨
-              </button>
-            </div>
-          </div>
-
-          <!-- Item 5: 벨트 차단봉 -->
-          <div class="glass-card overflow-hidden border-slate-800 flex flex-col justify-between group">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/rental_belt.jpg" alt="고급형 블랙 벨트 차단봉" class="w-full h-full object-cover">
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="font-bold text-white text-base">고급형 블랙 벨트 차단봉</h4>
-                <p class="text-slate-400 text-xs mt-1">자동 감김 벨트 2m, 무게추 베이스 흔들림 방지</p>
-                <div class="mt-3 flex items-baseline gap-1.5 whitespace-nowrap">
-                  <span class="text-lg font-black text-amber-400">₩15,000</span>
-                  <span class="text-[11px] text-slate-500">/ 개당 (VAT별도)</span>
-                </div>
-              </div>
-              <button data-add-rental="belt" class="mt-4 w-full py-2.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-black text-xs font-semibold text-slate-200 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 견적 계산기에 담기
-              </button>
-            </div>
-          </div>
-
-          <!-- Item 6: 실내 배너대 -->
-          <div class="glass-card overflow-hidden border-slate-800 flex flex-col justify-between group">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/rental_banner_in.jpg" alt="실내용 X배너 거치대" class="w-full h-full object-cover">
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="font-bold text-white text-base">실내용 X배너 거치대</h4>
-                <p class="text-slate-400 text-xs mt-1">출력물 600*1800 거치 가능, 가볍고 쉬운 조립</p>
-                <div class="mt-3 flex items-baseline gap-1.5 whitespace-nowrap">
-                  <span class="text-lg font-black text-amber-400">₩5,000</span>
-                  <span class="text-[11px] text-slate-500">/ 개당 (VAT별도)</span>
-                </div>
-              </div>
-              <button data-add-rental="banner_in" class="mt-4 w-full py-2.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-black text-xs font-semibold text-slate-200 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 견적 계산기에 담기
-              </button>
-            </div>
-          </div>
-
-          <!-- Item 7: 실외 물통 배너대 -->
-          <div class="glass-card overflow-hidden border-slate-800 flex flex-col justify-between group">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/rental_banner_out.jpg" alt="실외형 물통 배너 거치대" class="w-full h-full object-cover">
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="font-bold text-white text-base">실외형 물통 배너 거치대</h4>
-                <p class="text-slate-400 text-xs mt-1">출력물 600*1800, 강풍 방지 하부 물통 추 포함</p>
-                <div class="mt-3 flex items-baseline gap-1.5 whitespace-nowrap">
-                  <span class="text-lg font-black text-amber-400">₩10,000</span>
-                  <span class="text-[11px] text-slate-500">/ 개당 (VAT별도)</span>
-                </div>
-              </div>
-              <button data-add-rental="banner_out" class="mt-4 w-full py-2.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-black text-xs font-semibold text-slate-200 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 견적 계산기에 담기
-              </button>
-            </div>
-          </div>
-
-          <!-- Item 8: 철제 배너대 및 의전물품 -->
-          <div class="glass-card overflow-hidden border-slate-800 flex flex-col justify-between group">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/rental_banner_steel.jpg" alt="철제 프리미엄 배너대" class="w-full h-full object-cover">
-            </div>
-            <div class="p-5 flex-1 flex flex-col justify-between">
-              <div>
-                <h4 class="font-bold text-white text-base">철제 프리미엄 배너대</h4>
-                <p class="text-slate-400 text-xs mt-1">호텔/컨벤션 로비용 최고급 철제 스탠드형 거치대</p>
-                <div class="mt-3 flex items-baseline gap-1.5 whitespace-nowrap">
-                  <span class="text-lg font-black text-amber-400">₩20,000</span>
-                  <span class="text-[11px] text-slate-500">/ 개당 (VAT별도)</span>
-                </div>
-              </div>
-              <button data-add-rental="banner_steel" class="mt-4 w-full py-2.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-black text-xs font-semibold text-slate-200 transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
-                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 견적 계산기에 담기
-              </button>
-            </div>
-          </div>
-
-        </div>
-
-        <div class="mt-8 text-center text-xs text-slate-400">
-          ※ 이 외에도 <strong>의전 수반(트레이), 의전 금장 태극기, 아크릴 포디움(사회자 강연대 1인/2인용)</strong> 등 행사 전용 물품 렌탈이 가능합니다. 별도 문의 요망.
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ==========================================================================
-         6. INTERACTIVE ESTIMATE CALCULATOR (실시간 견적 시뮬레이터)
-         ========================================================================== -->
-    <section id="calculator" class="py-20 relative">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-3xl mx-auto mb-16">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full badge-blue text-xs font-semibold uppercase tracking-wider mb-3">
-            Realtime Cost Simulator
-          </div>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-            원하는 인원과 물품만 콕 집어 확인하는<br>
-            <span class="gradient-accent">실시간 예상 견적 계산기</span>
-          </h2>
-          <p class="mt-4 text-slate-400 text-sm sm:text-base">
-            클릭 몇 번으로 인건비와 렌탈비를 즉시 산출하고, 견적 내용을 복사하거나 문의 폼에 자동 입력해 보세요.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          <!-- Left: Input Controls (Col 7) -->
-          <div class="lg:col-span-7 space-y-6">
-            
-            <!-- Step 1: 근무 형태 및 일수 -->
-            <div class="glass-card p-6 border-slate-800">
-              <div class="flex items-center gap-2.5 mb-4 text-white font-bold text-base border-b border-slate-800 pb-3">
-                <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs flex-shrink-0 font-bold">1</span>
-                <span>근무 형태 및 행사 일수 선택</span>
+                <button type="button" data-calc-preset="0" data-target="calc-coupang-ship"
+                  class="text-[11px] font-bold text-rose-600 hover:underline">와우 무료배송</button>
               </div>
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                <label class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-blue-500 cursor-pointer transition-colors">
-                  <input type="radio" name="shift-type" value="daily" checked class="text-blue-600 focus:ring-0 flex-shrink-0">
+              <div class="space-y-3 text-xs">
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="col-span-2">
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">판매가 (원)</label>
+                    <input id="calc-coupang-price" type="number" value="23900" min="0" step="100"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-extrabold text-sm tabular-nums" />
+                  </div>
                   <div>
-                    <div class="font-bold text-white text-sm whitespace-nowrap">전일 근무 (기본 8시간)</div>
-                    <div class="text-[11px] text-slate-400 whitespace-nowrap">식사시간 1시간 별도 보장</div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">수량(개/병)</label>
+                    <input id="calc-coupang-qty" type="number" value="24" min="1"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-sm tabular-nums" />
                   </div>
-                </label>
-                <label class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-blue-500 cursor-pointer transition-colors">
-                  <input type="radio" name="shift-type" value="half" class="text-blue-600 focus:ring-0 flex-shrink-0">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
                   <div>
-                    <div class="font-bold text-white text-sm whitespace-nowrap">반일 근무 (4시간 이내)</div>
-                    <div class="text-[11px] text-slate-400 whitespace-nowrap">단시간 집중 투입 행사</div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">와우/쿠폰 할인 (원)</label>
+                    <input id="calc-coupang-coupon" type="number" value="1500" min="0" step="100"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
                   </div>
-                </label>
-              </div>
-
-              <!-- Days Slider -->
-              <div>
-                <div class="flex justify-between items-center mb-2">
-                  <span class="text-xs text-slate-400 font-medium">행사 진행 기간 (일수)</span>
-                  <span id="calc-days-display" class="text-base font-extrabold text-amber-400">1일</span>
-                </div>
-                <input id="calc-days-slider" type="range" min="1" max="14" value="1" class="w-full accent-amber-500 h-2 bg-slate-800 rounded-lg cursor-pointer">
-                <div class="flex justify-between text-[10px] text-slate-500 mt-1">
-                  <span>1일</span>
-                  <span>3일</span>
-                  <span>7일</span>
-                  <span>14일</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Step 2: 필요 스탭 구성 -->
-            <div class="glass-card p-6 border-slate-800">
-              <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
-                <div class="flex items-center gap-2.5 text-white font-bold text-base">
-                  <span class="w-6 h-6 rounded-full bg-amber-500 text-black flex items-center justify-center text-xs font-black flex-shrink-0">2</span>
-                  <span>필요 스탭 직무 & 인원 선택</span>
-                </div>
-                <span class="text-[11px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30 whitespace-nowrap">진행팀장 동행 권장</span>
-              </div>
-
-              <div class="space-y-3">
-                
-                <!-- Leader -->
-                <div class="calc-input-row border-l-2 border-l-amber-500">
-                  <div class="min-w-0 pr-2">
-                    <div class="font-bold text-white text-sm flex items-center gap-1.5 flex-wrap">
-                      <span>진행팀장 (현장 총괄 매니저)</span>
-                      <span class="text-[10px] bg-amber-500/20 text-amber-400 px-1.5 py-0.2 rounded font-semibold whitespace-nowrap">책임자</span>
-                    </div>
-                    <div class="text-[11px] text-slate-400">현장 출결, 동선, 로테이션 인솔</div>
-                  </div>
-                  <div class="flex items-center gap-3 flex-shrink-0">
-                    <button data-staff-type="leader" data-action="minus" class="counter-btn" aria-label="감소">-</button>
-                    <span id="count-leader" class="w-6 text-center font-bold text-white text-sm">1</span>
-                    <button data-staff-type="leader" data-action="plus" class="counter-btn" aria-label="증가">+</button>
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">카드 즉시할인 (%)</label>
+                    <input id="calc-coupang-card" type="number" value="0" min="0" max="100" step="1"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
                   </div>
                 </div>
 
-                <!-- Operations -->
-                <div class="calc-input-row">
-                  <div class="min-w-0 pr-2">
-                    <div class="font-bold text-white text-sm">현장 운영스탭</div>
-                    <div class="text-[11px] text-slate-400">안전 통제, 펜스 라인, 부스 보조</div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">배송비 (원)</label>
+                    <input id="calc-coupang-ship" type="number" value="0" min="0" step="500"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
                   </div>
-                  <div class="flex items-center gap-3 flex-shrink-0">
-                    <button data-staff-type="operations" data-action="minus" class="counter-btn" aria-label="감소">-</button>
-                    <span id="count-operations" class="w-6 text-center font-bold text-white text-sm">2</span>
-                    <button data-staff-type="operations" data-action="plus" class="counter-btn" aria-label="증가">+</button>
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">적립률 (%)</label>
+                    <input id="calc-coupang-point-pct" type="number" value="0" min="0" max="50" step="0.5"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
                   </div>
-                </div>
-
-                <!-- Guide / Desk -->
-                <div class="calc-input-row">
-                  <div class="min-w-0 pr-2">
-                    <div class="font-bold text-white text-sm">안내 & 등록데스크 스탭</div>
-                    <div class="text-[11px] text-slate-400">QR체크인, 명찰 배부, 티켓팅</div>
-                  </div>
-                  <div class="flex items-center gap-3 flex-shrink-0">
-                    <button data-staff-type="guide" data-action="minus" class="counter-btn" aria-label="감소">-</button>
-                    <span id="count-guide" class="w-6 text-center font-bold text-white text-sm">2</span>
-                    <button data-staff-type="guide" data-action="plus" class="counter-btn" aria-label="증가">+</button>
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">추가적립 (원)</label>
+                    <input id="calc-coupang-point-won" type="number" value="0" min="0" step="100"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
                   </div>
                 </div>
-
-                <!-- Protocol Hostess -->
-                <div class="calc-input-row">
-                  <div class="min-w-0 pr-2">
-                    <div class="font-bold text-white text-sm">시상식 / VIP 의전도우미</div>
-                    <div class="text-[11px] text-slate-400">상장·메달 수반, 테이프커팅, 귀빈 의전</div>
-                  </div>
-                  <div class="flex items-center gap-3 flex-shrink-0">
-                    <button data-staff-type="protocol" data-action="minus" class="counter-btn" aria-label="감소">-</button>
-                    <span id="count-protocol" class="w-6 text-center font-bold text-white text-sm">0</span>
-                    <button data-staff-type="protocol" data-action="plus" class="counter-btn" aria-label="증가">+</button>
-                  </div>
-                </div>
-
-                <!-- Liaison / Interpreter -->
-                <div class="calc-input-row">
-                  <div class="min-w-0 pr-2">
-                    <div class="font-bold text-white text-sm">전문 통역스탭 & VIP 리에종</div>
-                    <div class="text-[11px] text-slate-400">공항 영접, 국제회의, 해외연사 케어</div>
-                  </div>
-                  <div class="flex items-center gap-3 flex-shrink-0">
-                    <button data-staff-type="interpreter" data-action="minus" class="counter-btn" aria-label="감소">-</button>
-                    <span id="count-interpreter" class="w-6 text-center font-bold text-white text-sm">0</span>
-                    <button data-staff-type="interpreter" data-action="plus" class="counter-btn" aria-label="증가">+</button>
-                  </div>
-                </div>
-
-                <!-- Promoter -->
-                <div class="calc-input-row">
-                  <div class="min-w-0 pr-2">
-                    <div class="font-bold text-white text-sm">부스 홍보 / 프로모터</div>
-                    <div class="text-[11px] text-slate-400">전시회 호객, 룰렛 이벤트, 샘플링</div>
-                  </div>
-                  <div class="flex items-center gap-3 flex-shrink-0">
-                    <button data-staff-type="promoter" data-action="minus" class="counter-btn" aria-label="감소">-</button>
-                    <span id="count-promoter" class="w-6 text-center font-bold text-white text-sm">0</span>
-                    <button data-staff-type="promoter" data-action="plus" class="counter-btn" aria-label="증가">+</button>
-                  </div>
-                </div>
-
-                <!-- Audience -->
-                <div class="calc-input-row">
-                  <div class="min-w-0 pr-2">
-                    <div class="font-bold text-white text-sm">방송 / 쇼케이스 방청객</div>
-                    <div class="text-[11px] text-slate-400">스튜디오 녹화 방청, 관객 유치</div>
-                  </div>
-                  <div class="flex items-center gap-3 flex-shrink-0">
-                    <button data-staff-type="audience" data-action="minus" class="counter-btn" aria-label="감소">-</button>
-                    <span id="count-audience" class="w-6 text-center font-bold text-white text-sm">0</span>
-                    <button data-staff-type="audience" data-action="plus" class="counter-btn" aria-label="증가">+</button>
-                  </div>
-                </div>
-
               </div>
             </div>
 
-            <!-- Step 3: 운영물품 렌탈 선택 -->
-            <div class="glass-card p-6 border-slate-800">
-              <div class="flex items-center gap-2.5 mb-4 text-white font-bold text-base border-b border-slate-800 pb-3">
-                <span class="w-6 h-6 rounded-full bg-emerald-500 text-black flex items-center justify-center text-xs font-black flex-shrink-0">3</span>
-                <span>필요 물품 렌탈 옵션</span>
+            <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-1.5 tabular-nums">
+              <div class="flex justify-between text-xs text-slate-500">
+                <span>실제 카드 결제금액</span>
+                <span id="calc-coupang-pay-out" class="font-bold text-slate-700 dark:text-slate-200">0원</span>
               </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                  <label class="flex items-center gap-2 cursor-pointer min-w-0 pr-1">
-                    <input type="checkbox" id="rental-chk-radio" checked class="custom-checkbox flex-shrink-0">
-                    <span class="text-slate-200 font-medium whitespace-nowrap">행사용 무전기 세트</span>
-                  </label>
-                  <div class="flex items-center gap-1 flex-shrink-0">
-                    <input type="number" id="rental-qty-radio" value="5" min="1" max="50" class="w-12 bg-slate-800 text-center rounded border border-slate-700 py-0.5 text-white">
-                    <span class="text-slate-400">대</span>
-                  </div>
+              <div class="flex justify-between text-xs text-slate-500">
+                <span>캐시/포인트 적립 차감</span>
+                <span id="calc-coupang-pt-out" class="font-bold text-emerald-600">0P</span>
+              </div>
+              <div class="flex justify-between items-baseline pt-2">
+                <span class="text-xs font-extrabold">쿠팡 체감 실구매가</span>
+                <div class="text-right">
+                  <div id="calc-coupang-eff-out" class="text-xl font-black text-slate-900 dark:text-white">0원</div>
+                  <div id="calc-coupang-unit-out" class="text-[11px] font-bold text-blue-600 dark:text-blue-400">1개당 0원</div>
                 </div>
-
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                  <label class="flex items-center gap-2 cursor-pointer min-w-0 pr-1">
-                    <input type="checkbox" id="rental-chk-baton" class="custom-checkbox flex-shrink-0">
-                    <span class="text-slate-200 font-medium whitespace-nowrap">안전 경광봉</span>
-                  </label>
-                  <div class="flex items-center gap-1 flex-shrink-0">
-                    <input type="number" id="rental-qty-baton" value="2" min="1" max="50" disabled class="w-12 bg-slate-800 text-center rounded border border-slate-700 py-0.5 text-white disabled:opacity-40">
-                    <span class="text-slate-400">개</span>
-                  </div>
-                </div>
-
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                  <label class="flex items-center gap-2 cursor-pointer min-w-0 pr-1">
-                    <input type="checkbox" id="rental-chk-tshirt" checked class="custom-checkbox flex-shrink-0">
-                    <span class="text-slate-200 font-medium whitespace-nowrap">스탭 식별 티셔츠</span>
-                  </label>
-                  <div class="flex items-center gap-1 flex-shrink-0">
-                    <input type="number" id="rental-qty-tshirt" value="5" min="1" max="100" class="w-12 bg-slate-800 text-center rounded border border-slate-700 py-0.5 text-white">
-                    <span class="text-slate-400">벌</span>
-                  </div>
-                </div>
-
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                  <label class="flex items-center gap-2 cursor-pointer min-w-0 pr-1">
-                    <input type="checkbox" id="rental-chk-lanyard" checked class="custom-checkbox flex-shrink-0">
-                    <span class="text-emerald-400 font-medium whitespace-nowrap">스탭 카드형 목걸이</span>
-                  </label>
-                  <span class="text-[11px] text-amber-400 font-bold whitespace-nowrap">무료 제공</span>
-                </div>
-
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                  <label class="flex items-center gap-2 cursor-pointer min-w-0 pr-1">
-                    <input type="checkbox" id="rental-chk-belt" class="custom-checkbox flex-shrink-0">
-                    <span class="text-slate-200 font-medium whitespace-nowrap">블랙 벨트 차단봉</span>
-                  </label>
-                  <div class="flex items-center gap-1 flex-shrink-0">
-                    <input type="number" id="rental-qty-belt" value="2" min="1" max="50" disabled class="w-12 bg-slate-800 text-center rounded border border-slate-700 py-0.5 text-white disabled:opacity-40">
-                    <span class="text-slate-400">개</span>
-                  </div>
-                </div>
-
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                  <label class="flex items-center gap-2 cursor-pointer min-w-0 pr-1">
-                    <input type="checkbox" id="rental-chk-banner_in" class="custom-checkbox flex-shrink-0">
-                    <span class="text-slate-200 font-medium whitespace-nowrap">실내 배너 거치대</span>
-                  </label>
-                  <div class="flex items-center gap-1 flex-shrink-0">
-                    <input type="number" id="rental-qty-banner_in" value="2" min="1" max="20" disabled class="w-12 bg-slate-800 text-center rounded border border-slate-700 py-0.5 text-white disabled:opacity-40">
-                    <span class="text-slate-400">개</span>
-                  </div>
-                </div>
-
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                  <label class="flex items-center gap-2 cursor-pointer min-w-0 pr-1">
-                    <input type="checkbox" id="rental-chk-banner_out" class="custom-checkbox flex-shrink-0">
-                    <span class="text-slate-200 font-medium whitespace-nowrap">실외 물통 배너대</span>
-                  </label>
-                  <div class="flex items-center gap-1 flex-shrink-0">
-                    <input type="number" id="rental-qty-banner_out" value="2" min="1" max="20" disabled class="w-12 bg-slate-800 text-center rounded border border-slate-700 py-0.5 text-white disabled:opacity-40">
-                    <span class="text-slate-400">개</span>
-                  </div>
-                </div>
-
-                <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-                  <label class="flex items-center gap-2 cursor-pointer min-w-0 pr-1">
-                    <input type="checkbox" id="rental-chk-banner_steel" class="custom-checkbox flex-shrink-0">
-                    <span class="text-slate-200 font-medium whitespace-nowrap">철제 프리미엄 배너대</span>
-                  </label>
-                  <div class="flex items-center gap-1 flex-shrink-0">
-                    <input type="number" id="rental-qty-banner_steel" value="2" min="1" max="20" disabled class="w-12 bg-slate-800 text-center rounded border border-slate-700 py-0.5 text-white disabled:opacity-40">
-                    <span class="text-slate-400">개</span>
-                  </div>
-                </div>
-
               </div>
             </div>
-
           </div>
 
-          <!-- Right: Real-time Calculation Summary Card (Col 5) -->
-          <div class="lg:col-span-5 sticky top-28 space-y-6">
-            
-            <div class="glass-card p-6 sm:p-8 border-amber-500/30 bg-gradient-to-b from-slate-900/90 to-slate-950 shadow-2xl relative overflow-hidden">
-              <div class="absolute -top-12 -right-12 w-40 h-40 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
-
-              <div class="flex items-center justify-between pb-4 border-b border-slate-800">
-                <span class="font-extrabold text-white text-lg flex items-center gap-2">
-                  <i data-lucide="receipt" class="w-5 h-5 text-amber-400 flex-shrink-0"></i>
-                  <span>예상 견적 요약</span>
-                </span>
-                <span id="calc-staff-summary-badge" class="text-xs px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 font-bold border border-blue-500/30 whitespace-nowrap">
-                  총 인원 5명 / 1일간
-                </span>
+          <!-- Column 2: Naver Shopping -->
+          <div id="calc-box-naver" class="surface-card p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                  <span class="mall-badge mall-naver text-xs px-2.5 py-1">네이버쇼핑</span>
+                  <span class="text-xs font-bold text-slate-500">브랜드/스마트스토어</span>
+                </div>
+                <button type="button" data-calc-preset="5" data-target="calc-naver-point-pct"
+                  class="text-[11px] font-bold text-emerald-600 hover:underline">N+멤버십 5% 적용</button>
               </div>
 
-              <!-- Cost Rows -->
-              <div class="py-5 space-y-3.5 text-sm">
-                
-                <div class="flex justify-between items-center text-slate-300">
-                  <span class="text-slate-400 whitespace-nowrap">스탭 인건비 소계</span>
-                  <span id="calc-staff-subtotal" class="font-bold text-white text-base whitespace-nowrap">0원</span>
+              <div class="space-y-3 text-xs">
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="col-span-2">
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">판매가 (원)</label>
+                    <input id="calc-naver-price" type="number" value="23200" min="0" step="100"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-extrabold text-sm tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">수량(개/병)</label>
+                    <input id="calc-naver-qty" type="number" value="24" min="1"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-sm tabular-nums" />
+                  </div>
                 </div>
 
-                <div class="flex justify-between items-center text-slate-300">
-                  <span class="text-slate-400 whitespace-nowrap">운영물품 렌탈 소계</span>
-                  <span id="calc-rental-subtotal" class="font-bold text-white text-base whitespace-nowrap">0원</span>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">스토어 쿠폰할인 (원)</label>
+                    <input id="calc-naver-coupon" type="number" value="0" min="0" step="100"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">카드 간편결제 할인 (%)</label>
+                    <input id="calc-naver-card" type="number" value="2" min="0" max="100" step="1"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
+                  </div>
                 </div>
 
-                <div class="flex justify-between items-center pt-2 border-t border-slate-800/60 text-slate-300">
-                  <label class="flex items-center gap-2 cursor-pointer text-slate-400 text-xs whitespace-nowrap">
-                    <input type="checkbox" id="calc-vat-toggle" checked class="custom-checkbox flex-shrink-0">
-                    <span>부가세(VAT 10%) 포함</span>
-                  </label>
-                  <span id="calc-vat-amount" class="font-medium text-slate-300 whitespace-nowrap">0원</span>
-                </div>
-
-              </div>
-
-              <!-- Grand Total -->
-              <div class="pt-5 border-t-2 border-slate-800">
-                <div class="text-xs text-amber-400/90 font-semibold mb-1">총 예상 섭외 견적</div>
-                <div class="flex items-baseline justify-between">
-                  <span id="calc-grand-total" class="text-3xl sm:text-4xl font-black text-amber-400 tracking-tight whitespace-nowrap">
-                    0원
-                  </span>
-                  <span class="text-xs text-slate-500 whitespace-nowrap">예상 산출액</span>
-                </div>
-              </div>
-
-              <!-- Action Buttons -->
-              <div class="mt-8 space-y-3">
-                <button id="btn-copy-estimate" class="w-full py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm flex items-center justify-center gap-2 border border-slate-700 transition-colors whitespace-nowrap">
-                  <i data-lucide="copy" class="w-4 h-4 text-amber-400 flex-shrink-0"></i>
-                  <span>견적서 내용 클립보드 복사</span>
-                </button>
-
-                <button id="btn-fill-form" class="w-full btn-primary py-3.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 text-black whitespace-nowrap">
-                  <i data-lucide="file-text" class="w-4 h-4 flex-shrink-0"></i>
-                  <span>이 견적으로 온라인 상담 신청하기</span>
-                </button>
-              </div>
-
-              <!-- Notice inside card -->
-              <div class="mt-5 p-3 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 leading-relaxed space-y-1">
-                <div class="flex items-start gap-1.5">
-                  <i data-lucide="info" class="w-3.5 h-3.5 text-blue-400 flex-shrink-0 mt-0.5"></i>
-                  <span>식대(4시간 이상 근무 시)는 클라이언트 제공 기준입니다.</span>
-                </div>
-                <div class="flex items-start gap-1.5">
-                  <i data-lucide="info" class="w-3.5 h-3.5 text-blue-400 flex-shrink-0 mt-0.5"></i>
-                  <span>야간 근무(22시 이후) 및 지방 출장의 경우 사전 협의가 필요합니다.</span>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">배송비 (원)</label>
+                    <input id="calc-naver-ship" type="number" value="0" min="0" step="500"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">N페이 적립 (%)</label>
+                    <input id="calc-naver-point-pct" type="number" value="5" min="0" max="50" step="0.5"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">리뷰적립 (원)</label>
+                    <input id="calc-naver-point-won" type="number" value="150" min="0" step="50"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
+                  </div>
                 </div>
               </div>
-
             </div>
 
+            <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-1.5 tabular-nums">
+              <div class="flex justify-between text-xs text-slate-500">
+                <span>실제 카드 결제금액</span>
+                <span id="calc-naver-pay-out" class="font-bold text-slate-700 dark:text-slate-200">0원</span>
+              </div>
+              <div class="flex justify-between text-xs text-slate-500">
+                <span>네이버페이 포인트 적립</span>
+                <span id="calc-naver-pt-out" class="font-bold text-emerald-600">0P</span>
+              </div>
+              <div class="flex justify-between items-baseline pt-2">
+                <span class="text-xs font-extrabold">네이버 체감 실구매가</span>
+                <div class="text-right">
+                  <div id="calc-naver-eff-out" class="text-xl font-black text-slate-900 dark:text-white">0원</div>
+                  <div id="calc-naver-unit-out" class="text-[11px] font-bold text-blue-600 dark:text-blue-400">1개당 0원</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 3: Other Mall (11st / Gmarket / SSG / AliExpress) -->
+          <div id="calc-box-other" class="surface-card p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2">
+                  <select id="calc-other-mall-name" aria-label="타 쇼핑몰 선택"
+                    class="calc-live-input px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">
+                    <option value="gmarket" selected>G마켓 (Gmarket)</option>
+                    <option value="11st">11번가 (11st)</option>
+                    <option value="ssg">SSG닷컴</option>
+                    <option value="auction">옥션 (Auction)</option>
+                    <option value="lotteon">롯데온 (LotteON)</option>
+                    <option value="aliexpress">알리익스프레스</option>
+                    <option value="danawa">다나와 최저가몰</option>
+                  </select>
+                </div>
+                <button type="button" data-calc-preset="0" data-target="calc-other-ship"
+                  class="text-[11px] font-bold text-blue-600 hover:underline">무료배송 설정</button>
+              </div>
+
+              <div class="space-y-3 text-xs">
+                <div class="grid grid-cols-3 gap-2">
+                  <div class="col-span-2">
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">판매가 (원)</label>
+                    <input id="calc-other-price" type="number" value="28500" min="0" step="100"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-extrabold text-sm tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">수량(개/병)</label>
+                    <input id="calc-other-qty" type="number" value="30" min="1"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold text-sm tabular-nums" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">중복 쿠폰할인 (원)</label>
+                    <input id="calc-other-coupon" type="number" value="1000" min="0" step="100"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">카드 즉시할인 (%)</label>
+                    <input id="calc-other-card" type="number" value="3" min="0" max="100" step="1"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">배송비 (원)</label>
+                    <input id="calc-other-ship" type="number" value="0" min="0" step="500"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">적립률 (%)</label>
+                    <input id="calc-other-point-pct" type="number" value="0" min="0" max="50" step="0.5"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-600 dark:text-slate-300 mb-1">포인트 (원)</label>
+                    <input id="calc-other-point-won" type="number" value="200" min="0" step="50"
+                      class="calc-live-input w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold tabular-nums" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-1.5 tabular-nums">
+              <div class="flex justify-between text-xs text-slate-500">
+                <span>실제 카드 결제금액</span>
+                <span id="calc-other-pay-out" class="font-bold text-slate-700 dark:text-slate-200">0원</span>
+              </div>
+              <div class="flex justify-between text-xs text-slate-500">
+                <span>포인트 적립 차감</span>
+                <span id="calc-other-pt-out" class="font-bold text-emerald-600">0P</span>
+              </div>
+              <div class="flex justify-between items-baseline pt-2">
+                <span class="text-xs font-extrabold">타몰 체감 실구매가</span>
+                <div class="text-right">
+                  <div id="calc-other-eff-out" class="text-xl font-black text-slate-900 dark:text-white">0원</div>
+                  <div id="calc-other-unit-out" class="text-[11px] font-bold text-blue-600 dark:text-blue-400">1개당 0원</div>
+                </div>
+              </div>
+            </div>
           </div>
 
         </div>
-
       </div>
     </section>
 
     <!-- ==========================================================================
-         7. CASE STUDIES & PORTFOLIO (행사 수행 실적) - Real Photos Integrated!
+         6. SMART SHOPPING GUIDE (플랫폼별 최저가 공략법)
          ========================================================================== -->
-    <section id="portfolio" class="py-20 bg-slate-950/60 relative border-t border-b border-slate-900">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-3xl mx-auto mb-12">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full badge-blue text-xs font-semibold uppercase tracking-wider mb-3">
-            Track Record
-          </div>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-            신뢰로 증명하는 실제 행사 레퍼런스<br>
-            <span class="gradient-text">최근 주요 수행 프로젝트</span>
-          </h2>
-          <p class="mt-4 text-slate-400 text-sm sm:text-base">
-            특급호텔 국제포럼부터 코엑스/SETEC 전시박람회, 지자체 페스티벌까지 풍부한 현장 경험을 보유하고 있습니다.
+    <section id="guide-section" class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">쇼핑몰별 최저가 승리 공식 3가지</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">상품 카테고리와 보유 멤버십에 따라 유리한 쇼핑몰이 명확히 갈립니다.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="surface-card p-6">
+          <span class="mall-badge mall-coupang mb-3">쿠팡이 유리한 경우</span>
+          <h3 class="text-base font-extrabold mb-2">로켓와우 새벽배송 & Apple·소형가전 카드할인</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            Apple 정품(에어팟, 맥북)이나 당장 내일 필요한 생필품 소량 구매는 쿠팡 로켓와우의 <strong>무료배송 + 카드사 즉시할인(5~8%)</strong> 조합이 가장 강력한 실구매가를 보여줍니다.
           </p>
-
-          <!-- Filter Pills -->
-          <div class="mt-8 flex flex-wrap items-center justify-center gap-2">
-            <button data-filter="all" class="portfolio-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white transition-all whitespace-nowrap">전체보기</button>
-            <button data-filter="forum" class="portfolio-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all whitespace-nowrap">국제포럼/의전</button>
-            <button data-filter="expo" class="portfolio-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all whitespace-nowrap">전시/박람회</button>
-            <button data-filter="festival" class="portfolio-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all whitespace-nowrap">축제/스포츠</button>
-            <button data-filter="vip" class="portfolio-filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all whitespace-nowrap">기업/시상식</button>
-          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          
-          <!-- Case 1: 신라호텔 국제 포럼 -->
-          <div class="portfolio-item glass-card overflow-hidden border-slate-800 flex flex-col justify-between group" data-category="forum vip">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/event_shilla_hotel.jpg" alt="신라호텔 국제 포럼 VIP 연사 통역 케어" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 text-[11px] px-2.5 py-1 rounded-md bg-purple-900/90 text-purple-300 font-semibold border border-purple-500/30 backdrop-blur-md">
-                국제포럼 / VIP 리에종
-              </span>
-            </div>
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 class="text-base font-bold text-white mb-2">신라호텔 국제 포럼 VIP 연사 통역 케어</h3>
-                <div class="space-y-1.5 text-xs text-slate-400 mb-4">
-                  <div class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-500 flex-shrink-0"></i> <span>인천국제공항 ~ 신라호텔 (4일간)</span></div>
-                  <div class="flex items-center gap-2"><i data-lucide="users" class="w-3.5 h-3.5 text-slate-500 flex-shrink-0"></i> <span>전문 리에종 2인, 수행 통역 2인 전담 투입</span></div>
-                </div>
-                <p class="text-xs text-slate-400 leading-relaxed border-t border-slate-800/80 pt-3">
-                  해외 초청 주요 VIP 연사의 공항 피켓팅 영접, 호텔 체크인 및 회의장 동선 케어, 의전 수행 완벽 진행.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Case 2: 강남 SETEC 페스티벌 -->
-          <div class="portfolio-item glass-card overflow-hidden border-slate-800 flex flex-col justify-between group" data-category="expo">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/event_setec_dna.jpg" alt="강남 디지털 DNA 페스티벌 학여울 SETEC" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 text-[11px] px-2.5 py-1 rounded-md bg-blue-900/90 text-blue-300 font-semibold border border-blue-500/30 backdrop-blur-md">
-                대형 전시페스티벌
-              </span>
-            </div>
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 class="text-base font-bold text-white mb-2">강남 디지털 DNA 페스티벌 (SETEC)</h3>
-                <div class="space-y-1.5 text-xs text-slate-400 mb-4">
-                  <div class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-500 flex-shrink-0"></i> <span>학여울 SETEC 제1, 제2 전시장 전관</span></div>
-                  <div class="flex items-center gap-2"><i data-lucide="users" class="w-3.5 h-3.5 text-slate-500 flex-shrink-0"></i> <span>진행팀장 2명 + 운영스탭 18명 (총 20명)</span></div>
-                </div>
-                <p class="text-xs text-slate-400 leading-relaxed border-t border-slate-800/80 pt-3">
-                  대규모 학생 및 학부모 관람객 등록데스크 발권, 체험 부스 안전 통제 및 무전기 관제 시스템 완벽 운영.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Case 3: 상암 월드컵경기장 러닝대회 -->
-          <div class="portfolio-item glass-card overflow-hidden border-slate-800 flex flex-col justify-between group" data-category="festival">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/event_sangam_running.jpg" alt="상암 월드컵경기장 러닝대회 홍보부스" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 text-[11px] px-2.5 py-1 rounded-md bg-emerald-900/90 text-emerald-300 font-semibold border border-emerald-500/30 backdrop-blur-md">
-                스포츠 / 마라톤
-              </span>
-            </div>
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 class="text-base font-bold text-white mb-2">상암 월드컵경기장 러닝대회 홍보부스</h3>
-                <div class="space-y-1.5 text-xs text-slate-400 mb-4">
-                  <div class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-500 flex-shrink-0"></i> <span>상암 월드컵경기장 평화광장</span></div>
-                  <div class="flex items-center gap-2"><i data-lucide="users" class="w-3.5 h-3.5 text-slate-500 flex-shrink-0"></i> <span>이벤트 홍보스탭 2인, 렌탈 물품 지원</span></div>
-                </div>
-                <p class="text-xs text-slate-400 leading-relaxed border-t border-slate-800/80 pt-3">
-                  러닝 참가자 5,000여 명 대상 부스 프로모션, 기념품 패키지 배포 및 현장 포토존 운영.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Case 4: 과천 경마장 시상식 -->
-          <div class="portfolio-item glass-card overflow-hidden border-slate-800 flex flex-col justify-between group" data-category="vip">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/event_ai_awards.jpg" alt="과천 경마장 AI공모전 시상식 의전도우미" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 text-[11px] px-2.5 py-1 rounded-md bg-rose-900/90 text-rose-300 font-semibold border border-rose-500/30 backdrop-blur-md">
-                정부/공공 시상식
-              </span>
-            </div>
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 class="text-base font-bold text-white mb-2">과천 경마장 AI공모전 시상식 의전</h3>
-                <div class="space-y-1.5 text-xs text-slate-400 mb-4">
-                  <div class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-500 flex-shrink-0"></i> <span>과천 렛츠런파크 대강당 행사장</span></div>
-                  <div class="flex items-center gap-2"><i data-lucide="users" class="w-3.5 h-3.5 text-slate-500 flex-shrink-0"></i> <span>시상식 전문 의전도우미 2인 수반</span></div>
-                </div>
-                <p class="text-xs text-slate-400 leading-relaxed border-t border-slate-800/80 pt-3">
-                  내외빈 귀빈 영접 및 상장·상패 트레이 의전 수반, 수상자 동선 리허설 및 기념 촬영 보조.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Case 5: 강남 엘리에나호텔 -->
-          <div class="portfolio-item glass-card overflow-hidden border-slate-800 flex flex-col justify-between group" data-category="forum vip">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/event_eliana_hotel.jpg" alt="강남 엘리에나 호텔 포럼행사 의전도우미" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 text-[11px] px-2.5 py-1 rounded-md bg-purple-900/90 text-purple-300 font-semibold border border-purple-500/30 backdrop-blur-md">
-                특급호텔 포럼
-              </span>
-            </div>
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 class="text-base font-bold text-white mb-2">강남 엘리에나 호텔 포럼행사 의전</h3>
-                <div class="space-y-1.5 text-xs text-slate-400 mb-4">
-                  <div class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-500 flex-shrink-0"></i> <span>강남구 논현동 엘리에나 호텔 그랜드볼룸</span></div>
-                  <div class="flex items-center gap-2"><i data-lucide="users" class="w-3.5 h-3.5 text-slate-500 flex-shrink-0"></i> <span>VIP 전담 의전도우미 2인</span></div>
-                </div>
-                <p class="text-xs text-slate-400 leading-relaxed border-t border-slate-800/80 pt-3">
-                  주요 초청 연사 단상 의전, 객석 착석 안내 및 마이크 전달 등 매끄러운 세미나 진행.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Case 6: 코엑스 인터참 뷰티박람회 -->
-          <div class="portfolio-item glass-card overflow-hidden border-slate-800 flex flex-col justify-between group" data-category="expo">
-            <div class="img-zoom-container h-44 w-full bg-slate-900 relative">
-              <img src="assets/images/event_coex_intercharm.jpg" alt="코엑스 인터참 뷰티박람회 프로모터" class="w-full h-full object-cover">
-              <span class="absolute top-3 left-3 text-[11px] px-2.5 py-1 rounded-md bg-amber-900/90 text-amber-300 font-semibold border border-amber-500/30 backdrop-blur-md">
-                코엑스 박람회
-              </span>
-            </div>
-            <div class="p-6 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 class="text-base font-bold text-white mb-2">코엑스(COEX) 인터참 뷰티박람회 프로모터</h3>
-                <div class="space-y-1.5 text-xs text-slate-400 mb-4">
-                  <div class="flex items-center gap-2"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-500 flex-shrink-0"></i> <span>삼성동 코엑스 1층 A/B홀</span></div>
-                  <div class="flex items-center gap-2"><i data-lucide="users" class="w-3.5 h-3.5 text-slate-500 flex-shrink-0"></i> <span>전문 프로모터 및 안내스탭 4인</span></div>
-                </div>
-                <p class="text-xs text-slate-400 leading-relaxed border-t border-slate-800/80 pt-3">
-                  글로벌 바이어 및 참관객 대상 화장품 샘플링 시연, 인스타그램 팔로우 이벤트 부스 완판 지원.
-                </p>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <div class="mt-10 text-center">
-          <p class="text-xs text-slate-400 mb-3">
-            세빛섬 워프레임 팬미팅 • 원주 복합문화센터 개관식 • 홍익대 아트센터 예술일자리박람회 • 노들섬 야외영화제 • 대한체육회 기념식 외 다수
+        <div class="surface-card p-6">
+          <span class="mall-badge mall-naver mb-3">네이버쇼핑이 유리한 경우</span>
+          <h3 class="text-base font-extrabold mb-2">공식 브랜드스토어 + N+멤버십 최대 5% 적립</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            LG·삼성·종근당·삼다수 등 공식 브랜드스토어 라이브/브랜드데이 기간에는 <strong>알림받기 쿠폰 + 네이버플러스 멤버십 5% 적립</strong>을 차감한 체감가가 쿠팡보다 저렴한 경우가 많습니다.
           </p>
-          <a href="#contact" class="inline-flex items-center gap-2 text-xs font-bold text-amber-400 hover:text-amber-300">
-            <span>더 많은 행사 레퍼런스 및 제안서 요청하기</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-          </a>
         </div>
 
+        <div class="surface-card p-6">
+          <span class="mall-badge mall-gmarket mb-3">G마켓·11번가·SSG·알리가 유리한 경우</span>
+          <h3 class="text-base font-extrabold mb-2">고단가 로봇청소기·빅스마일데이 & K-베뉴 특가</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+            100만원 이상의 로봇청소기·다이슨·SSD·게이밍 기기는 G마켓 빅스마일데이, SSG 청구할인, 또는 <strong>알리익스프레스 K-베뉴(국내발송 무관세)</strong> 특가가 압도적 최저가를 경신하곤 합니다.
+          </p>
+        </div>
       </div>
     </section>
 
-    <!-- ==========================================================================
-         8. CLIENT CHECKLIST & PROCESS (섭외 안내 및 5단계 절차)
-         ========================================================================== -->
-    <section id="guide" class="py-20 relative">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-3xl mx-auto mb-16">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full badge-blue text-xs font-semibold uppercase tracking-wider mb-3">
-            How It Works
-          </div>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-            체계적이고 투명한 5단계 진행 프로세스<br>
-            <span class="gradient-accent">& 섭외 전 사전 체크사항</span>
-          </h2>
-          <p class="mt-4 text-slate-400 text-sm sm:text-base">
-            클라이언트가 안심하고 맡길 수 있도록 표준화된 계약 및 운영 원칙을 준수합니다.
-          </p>
-        </div>
-
-        <!-- 5 Steps Timeline -->
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-16">
-          
-          <div class="glass-card p-5 border-slate-800 text-center relative">
-            <div class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center mx-auto mb-3 text-sm flex-shrink-0">
-              01
-            </div>
-            <h4 class="font-bold text-white text-sm mb-1 whitespace-nowrap">섭외 문의 접수</h4>
-            <p class="text-[11px] text-slate-400">온라인/전화 상담을 통한 행사 개요 및 필요 인원 확인</p>
-          </div>
-
-          <div class="glass-card p-5 border-slate-800 text-center relative">
-            <div class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center mx-auto mb-3 text-sm flex-shrink-0">
-              02
-            </div>
-            <h4 class="font-bold text-white text-sm mb-1 whitespace-nowrap">맞춤 견적 및 제안</h4>
-            <p class="text-[11px] text-slate-400">직무별 최적 단가 산출 및 물품 렌탈 견적서 신속 발송</p>
-          </div>
-
-          <div class="glass-card p-5 border-slate-800 text-center relative">
-            <div class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center mx-auto mb-3 text-sm flex-shrink-0">
-              03
-            </div>
-            <h4 class="font-bold text-white text-sm mb-1 whitespace-nowrap">인력 확정 및 배정</h4>
-            <p class="text-[11px] text-slate-400">행사 10일 전 최종 인력 확정, 진행팀장 지정 및 매뉴얼 교육</p>
-          </div>
-
-          <div class="glass-card p-5 border-slate-800 text-center relative">
-            <div class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center mx-auto mb-3 text-sm flex-shrink-0">
-              04
-            </div>
-            <h4 class="font-bold text-white text-sm mb-1 whitespace-nowrap">현장 총괄 운영</h4>
-            <p class="text-[11px] text-slate-400">팀장 인솔 하 리허설, 포지션 로테이션 및 안전 운영</p>
-          </div>
-
-          <div class="glass-card p-5 border-slate-800 text-center relative">
-            <div class="w-10 h-10 rounded-full bg-amber-500 text-black font-extrabold flex items-center justify-center mx-auto mb-3 text-sm flex-shrink-0">
-              05
-            </div>
-            <h4 class="font-bold text-white text-sm mb-1 whitespace-nowrap">사후 보고 및 정산</h4>
-            <p class="text-[11px] text-slate-400">행사 종료 후 세금계산서 발행 및 2주 이내 투명한 정산</p>
-          </div>
-
-        </div>
-
-        <!-- Crucial Notice Accordion/Cards -->
-        <div class="glass-card p-6 sm:p-8 border-slate-800">
-          <h3 class="text-base sm:text-lg font-bold text-white mb-6 flex items-center gap-2">
-            <i data-lucide="alert-circle" class="w-5 h-5 text-amber-400 flex-shrink-0"></i>
-            <span>스탭 섭외 요청 전 반드시 확인해 주세요</span>
-          </h3>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-slate-300">
-            
-            <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-start gap-3">
-              <span class="w-6 h-6 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center flex-shrink-0 font-bold text-xs">!</span>
-              <div>
-                <strong class="text-white block mb-0.5">행사 최소 10일 이전 최종 확인 필수</strong>
-                <span class="text-slate-400 text-xs">견적서를 받으셨더라도 최우수 인력 스케줄을 확정하기 위해 행사 10일 전까지는 최종 컨펌이 완료되어야 합니다.</span>
-              </div>
-            </div>
-
-            <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-start gap-3">
-              <span class="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center flex-shrink-0 font-bold text-xs">!</span>
-              <div>
-                <strong class="text-white block mb-0.5">식사(중식/석식) 제공 기준</strong>
-                <span class="text-slate-400 text-xs">실 근무 시간 4시간 이상일 경우 현장 식사(도시락 또는 식대)는 클라이언트 측에서 제공해 주셔야 합니다.</span>
-              </div>
-            </div>
-
-            <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-start gap-3">
-              <span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center flex-shrink-0 font-bold text-xs">!</span>
-              <div>
-                <strong class="text-white block mb-0.5">야간 근무 및 교통비 기준</strong>
-                <span class="text-slate-400 text-xs">밤 22시 이후 근무 시 야간수당이 적용되며, 대중교통 이용이 어려운 새벽/원거리 지역의 경우 교통비가 발생합니다.</span>
-              </div>
-            </div>
-
-            <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 flex items-start gap-3">
-              <span class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0 font-bold text-xs">!</span>
-              <div>
-                <strong class="text-white block mb-0.5">지방 행사의 파견 구성</strong>
-                <span class="text-slate-400 text-xs">지방 행사는 서울 파견팀과 현지 섭외팀을 혼합하거나 전원 서울팀으로 구성 가능하며, 사전 조율이 필요합니다.</span>
-              </div>
-            </div>
-
-          </div>
-
-          <div class="mt-6 pt-4 border-t border-slate-800/80 text-[11px] text-slate-500 text-center">
-            ※ 스탭 원라인™은 하나로이엔에스(사업자등록번호: 206-88-03603)의 행사 전문인력 파견 서비스 브랜드입니다. 행사대금은 인건비 특성상 행사 종료 후 2주 이내 지급이 완료되어야 합니다.
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- ==========================================================================
-         9. ONLINE INQUIRY & CONTACT (섭외견적 온라인 문의)
-         ========================================================================== -->
-    <section id="contact" class="py-20 bg-slate-950/80 relative border-t border-slate-900">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="text-center max-w-3xl mx-auto mb-16">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full badge-highlight text-xs font-semibold uppercase tracking-wider mb-3">
-            Contact Us
-          </div>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-            행사 내용만 남겨주세요,<br>
-            <span class="gradient-accent">가장 빠르고 정확하게 제안 드립니다</span>
-          </h2>
-          <p class="mt-4 text-slate-400 text-sm sm:text-base">
-            세부 내용을 남겨주시면 15년차 행사 총괄 PD가 직접 확인 후 즉시 최적의 견적과 포지셔닝을 안내해 드립니다.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          <!-- Contact Form (Col 7) -->
-          <div class="lg:col-span-7 glass-card p-6 sm:p-8 border-slate-800">
-            <h3 class="text-lg font-bold text-white mb-6 flex items-center gap-2">
-              <i data-lucide="send" class="w-5 h-5 text-amber-400 flex-shrink-0"></i>
-              <span>섭외견적 온라인 문의서</span>
-            </h3>
-
-            <form id="inquiry-form" class="space-y-4 text-sm">
-              
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">
-                    담당자 이름 / 소속 / 직함 <span class="text-rose-400">*</span>
-                  </label>
-                  <input type="text" id="contact-name" required placeholder="예: 김철수 팀장 (○○기획)" class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 text-sm">
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">
-                    연락처 (휴대전화) <span class="text-rose-400">*</span>
-                  </label>
-                  <input type="tel" id="contact-phone" required placeholder="010-0000-0000" class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 text-sm">
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">
-                    이메일 주소 <span class="text-slate-500">(견적서 수신용)</span>
-                  </label>
-                  <input type="email" id="contact-email" placeholder="client@company.com" class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 text-sm">
-                </div>
-                <div>
-                  <label class="block text-xs font-semibold text-slate-300 mb-1.5">
-                    행사 일정 (투입 예정일)
-                  </label>
-                  <input type="text" id="contact-date" placeholder="예: 2026.11.15~16 (2일간)" class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 text-sm">
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">
-                  행사 장소
-                </label>
-                <input type="text" id="contact-location" placeholder="예: 서울 코엑스 1층 A홀 / 부산 벡스코 등" class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 text-sm">
-              </div>
-
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1.5">
-                  상세 섭외 내용 및 물품 렌탈 요청사항
-                </label>
-                <textarea id="contact-details" rows="6" placeholder="행사 성격, 필요 인원수, 주요 업무, 무전기 등 필요 렌탈 물품을 자유롭게 적어주세요. (위 실시간 계산기에서 '이 견적으로 상담 신청하기'를 누르면 자동으로 입력됩니다.)" class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 text-sm leading-relaxed"></textarea>
-              </div>
-
-              <div class="pt-2">
-                <label class="flex items-center gap-2 cursor-pointer text-xs text-slate-400">
-                  <input type="checkbox" id="contact-privacy" required class="custom-checkbox flex-shrink-0">
-                  <span>개인정보 수집 및 상담 이용에 동의합니다. (상담 완료 후 안전하게 파기됩니다.)</span>
-                </label>
-              </div>
-
-              <button type="submit" class="w-full btn-primary py-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 text-black shadow-lg whitespace-nowrap">
-                <i data-lucide="send" class="w-5 h-5 flex-shrink-0"></i>
-                <span>섭외 견적 문의 접수하기</span>
-              </button>
-
-            </form>
-          </div>
-
-          <!-- Direct Contact & Channels (Col 5) -->
-          <div class="lg:col-span-5 space-y-6">
-            
-            <!-- Quick Call Box -->
-            <div class="glass-card p-6 sm:p-7 border-amber-500/30 bg-gradient-to-br from-amber-500/10 via-slate-900 to-slate-900">
-              <span class="text-xs font-bold text-amber-400 uppercase tracking-wider whitespace-nowrap">Fast Response</span>
-              <h3 class="text-xl font-black text-white mt-1">긴급 섭외 & 직통 유선 상담</h3>
-              <p class="text-xs text-slate-300 mt-2 leading-relaxed">
-                행사가 얼마 남지 않았거나 급하게 스탭이 필요하신가요? 지금 바로 전화 주시면 즉시 가용 인력을 체크해 드립니다.
-              </p>
-
-              <div class="mt-5 p-4 rounded-2xl bg-black/50 border border-amber-500/30 flex items-center justify-between">
-                <div>
-                  <div class="text-[11px] text-slate-400">섭외 총괄 담당</div>
-                  <div class="text-lg font-black text-white">김용 실장 <span class="text-xs font-normal text-amber-400">(운영PD)</span></div>
-                  <div class="text-xl font-black text-amber-400 tracking-tight whitespace-nowrap">010-8827-0486</div>
-                </div>
-                <a href="tel:01088270486" class="p-3.5 rounded-xl bg-amber-500 text-black font-bold hover:bg-amber-400 transition-colors shadow-lg shadow-amber-500/30 flex-shrink-0" aria-label="전화 걸기">
-                  <i data-lucide="phone" class="w-6 h-6"></i>
-                </a>
-              </div>
-
-              <div class="mt-4 flex items-center gap-2 text-xs text-slate-400 whitespace-nowrap">
-                <i data-lucide="clock" class="w-4 h-4 text-amber-400 flex-shrink-0"></i>
-                <span>상담 시간: AM 10:00 ~ PM 24:00 (야간/주말 항시대기)</span>
-              </div>
-            </div>
-
-            <!-- Email & Direct Channels -->
-            <div class="glass-card p-6 border-slate-800 space-y-4">
-              
-              <div class="flex items-start gap-3.5">
-                <div class="p-2.5 rounded-xl bg-blue-500/10 text-blue-400 flex-shrink-0">
-                  <i data-lucide="mail" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <div class="text-xs text-slate-400">이메일 공식 문의</div>
-                  <a href="mailto:staff_one@naver.com" class="text-sm font-bold text-white hover:text-blue-400 transition-colors whitespace-nowrap">
-                    staff_one@naver.com
-                  </a>
-                  <p class="text-[11px] text-slate-500">기획서, 과업지시서 첨부 상담 환영</p>
-                </div>
-              </div>
-
-              <div class="flex items-start gap-3.5 pt-3 border-t border-slate-800/80">
-                <div class="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 flex-shrink-0">
-                  <i data-lucide="message-circle" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <div class="text-xs text-slate-400">카카오톡 오픈채팅방</div>
-                  <a href="https://open.kakao.com" target="_blank" class="text-sm font-bold text-white hover:text-amber-400 transition-colors whitespace-nowrap">
-                    스탭원라인 1:1 실시간 상담
-                  </a>
-                  <p class="text-[11px] text-slate-500">전국 6천여 명 스탭 네트워크 오픈채팅 운영</p>
-                </div>
-              </div>
-
-              <div class="flex items-start gap-3.5 pt-3 border-t border-slate-800/80">
-                <div class="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 flex-shrink-0">
-                  <i data-lucide="map-pin" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <div class="text-xs text-slate-400">오시는 길 / 본사</div>
-                  <div class="text-xs font-semibold text-slate-200">
-                    경기도 하남시 미사대로 520, 현대지식산업센터 2차 D동 10층
-                  </div>
-                  <p class="text-[11px] text-slate-500">(또는 미사대로 550, 10층 C-0001호)</p>
-                </div>
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-    </section>
   </main>
 
   <!-- ==========================================================================
-       10. FOOTER & COMPANY INFO
+       7. FOOTER
        ========================================================================== -->
-  <footer class="bg-[#060910] border-t border-slate-900 py-12 text-slate-400 text-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-slate-900">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center font-black text-black text-lg flex-shrink-0">S1</div>
-          <div>
-            <div class="font-extrabold text-white text-base whitespace-nowrap">스탭 원라인™ (STAFF ONELINE)</div>
-            <div class="text-[11px] text-slate-500 whitespace-nowrap">대한민국 No.1 행사 전문인력 파견 & 운영물품 렌탈</div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap gap-4 text-xs whitespace-nowrap">
-          <a href="#strengths" class="hover:text-white transition-colors">강점소개</a>
-          <a href="#services" class="hover:text-white transition-colors">파견분야</a>
-          <a href="#rental" class="hover:text-white transition-colors">물품렌탈</a>
-          <a href="#portfolio" class="hover:text-white transition-colors">행사사례</a>
-          <a href="#calculator" class="hover:text-amber-400 transition-colors">견적계산기</a>
-          <a href="#contact" class="hover:text-white transition-colors">문의하기</a>
-        </div>
-      </div>
-
-      <div class="pt-8 space-y-2 text-[11px] text-slate-500 leading-relaxed">
-        <p>
-          상호명: <strong>스탭원라인</strong> | 회사명: <strong>주식회사 스탭원라인</strong> (운영사: 하나로이엔에스) | 대표자: <strong>이선학</strong> | 사업자등록번호: <strong>206-88-03603</strong>
-        </p>
-        <p>
-          본사 주소: 경기도 하남시 미사대로 520, 현대지식산업센터 2차 D동 10층 (하남시 미사대로 550, 10층 씨-0001호, 브이125호)
-        </p>
-        <p>
-          섭외문의 총괄: 김용 실장 (010-8827-0486) | 이메일: <a href="mailto:staff_one@naver.com" class="text-slate-400 hover:underline">staff_one@naver.com</a>
-        </p>
-        <p class="pt-3 text-[10px] text-slate-600">
-          Copyright © 2014-2026 STAFF ONELINE & Hanaro_ens PD.yong. All rights reserved.
+  <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#060910] py-10 text-xs text-slate-500 dark:text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <div class="font-black text-slate-900 dark:text-white text-sm mb-1">프라이스원 (PriceOne) — 스마트 쇼핑 최저가 & 체감가 비교</div>
+        <p class="text-[11px] leading-relaxed">
+          ※ 본 사이트에서 제공하는 내장 시세 데이터는 대표 시점 기준 참고용이며, 쇼핑몰별 실시간 프로모션·보유 카드·쿠폰 조건에 따라 실제 결제 금액이 달라질 수 있습니다. 구매 전 연결된 쇼핑몰 페이지의 최종 결제 금액을 확인해 주세요.
         </p>
       </div>
-
+      <div class="flex items-center gap-4 font-bold whitespace-nowrap">
+        <a href="#catalog-section" class="hover:text-blue-600">상품비교</a>
+        <a href="#calculator-section" class="hover:text-blue-600">체감가 계산기</a>
+        <a href="https://github.com/ittechkjh/staff-one" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600">GitHub</a>
+      </div>
     </div>
   </footer>
 
   <!-- ==========================================================================
-       11. FLOATING ACTION BAR (모바일 & 데스크톱 퀵 액션)
+       8. PRODUCT DETAIL & 90-DAY PRICE CHART MODAL
        ========================================================================== -->
-  <div class="floating-bar flex items-center gap-2 sm:gap-3 text-xs font-bold no-print whitespace-nowrap">
-    <a href="tel:01088270486" class="px-3 sm:px-4 py-2 rounded-full bg-slate-800 hover:bg-slate-700 text-white flex items-center gap-1.5 transition-colors border border-slate-700">
-      <i data-lucide="phone-call" class="w-3.5 h-3.5 text-amber-400 flex-shrink-0"></i>
-      <span>전화걸기</span>
-    </a>
-    <a href="#calculator" class="px-3 sm:px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white flex items-center gap-1.5 transition-colors shadow-md shadow-blue-500/20">
-      <i data-lucide="calculator" class="w-3.5 h-3.5 flex-shrink-0"></i>
-      <span>견적 계산기</span>
-    </a>
-    <a href="#contact" class="px-3.5 sm:px-4.5 py-2 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 text-black flex items-center gap-1.5 transition-transform hover:scale-105 shadow-md shadow-amber-500/30">
-      <i data-lucide="send" class="w-3.5 h-3.5 flex-shrink-0"></i>
-      <span>섭외 문의</span>
-    </a>
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-6">
+    <div class="surface-card w-full max-w-4xl max-h-[90vh] overflow-y-auto p-5 sm:p-7 relative">
+      <button type="button" onclick="window.closeDetailModal()"
+        class="sticky top-0 float-right ml-4 p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-500"
+        aria-label="닫기">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div id="detail-modal-body"></div>
+    </div>
   </div>
 
-  <!-- Toast Container -->
-  <div id="app-toast" class="toast-notice"></div>
+  <!-- ==========================================================================
+       9. WISHLIST DRAWER
+       ========================================================================== -->
+  <div id="wishlist-backdrop" class="hidden fixed inset-0 z-50 modal-backdrop"></div>
+  <aside id="wishlist-drawer" class="fixed top-0 right-0 bottom-0 z-50 w-80 sm:w-96 max-w-[90vw] bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between transform translate-x-full transition-transform duration-300">
+    <div class="overflow-y-auto flex-1">
+      <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2 font-black text-base">
+          <i data-lucide="heart" class="w-5 h-5 text-rose-500"></i>
+          <span>내 관심상품 최저가 보관함</span>
+        </div>
+        <button id="btn-close-wishlist" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="wishlist-items-container" class="space-y-3"></div>
+    </div>
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-400">
+      관심상품은 현재 브라우저(localStorage)에 안전하게 보관되며 내 멤버십 설정 변경 시 최저가가 자동 갱신됩니다.
+    </div>
+  </aside>
 
-  <!-- Application Script -->
+  <!-- ==========================================================================
+       10. LIVE NAVER SHOPPING API SETTINGS MODAL
+       ========================================================================== -->
+  <div id="api-settings-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="surface-card w-full max-w-lg p-6 relative">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2 font-black text-base">
+          <i data-lucide="plug-zap" class="w-5 h-5 text-blue-600"></i>
+          <span>실시간 네이버 쇼핑 오픈API 연동 설정</span>
+        </div>
+        <button id="btn-close-api-modal" type="button" class="p-1.5 text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="api-config-form" class="space-y-4 text-xs">
+        <div class="p-3.5 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200/70 dark:border-blue-800/60 text-slate-700 dark:text-slate-300 leading-relaxed">
+          네이버 개발자센터(<strong>Search &gt; 쇼핑 API</strong>) 키를 입력하면 네이버 쇼핑에 연동된 <strong>쿠팡·네이버·11번가·G마켓·옥션·SSG</strong> 실시간 검색 데이터를 함께 불러옵니다. 입력한 키는 서버로 전송되지 않고 사용자 브라우저에만 저장됩니다.
+        </div>
+
+        <label class="flex items-center gap-2 font-extrabold text-sm cursor-pointer">
+          <input id="api-enabled-chk" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" />
+          <span>실시간 API 검색 모드 활성화</span>
+        </label>
+
+        <div>
+          <label class="block font-bold mb-1">Naver Client ID</label>
+          <input id="api-client-id" type="text" placeholder="발급받은 X-Naver-Client-Id 입력"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+        </div>
+
+        <div>
+          <label class="block font-bold mb-1">Naver Client Secret</label>
+          <input id="api-client-secret" type="password" placeholder="발급받은 X-Naver-Client-Secret 입력"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+        </div>
+
+        <div>
+          <label class="block font-bold mb-1">CORS 프록시 엔드포인트 URL</label>
+          <input id="api-proxy-url" type="url" value="http://localhost:8787/api/naver-shop"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+          <p class="text-[11px] text-slate-400 mt-1">
+            로컬 테스트 시 프로젝트에 포함된 <code>python tools/cors_proxy.py</code> 실행 후 기본 URL을 사용하거나 Cloudflare Worker 프록시 주소를 입력하세요.
+          </p>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold">
+            설정 저장하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Message -->
+  <div id="app-toast" class="toast-msg"></div>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/calculator.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
