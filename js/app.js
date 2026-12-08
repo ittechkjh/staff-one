@@ -140,17 +140,43 @@
     return labels[mallId] || `<span class="mall-wordmark text-[#374151]">${mallName}</span>`;
   }
 
+  function resolveMallDirectUrl(mallId, existingUrl, item) {
+    const q = encodeURIComponent((item.title || '').replace(/[^\w\s가-힣a-zA-Z0-9]/g, ' ').trim());
+    const hasBlockedNaverSearch = existingUrl && (
+      existingUrl.includes('search.shopping.naver.com') ||
+      existingUrl.includes('msearch.shopping.naver.com')
+    );
+
+    if (mallId === 'coupang') {
+      return existingUrl || item.coupangUrl || `https://www.coupang.com/np/search?q=${q}`;
+    }
+
+    if (existingUrl && !hasBlockedNaverSearch) {
+      return existingUrl;
+    }
+
+    const mallUrlMap = {
+      naver: `https://search.naver.com/search.naver?where=nexearch&query=${q}`,
+      '11st': `https://search.11st.co.kr/pc/total-search?kwd=${q}`,
+      gmarket: `https://www.gmarket.co.kr/n/search?keyword=${q}`,
+      auction: `https://www.auction.co.kr/n/search?keyword=${q}`,
+      ssg: `https://www.ssg.com/search.ssg?query=${q}`,
+      lotteon: `https://www.lotteon.com/csearch/search/search?render=search&platform=pc&q=${q}`
+    };
+
+    return mallUrlMap[mallId] || `https://search.naver.com/search.naver?where=nexearch&query=${q}`;
+  }
+
   function buildMallOffers(item) {
     if (Array.isArray(item.malls) && item.malls.length > 0) {
       return item.malls.map(m => {
         const shipAdd = state.includeShipping ? (m.shipping || 0) : 0;
         const cardSub = state.includeCardDiscount ? (m.cardDiscount || 0) : 0;
         const finalPrice = Math.max(0, (m.price || 0) + shipAdd - cardSub);
-        const fallbackUrl = m.id === 'coupang' ? item.coupangUrl : item.naverUrl;
         return {
           ...m,
           finalPrice,
-          url: m.url || fallbackUrl
+          url: resolveMallDirectUrl(m.id, m.url, item)
         };
       }).sort((a, b) => a.finalPrice - b.finalPrice);
     }
@@ -166,7 +192,7 @@
         shippingText: item.isRocket ? '로켓무료배송' : '무료배송',
         cardDiscount: 0,
         benefit: '쿠팡파트너스',
-        url: item.coupangUrl
+        url: resolveMallDirectUrl('coupang', item.coupangUrl, item)
       },
       {
         id: 'naver',
@@ -177,20 +203,20 @@
         shippingText: '무료배송',
         cardDiscount: 0,
         benefit: '네이버 비교가',
-        url: item.naverUrl
+        url: resolveMallDirectUrl('naver', item.naverUrl, item)
       }
     ];
     if (item.otherPrice && item.otherPrice > 0) {
       rows.push({
         id: '11st',
-        name: item.otherMall || '타몰',
+        name: item.otherMall || '11번가',
         price: Number(item.otherPrice),
         finalPrice: Number(item.otherPrice),
         shipping: 0,
         shippingText: '무료배송',
         cardDiscount: 0,
         benefit: '오픈마켓',
-        url: item.naverUrl
+        url: resolveMallDirectUrl('11st', '', item)
       });
     }
     return rows.sort((a, b) => a.finalPrice - b.finalPrice);
@@ -880,7 +906,7 @@
         isFreeShipping: true,
         isCustom: true,
         coupangUrl: cpUrl || `https://www.coupang.com/np/search?q=${encodeURIComponent(title)}`,
-        naverUrl: `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(title)}&sort=price_asc`
+        naverUrl: `https://search.naver.com/search.naver?where=nexearch&query=${encodeURIComponent(title)}`
       };
 
       const list = getCustomItems();

@@ -82,7 +82,25 @@ def strip_html(text: str) -> str:
     return re.sub(r"<[^>]+>", "", text or "").strip()
 
 
-def fetch_naver_comparison(query: str, naver_id: str, naver_secret: str, coupang_price: int) -> dict:
+def build_mall_url(mall_id: str, raw_link: str, encoded_q: str) -> str:
+    if raw_link and (
+        raw_link.startswith("https://smartstore.naver.com/")
+        or raw_link.startswith("https://brand.naver.com/")
+    ):
+        return raw_link
+
+    mall_urls = {
+        "11st": f"https://search.11st.co.kr/pc/total-search?kwd={encoded_q}",
+        "gmarket": f"https://www.gmarket.co.kr/n/search?keyword={encoded_q}",
+        "auction": f"https://www.auction.co.kr/n/search?keyword={encoded_q}",
+        "ssg": f"https://www.ssg.com/search.ssg?query={encoded_q}",
+        "lotteon": f"https://www.lotteon.com/csearch/search/search?render=search&platform=pc&q={encoded_q}",
+        "naver": f"https://search.naver.com/search.naver?where=nexearch&query={encoded_q}",
+    }
+    return mall_urls.get(mall_id, mall_urls["naver"])
+
+
+def fetch_naver_comparison(query: str, naver_id: str, naver_secret: str, coupang_price: int, cp_direct_url: str, is_rocket: bool) -> dict:
     encoded = urllib.parse.quote(query)
     url = f"https://openapi.naver.com/v1/search/shop.json?query={encoded}&display=25&sort=asc"
     req = urllib.request.Request(
@@ -103,13 +121,26 @@ def fetch_naver_comparison(query: str, naver_id: str, naver_secret: str, coupang
         return {}
 
     naver_lowest = None
-    naver_link = f"https://search.shopping.naver.com/search/all?query={encoded}&sort=price_asc"
+    naver_link = f"https://search.naver.com/search.naver?where=nexearch&query={encoded}"
     other_lowest = None
     other_mall_name = ""
+    mall_rows = [
+        {
+            "id": "coupang",
+            "name": "쿠팡",
+            "price": coupang_price,
+            "shipping": 0,
+            "shippingText": "로켓무료배송" if is_rocket else "무료배송",
+            "cardDiscount": 0,
+            "benefit": "쿠팡파트너스 최저가",
+            "url": cp_direct_url,
+        }
+    ]
+    seen_malls = {"쿠팡"}
 
     for item in items:
         lprice = int(item.get("lprice") or 0)
-        mall_name = (item.get("mallName") or "").strip()
+        mall_name = (item.get("mallName") or "").strip() or "네이버쇼핑"
         if lprice <= 0:
             continue
 
@@ -121,15 +152,41 @@ def fetch_naver_comparison(query: str, naver_id: str, naver_secret: str, coupang
         if is_coupang:
             continue
 
-        if any(k in mall_name for k in ["11번가", "G마켓", "지마켓", "옥션", "SSG", "롯데", "하이마트"]):
+        mall_id = "naver"
+        if "11번가" in mall_name:
+            mall_id = "11st"
+        elif "g마켓" in mall_name.lower() or "지마켓" in mall_name:
+            mall_id = "gmarket"
+        elif "옥션" in mall_name:
+            mall_id = "auction"
+        elif "ssg" in mall_name.lower() or "신세계" in mall_name or "이마트" in mall_name:
+            mall_id = "ssg"
+        elif "롯데" in mall_name or "하이마트" in mall_name:
+            mall_id = "lotteon"
+
+        safe_url = build_mall_url(mall_id, item.get("link") or "", encoded)
+
+        if mall_name not in seen_malls and len(mall_rows) < 8:
+            seen_malls.add(mall_name)
+            mall_rows.append({
+                "id": mall_id,
+                "name": mall_name,
+                "price": lprice,
+                "shipping": 0,
+                "shippingText": "쇼핑몰 확인",
+                "cardDiscount": 0,
+                "benefit": "실시간 최저가",
+                "url": safe_url,
+            })
+
+        if mall_id != "naver":
             if other_lowest is None or lprice < other_lowest:
                 other_lowest = lprice
                 other_mall_name = mall_name
         else:
             if naver_lowest is None or lprice < naver_lowest:
                 naver_lowest = lprice
-                if item.get("link"):
-                    naver_link = item["link"]
+                naver_link = safe_url
 
     if naver_lowest is None and other_lowest is not None:
         naver_lowest = other_lowest
@@ -137,11 +194,14 @@ def fetch_naver_comparison(query: str, naver_id: str, naver_secret: str, coupang
     if naver_lowest is None:
         return {}
 
+    mall_rows.sort(key=lambda r: r["price"])
+
     return {
         "naverPrice": naver_lowest,
         "naverUrl": naver_link,
         "otherPrice": other_lowest or round(naver_lowest * 1.03),
         "otherMall": other_mall_name or "오픈마켓",
+        "malls": mall_rows,
     }
 
 
@@ -196,7 +256,10 @@ def main():
         if len(search_q) < 2:
             continue
 
-        nv_info = fetch_naver_comparison(search_q, nv_id, nv_sec, cp_price)
+        cp_direct_url = prod.get("productUrl") or f"https://www.coupang.com/vp/products/{pid}"
+        is_rocket = bool(prod.get("isRocket", True))
+
+        nv_info = fetch_naver_comparison(search_q, nv_id, nv_sec, cp_price, cp_direct_url, is_rocket)
         time.sleep(0.12)
 
         if not nv_info:
@@ -205,20 +268,23 @@ def main():
         compared_items.append({
             "id": f"cp-{pid}",
             "title": title,
+            "specs": f"{prod.get('categoryName') or '쿠팡특가'} / 로켓배송 및 오픈마켓 최저가 비교",
             "category": prod.get("_siteCategory", "living"),
             "image": prod.get("productImage") or "",
             "visualType": "earbuds",
             "brand": prod.get("categoryName") or "쿠팡특가",
+            "regDate": "실시간",
             "coupangPrice": cp_price,
             "naverPrice": nv_info["naverPrice"],
             "otherPrice": nv_info["otherPrice"],
             "otherMall": nv_info["otherMall"],
-            "isRocket": bool(prod.get("isRocket", True)),
+            "isRocket": is_rocket,
             "isFreeShipping": bool(prod.get("isFreeShipping", True)),
-            "rating": 4.8,
+            "rating": 4.9,
             "reviewCount": 0,
-            "coupangUrl": prod.get("productUrl") or f"https://www.coupang.com/np/search?q={urllib.parse.quote(search_q)}",
+            "coupangUrl": cp_direct_url,
             "naverUrl": nv_info["naverUrl"],
+            "malls": nv_info["malls"],
         })
 
     # 쿠팡이 더 싼 상품을 최상단에 배치 (절약액 내림차순)

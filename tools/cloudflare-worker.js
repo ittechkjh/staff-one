@@ -71,6 +71,26 @@ function cleanQuery(title) {
     .join(' ');
 }
 
+function buildMallUrl(mallId, rawLink, encodedQ) {
+  if (
+    rawLink &&
+    (rawLink.startsWith('https://smartstore.naver.com/') ||
+      rawLink.startsWith('https://brand.naver.com/'))
+  ) {
+    return rawLink;
+  }
+
+  const mallUrls = {
+    '11st': `https://search.11st.co.kr/pc/total-search?kwd=${encodedQ}`,
+    gmarket: `https://www.gmarket.co.kr/n/search?keyword=${encodedQ}`,
+    auction: `https://www.auction.co.kr/n/search?keyword=${encodedQ}`,
+    ssg: `https://www.ssg.com/search.ssg?query=${encodedQ}`,
+    lotteon: `https://www.lotteon.com/csearch/search/search?render=search&platform=pc&q=${encodedQ}`,
+    naver: `https://search.naver.com/search.naver?where=nexearch&query=${encodedQ}`,
+  };
+  return mallUrls[mallId] || mallUrls.naver;
+}
+
 async function compareItemWithNaver(prod, naverId, naverSecret) {
   const title = (prod.productName || '').trim();
   const cpPrice = Number(prod.productPrice || 0);
@@ -93,8 +113,13 @@ async function compareItemWithNaver(prod, naverId, naverSecret) {
     const payload = await resp.json();
     const items = payload.items || [];
 
+    const pid = prod.productId;
+    const cpDirectUrl =
+      prod.productUrl ||
+      (pid ? `https://www.coupang.com/vp/products/${pid}` : `https://www.coupang.com/np/search?q=${encoded}`);
+
     let naverLowest = null;
-    let naverUrl = `https://search.shopping.naver.com/search/all?query=${encoded}&sort=price_asc`;
+    let naverUrl = `https://search.naver.com/search.naver?where=nexearch&query=${encoded}`;
     let otherLowest = null;
     let otherMall = '';
     const mallRows = [
@@ -106,7 +131,7 @@ async function compareItemWithNaver(prod, naverId, naverSecret) {
         shippingText: prod.isRocket ? '로켓무료배송' : (prod.isFreeShipping ? '무료배송' : '배송확인'),
         cardDiscount: 0,
         benefit: '쿠팡파트너스 실시간가',
-        url: prod.productUrl || `https://www.coupang.com/np/search?q=${encoded}`,
+        url: cpDirectUrl,
       },
     ];
     const seenMalls = new Set(['쿠팡']);
@@ -124,6 +149,8 @@ async function compareItemWithNaver(prod, naverId, naverSecret) {
       else if (/ssg|신세계|이마트/i.test(mallName)) mallId = 'ssg';
       else if (/롯데|하이마트/i.test(mallName)) mallId = 'lotteon';
 
+      const safeUrl = buildMallUrl(mallId, item.link || '', encoded);
+
       if (!seenMalls.has(mallName) && mallRows.length < 8) {
         seenMalls.add(mallName);
         mallRows.push({
@@ -133,8 +160,8 @@ async function compareItemWithNaver(prod, naverId, naverSecret) {
           shipping: 0,
           shippingText: '쇼핑몰 확인',
           cardDiscount: 0,
-          benefit: '네이버쇼핑 실시간 최저가',
-          url: item.link || naverUrl,
+          benefit: '실시간 최저가',
+          url: safeUrl,
         });
       }
 
@@ -146,7 +173,7 @@ async function compareItemWithNaver(prod, naverId, naverSecret) {
       } else {
         if (naverLowest === null || lprice < naverLowest) {
           naverLowest = lprice;
-          if (item.link) naverUrl = item.link;
+          naverUrl = safeUrl;
         }
       }
     }
@@ -157,7 +184,7 @@ async function compareItemWithNaver(prod, naverId, naverSecret) {
     mallRows.sort((a, b) => a.price - b.price);
 
     return {
-      id: `live-${prod.productId}`,
+      id: `live-${pid}`,
       title,
       specs: `${prod.categoryName || '쿠팡실시간'} / 실시간 API 비교 결과`,
       category: 'all',
@@ -172,7 +199,7 @@ async function compareItemWithNaver(prod, naverId, naverSecret) {
       isRocket: Boolean(prod.isRocket),
       isFreeShipping: Boolean(prod.isFreeShipping),
       isLive: true,
-      coupangUrl: prod.productUrl || `https://www.coupang.com/np/search?q=${encoded}`,
+      coupangUrl: cpDirectUrl,
       naverUrl,
       malls: mallRows,
     };

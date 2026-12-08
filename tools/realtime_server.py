@@ -77,6 +77,24 @@ def clean_naver_query(title: str) -> str:
     return " ".join(words[:6])
 
 
+def build_mall_url(mall_id: str, raw_link: str, encoded_q: str) -> str:
+    if raw_link and (
+        raw_link.startswith("https://smartstore.naver.com/")
+        or raw_link.startswith("https://brand.naver.com/")
+    ):
+        return raw_link
+
+    mall_urls = {
+        "11st": f"https://search.11st.co.kr/pc/total-search?kwd={encoded_q}",
+        "gmarket": f"https://www.gmarket.co.kr/n/search?keyword={encoded_q}",
+        "auction": f"https://www.auction.co.kr/n/search?keyword={encoded_q}",
+        "ssg": f"https://www.ssg.com/search.ssg?query={encoded_q}",
+        "lotteon": f"https://www.lotteon.com/csearch/search/search?render=search&platform=pc&q={encoded_q}",
+        "naver": f"https://search.naver.com/search.naver?where=nexearch&query={encoded_q}",
+    }
+    return mall_urls.get(mall_id, mall_urls["naver"])
+
+
 def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> dict | None:
     title = (product.get("productName") or "").strip()
     cp_price = int(product.get("productPrice") or 0)
@@ -102,9 +120,12 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
     except Exception:
         return None
 
+    pid = product.get("productId")
+    cp_direct_url = product.get("productUrl") or (f"https://www.coupang.com/vp/products/{pid}" if pid else f"https://www.coupang.com/np/search?q={encoded}")
+
     items = payload.get("items", [])
     naver_lowest = None
-    naver_link = f"https://search.shopping.naver.com/search/all?query={encoded}&sort=price_asc"
+    naver_link = f"https://search.naver.com/search.naver?where=nexearch&query={encoded}"
     other_lowest = None
     other_mall = ""
     mall_rows = [
@@ -116,7 +137,7 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
             "shippingText": "로켓무료배송" if product.get("isRocket") else ("무료배송" if product.get("isFreeShipping") else "배송확인"),
             "cardDiscount": 0,
             "benefit": "쿠팡파트너스 실시간가",
-            "url": product.get("productUrl") or f"https://www.coupang.com/np/search?q={encoded}",
+            "url": cp_direct_url,
         }
     ]
     seen_malls = {"쿠팡"}
@@ -144,6 +165,8 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
         elif "롯데" in mall_name or "하이마트" in mall_name:
             mall_id = "lotteon"
 
+        safe_url = build_mall_url(mall_id, item.get("link") or "", encoded)
+
         if mall_name not in seen_malls and len(mall_rows) < 8:
             seen_malls.add(mall_name)
             mall_rows.append({
@@ -153,8 +176,8 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
                 "shipping": 0,
                 "shippingText": "쇼핑몰 확인",
                 "cardDiscount": 0,
-                "benefit": "네이버쇼핑 실시간 최저가",
-                "url": item.get("link") or naver_link,
+                "benefit": "실시간 최저가",
+                "url": safe_url,
             })
 
         if mall_id != "naver":
@@ -164,8 +187,7 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
         else:
             if naver_lowest is None or lprice < naver_lowest:
                 naver_lowest = lprice
-                if item.get("link"):
-                    naver_link = item["link"]
+                naver_link = safe_url
 
     if naver_lowest is None and other_lowest is not None:
         naver_lowest = other_lowest
@@ -176,7 +198,7 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
     mall_rows.sort(key=lambda r: r["price"])
 
     return {
-        "id": f"live-{product.get('productId')}",
+        "id": f"live-{pid}",
         "title": title,
         "specs": f"{product.get('categoryName') or '쿠팡실시간'} / 실시간 API 비교 결과",
         "category": "all",
@@ -191,7 +213,7 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
         "isRocket": bool(product.get("isRocket", False)),
         "isFreeShipping": bool(product.get("isFreeShipping", False)),
         "isLive": True,
-        "coupangUrl": product.get("productUrl") or f"https://www.coupang.com/np/search?q={encoded}",
+        "coupangUrl": cp_direct_url,
         "naverUrl": naver_link,
         "malls": mall_rows,
     }
