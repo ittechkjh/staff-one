@@ -1,22 +1,21 @@
 @charset "UTF-8";
 
 /* ==========================================================================
-   쿠팡싸다 (CoupangVS) - 쿠팡파트너스 × 네이버·타몰 최저가 비교 UI
-   Toss / Coupang Goldbox Inspired Intuitive Design System
+   쿠팡다나와 (CoupangVS) - 다나와 스타일 정밀 가격비교 UI
    ========================================================================== */
 
 :root {
-  --bg-page: #f2f4f7;
-  --bg-card: #ffffff;
-  --bg-soft: #f8fafc;
-  --border-subtle: #e5e8eb;
-  --text-main: #191f28;
-  --text-sub: #4e5968;
-  --text-muted: #8b95a1;
-  --coupang-red: #f04452;
-  --coupang-red-dark: #d92b3a;
+  --bg-page: #f5f6f8;
+  --bg-white: #ffffff;
+  --border-line: #e5e7eb;
+  --border-dark: #d1d5db;
+  --text-main: #111827;
+  --text-sub: #4b5563;
+  --text-muted: #9ca3af;
+  --danawa-blue: #1d64f2;
+  --danawa-teal: #00b493;
+  --coupang-red: #e60023;
   --naver-green: #03c75a;
-  --accent-blue: #3182f6;
 }
 
 html {
@@ -25,7 +24,6 @@ html {
   background-color: var(--bg-page);
   color: var(--text-main);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
@@ -36,7 +34,7 @@ body {
   overflow-x: hidden;
 }
 
-p, h1, h2, h3, h4, span, a, button, label {
+p, h1, h2, h3, h4, span, a, button, label, td, th {
   word-break: keep-all;
 }
 
@@ -47,104 +45,139 @@ p, h1, h2, h3, h4, span, a, button, label {
 
 /* Header */
 .top-nav {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border-subtle);
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-line);
 }
 
-/* Deal Card */
-.deal-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 20px;
-  box-shadow: 0 2px 12px rgba(25, 31, 40, 0.04);
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+/* Danawa Toggle Switch (OFF / ON) */
+.dnw-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 44px;
+  height: 22px;
+  background: #d1d5db;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  padding: 2px;
+  user-select: none;
+}
+.dnw-switch.on {
+  background: var(--danawa-blue);
+}
+.dnw-switch-knob {
+  width: 18px;
+  height: 18px;
+  background: #ffffff;
+  border-radius: 9999px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+.dnw-switch.on .dnw-switch-knob {
+  transform: translateX(22px);
+}
+.dnw-switch-text {
+  position: absolute;
+  font-size: 9px;
+  font-weight: 800;
+  color: #ffffff;
+  pointer-events: none;
+}
+.dnw-switch:not(.on) .dnw-switch-text {
+  right: 5px;
+}
+.dnw-switch.on .dnw-switch-text {
+  left: 6px;
 }
 
-.deal-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 28px rgba(25, 31, 40, 0.08);
-  border-color: rgba(240, 68, 82, 0.35);
+/* Mall Wordmarks (Danawa Table Style) */
+.mall-wordmark {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
 }
+.wm-coupang { color: #e60023; }
+.wm-naver { color: #03c75a; }
+.wm-11st { color: #ff0038; }
+.wm-gmarket { color: #00b050; }
+.wm-auction { color: #d92b2b; }
+.wm-ssg { color: #111827; }
+.wm-lotteon { color: #ef2a23; }
 
 /* Category Pills */
 .cat-tab {
-  padding: 8px 16px;
+  padding: 7px 15px;
   border-radius: 9999px;
   font-size: 13px;
   font-weight: 700;
   color: var(--text-sub);
   background: #ffffff;
-  border: 1px solid var(--border-subtle);
-  transition: all 0.16s ease;
+  border: 1px solid var(--border-line);
+  transition: all 0.15s ease;
   white-space: nowrap;
 }
-
 .cat-tab:hover {
-  border-color: #cbd5e1;
-  color: var(--text-main);
+  border-color: var(--danawa-blue);
+  color: var(--danawa-blue);
 }
-
 .cat-tab.active {
-  background: #191f28;
+  background: var(--danawa-blue);
   color: #ffffff;
-  border-color: #191f28;
+  border-color: var(--danawa-blue);
 }
 
-/* Comparison Progress Bars */
-.bar-track {
-  height: 7px;
-  background: #edf1f5;
+/* Period Tabs for Trend Chart */
+.period-tab {
+  padding: 4px 10px;
   border-radius: 9999px;
-  overflow: hidden;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b7280;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  transition: all 0.15s ease;
+}
+.period-tab.active {
+  color: var(--danawa-blue);
+  border-color: var(--danawa-blue);
+  background: #eff6ff;
 }
 
-.bar-fill-coupang {
-  height: 100%;
-  background: linear-gradient(90deg, #ff5864 0%, #f04452 100%);
-  border-radius: 9999px;
-  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+/* List Row Hover */
+.dnw-list-row {
+  background: #ffffff;
+  border: 1px solid var(--border-line);
+  border-radius: 12px;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.dnw-list-row:hover {
+  border-color: var(--danawa-blue);
+  box-shadow: 0 4px 16px rgba(29, 100, 242, 0.08);
+}
+.dnw-list-row.selected {
+  border: 2px solid var(--danawa-blue);
+  background: #f8fbff;
 }
 
-.bar-fill-naver {
-  height: 100%;
-  background: #03c75a;
-  border-radius: 9999px;
-  opacity: 0.75;
-}
-
-.bar-fill-other {
-  height: 100%;
-  background: #94a3b8;
-  border-radius: 9999px;
-  opacity: 0.65;
-}
-
-/* Hide scrollbars cleanly */
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* Modal Backdrop */
+/* Modal & Toast */
 .modal-overlay {
-  background: rgba(15, 23, 42, 0.55);
+  background: rgba(17, 24, 39, 0.55);
   backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-/* Toast */
 .toast-pill {
   position: fixed;
   bottom: 24px;
   left: 50%;
   transform: translate(-50%, 30px);
   z-index: 9999;
-  background: #191f28;
+  background: #111827;
   color: #ffffff;
   padding: 12px 20px;
   border-radius: 9999px;

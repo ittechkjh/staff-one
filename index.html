@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>쿠팡싸다 | 쿠팡이 네이버·타몰보다 더 싼 상품만 모아보기</title>
+  <title>쿠팡다나와 | 쿠팡파트너스 × 네이버·쇼핑몰 실시간 최저가 비교</title>
 
-  <meta name="description" content="쿠팡에서 판매 중인 상품 중 네이버쇼핑 및 타 오픈마켓보다 실제로 더 저렴한 상품만 한눈에 비교해 드립니다.">
+  <meta name="description" content="다나와 스타일의 정밀 쇼핑몰별 최저가 비교표! 쿠팡에서 판매 중인 상품 중 네이버쇼핑 및 오픈마켓보다 더 저렴한 상품을 실시간으로 비교해 보세요.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="쿠팡싸다 - 쿠팡 vs 네이버 최저가 큐레이션">
-  <meta property="og:description" content="쿠팡이 네이버보다 얼마나 더 싼지 한눈에 직관적으로 확인하세요.">
+  <meta property="og:title" content="쿠팡다나와 - 쿠팡 × 네이버 · 오픈마켓 정밀 가격비교">
+  <meta property="og:description" content="쇼핑몰별 최저가 비교표, 배송비·카드할인 토글, 최저가 추이 그래프까지 한눈에 확인하세요.">
   <meta property="og:url" content="https://ittechkjh.github.io/staff-one/">
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -17,55 +17,59 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col text-[#111827]">
 
   <!-- ==========================================================================
-       1. CLEAN TOP NAVIGATION
+       1. DANAWA-STYLE CLEAN TOP HEADER
        ========================================================================== -->
   <header class="sticky top-0 z-40 top-nav">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-[1260px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
       
-      <!-- Brand -->
+      <!-- Brand Logo -->
       <a href="#" class="flex items-center gap-2.5 flex-shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-[#f04452] flex items-center justify-center text-white font-black text-base shadow-sm shadow-rose-500/30">
+        <div class="w-9 h-9 rounded-xl bg-[#1d64f2] flex items-center justify-center text-white font-black text-base shadow-sm">
           C
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <span class="text-lg font-black tracking-tight text-[#191f28]">쿠팡싸다</span>
-            <span class="px-1.5 py-0.5 rounded bg-rose-50 text-[#f04452] text-[10px] font-black">VS 네이버</span>
+            <span class="text-lg font-black tracking-tight text-[#111827]">쿠팡다나와</span>
+            <span class="px-1.5 py-0.5 rounded bg-[#eff6ff] text-[#1d64f2] text-[10px] font-extrabold border border-blue-200">최저가 비교</span>
           </div>
-          <p class="text-[10px] text-[#8b95a1] font-semibold leading-none hidden sm:block">쿠팡이 더 싼 최저가만 골라보기</p>
+          <p class="text-[10px] text-[#6b7280] font-semibold leading-none hidden sm:block">쿠팡파트너스 × 네이버·오픈마켓 정밀 가격비교</p>
         </div>
       </a>
 
-      <!-- Header Search (Desktop) -->
-      <form id="search-form" class="hidden md:flex items-center flex-1 max-w-lg mx-4">
-        <div class="w-full flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-xl bg-[#f2f4f7] border border-transparent focus-within:bg-white focus-within:border-[#f04452] transition-all">
-          <i data-lucide="search" class="w-4 h-4 text-[#8b95a1] flex-shrink-0"></i>
-          <input id="search-input" type="text" placeholder="실시간 쿠팡 vs 네이버 검색 (예: 에어팟 프로, 삼다수)"
-            class="w-full bg-transparent text-xs sm:text-sm font-semibold text-[#191f28] placeholder-[#8b95a1] focus:outline-none">
-          <button id="btn-clear-search" type="button" class="hidden text-[#8b95a1] hover:text-[#191f28]">
-            <i data-lucide="x-circle" class="w-4 h-4"></i>
+      <!-- Search Bar (Danawa Blue Border) -->
+      <form id="search-form" class="hidden md:flex items-center flex-1 max-w-xl">
+        <div class="w-full flex items-center rounded-lg border-2 border-[#1d64f2] bg-white overflow-hidden">
+          <input id="search-input" type="text" placeholder="상품명 입력 (예: 에어팟 프로, 삼다수, 로보락)"
+            class="w-full px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#111827] placeholder-[#9ca3af] focus:outline-none">
+          <button id="btn-clear-search" type="button" class="hidden px-2 text-[#9ca3af] hover:text-[#111827]">
+            <i data-lucide="x" class="w-4 h-4"></i>
           </button>
           <button type="submit"
-            class="px-3 py-1.5 rounded-lg bg-[#f04452] hover:bg-[#d92b3a] text-white text-xs font-extrabold whitespace-nowrap transition-colors">
-            비교검색
+            class="px-4 py-2 bg-[#1d64f2] hover:bg-blue-700 text-white text-xs font-extrabold whitespace-nowrap flex items-center gap-1 transition-colors">
+            <i data-lucide="search" class="w-3.5 h-3.5"></i>
+            <span>비교검색</span>
           </button>
         </div>
       </form>
 
-      <!-- Action Buttons -->
+      <!-- Header Utilities -->
       <div class="flex items-center gap-2 flex-shrink-0">
+        <span id="data-mode-badge" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-extrabold whitespace-nowrap">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          <span>샘플 미리보기</span>
+        </span>
         <button id="btn-open-add-deal" type="button"
-          class="px-3.5 py-2 rounded-xl bg-[#191f28] hover:bg-slate-800 text-white text-xs font-extrabold flex items-center gap-1.5 transition-colors">
+          class="px-3 py-1.5 rounded-lg bg-[#111827] hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span>상품 등록</span>
         </button>
         <button id="btn-open-guide" type="button"
-          class="px-3 py-2 rounded-xl bg-white hover:bg-[#f8fafc] border border-[#e5e8eb] text-[#4e5968] text-xs font-bold flex items-center gap-1.5 transition-colors">
+          class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-[#d1d5db] text-[#374151] text-xs font-bold flex items-center gap-1.5 whitespace-nowrap">
           <span id="header-api-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span class="hidden sm:inline">실시간 API 연결</span>
+          <span>실시간 API 연결</span>
         </button>
       </div>
 
@@ -74,179 +78,134 @@
 
   <main class="flex-1">
 
+    <!-- Mobile Search Strip -->
+    <div class="md:hidden bg-white border-b border-[#e5e7eb] px-4 py-2.5">
+      <form onsubmit="event.preventDefault(); window.triggerRealtimeSearch && window.triggerRealtimeSearch(document.getElementById('mobile-search-input').value);"
+        class="flex items-center rounded-lg border-2 border-[#1d64f2] overflow-hidden bg-white">
+        <input id="mobile-search-input" type="text" placeholder="실시간 가격비교 상품명 입력"
+          oninput="document.getElementById('search-input').value = this.value; document.getElementById('search-input').dispatchEvent(new Event('input'));"
+          class="w-full px-3 py-2 text-xs font-semibold focus:outline-none">
+        <button type="submit" class="px-3.5 py-2 bg-[#1d64f2] text-white text-xs font-extrabold whitespace-nowrap">비교검색</button>
+      </form>
+    </div>
+
     <!-- ==========================================================================
-         2. COMPACT HERO & AT-A-GLANCE SUMMARY
+         2. DANAWA-STYLE 3-COLUMN PRODUCT COMPARISON BOARD
          ========================================================================== -->
-    <section class="bg-white border-b border-[#e5e8eb]">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          
-          <!-- Left Title -->
-          <div>
-            <div class="mb-2.5">
-              <span id="data-mode-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold">
-                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                <span>데이터 불러오는 중...</span>
-              </span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-black text-[#191f28] tracking-tight leading-snug">
-              쿠팡이 <span class="text-[#03c75a]">네이버</span>·타몰보다<br class="sm:hidden"> <span class="text-[#f04452]">더 싼 상품</span>만 모았습니다
-            </h1>
-            <p class="mt-1.5 text-xs sm:text-sm text-[#4e5968]">
-              복잡한 계산 없이 <strong>쿠팡가 vs 네이버 최저가</strong> 차이를 그래프로 바로 확인하고 구매하세요.
-            </p>
-          </div>
-
-          <!-- Right Compact Metric Cards -->
-          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 flex-shrink-0">
-            <div class="px-4 py-3 rounded-2xl bg-[#f8fafc] border border-[#e5e8eb]">
-              <span class="text-[11px] font-bold text-[#8b95a1] block">쿠팡 우세 상품</span>
-              <strong id="summary-cheaper-count" class="text-lg sm:text-xl font-black text-[#f04452] tabular-nums">0건</strong>
-            </div>
-            <div class="px-4 py-3 rounded-2xl bg-[#f8fafc] border border-[#e5e8eb]">
-              <span class="text-[11px] font-bold text-[#8b95a1] block">평균 할인율</span>
-              <strong id="summary-avg-pct" class="text-lg sm:text-xl font-black text-[#191f28] tabular-nums">0%</strong>
-            </div>
-            <div class="px-4 py-3 rounded-2xl bg-[#f8fafc] border border-[#e5e8eb]">
-              <span class="text-[11px] font-bold text-[#8b95a1] block">최대 절약금액</span>
-              <strong id="summary-max-save" class="text-lg sm:text-xl font-black text-[#3182f6] tabular-nums">0원</strong>
-            </div>
-          </div>
-
-        </div>
+    <section class="bg-white border-b border-[#e5e7eb]">
+      <div id="danawa-board" class="max-w-[1260px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <!-- Rendered dynamically by js/app.js -->
       </div>
     </section>
 
     <!-- ==========================================================================
-         3. CATEGORY TABS & SIMPLE FILTER BAR
+         3. COUPANG CHEAPER DEALS LIST (DANAWA SEARCH LIST STYLE)
          ========================================================================== -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
+    <section class="max-w-[1260px] mx-auto px-4 sm:px-6 py-8">
       
-      <!-- Mobile Search Bar -->
-      <form onsubmit="event.preventDefault(); window.triggerRealtimeSearch && window.triggerRealtimeSearch(document.getElementById('mobile-search-input').value);" class="md:hidden mb-4">
-        <div class="flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-xl bg-white border border-[#e5e8eb]">
-          <i data-lucide="search" class="w-4 h-4 text-[#8b95a1] flex-shrink-0"></i>
-          <input id="mobile-search-input" type="text" placeholder="실시간 쿠팡 vs 네이버 검색 (예: 에어팟, 생수)"
-            oninput="document.getElementById('search-input').value = this.value; document.getElementById('search-input').dispatchEvent(new Event('input'));"
-            class="w-full bg-transparent text-sm font-semibold text-[#191f28] placeholder-[#8b95a1] focus:outline-none">
-          <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#f04452] text-white text-xs font-extrabold whitespace-nowrap">
-            비교검색
-          </button>
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 mb-5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-[#111827] flex items-center gap-2">
+            <span>쿠팡이 네이버보다 더 싼 상품 리스트</span>
+            <span id="list-count-text" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-[#eff6ff] text-[#1d64f2]">0개</span>
+          </h2>
+          <p class="text-xs text-[#6b7280] mt-0.5">상품을 클릭하면 위 다나와 스타일 정밀 비교표에서 쇼핑몰별 최저가와 시세 추이를 바로 확인할 수 있습니다.</p>
         </div>
-      </form>
 
-      <!-- Filter Row -->
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 mb-6">
-        <!-- Category Pills -->
-        <div id="category-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
-
-        <!-- Toggle & Sort -->
-        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 flex-shrink-0">
-          <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-xl bg-white border border-[#e5e8eb]">
-            <input id="toggle-cheaper-only" type="checkbox" checked class="w-4 h-4 accent-[#f04452] rounded cursor-pointer">
-            <span class="text-xs font-extrabold text-[#191f28]">쿠팡이 더 싼 상품만</span>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-lg bg-white border border-[#e5e7eb]">
+            <input id="toggle-cheaper-only" type="checkbox" checked class="w-4 h-4 accent-[#1d64f2] rounded cursor-pointer">
+            <span class="text-xs font-bold text-[#111827]">쿠팡이 더 싼 상품만</span>
           </label>
 
           <select id="sort-select" aria-label="정렬"
-            class="px-3 py-2 rounded-xl bg-white border border-[#e5e8eb] text-xs font-bold text-[#191f28] focus:outline-none">
+            class="px-3 py-1.5 rounded-lg bg-white border border-[#e5e7eb] text-xs font-bold text-[#111827] focus:outline-none">
             <option value="savings_desc">할인 금액 큰 순</option>
             <option value="pct_desc">할인율(%) 높은 순</option>
             <option value="price_asc">낮은 가격 순</option>
           </select>
-
-          <span id="list-count-text" class="text-xs font-bold text-[#8b95a1]"></span>
         </div>
       </div>
 
-      <!-- Product Deals Grid -->
-      <div id="deals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+      <!-- Category Tabs -->
+      <div id="category-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4"></div>
+
+      <!-- Danawa-Style Product List Rows -->
+      <div id="deals-list" class="space-y-3"></div>
 
     </section>
 
   </main>
 
   <!-- ==========================================================================
-       4. FOOTER (COUPANG PARTNERS DISCLOSURE)
+       4. FOOTER
        ========================================================================== -->
-  <footer class="bg-white border-t border-[#e5e8eb] py-8 text-xs text-[#8b95a1]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+  <footer class="bg-white border-t border-[#e5e7eb] py-8 text-xs text-[#6b7280]">
+    <div class="max-w-[1260px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div class="space-y-1">
-        <div class="font-extrabold text-[#191f28]">쿠팡싸다 — 쿠팡파트너스 × 네이버쇼핑 최저가 비교</div>
+        <div class="font-extrabold text-[#111827]">쿠팡다나와 — 쿠팡파트너스 × 네이버쇼핑 · 오픈마켓 정밀 가격비교</div>
         <p class="text-[11px] leading-relaxed">
-          이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 가격 및 재고는 쇼핑몰 사정에 따라 실시간으로 변동될 수 있습니다.
+          이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 표시되는 가격·배송비·카드할인은 쇼핑몰 실시간 정책에 따라 변동될 수 있으니 구매 전 최종 결제 금액을 확인하세요.
         </p>
       </div>
       <a href="https://github.com/ittechkjh/staff-one" target="_blank" rel="noopener noreferrer"
-        class="font-bold text-[#4e5968] hover:text-[#191f28] whitespace-nowrap">
+        class="font-bold text-[#374151] hover:text-[#1d64f2] whitespace-nowrap">
         GitHub ↗
       </a>
     </div>
   </footer>
 
   <!-- ==========================================================================
-       5. DEAL DETAIL MODAL
-       ========================================================================== -->
-  <div id="detail-modal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl border border-[#e5e8eb] w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl">
-      <button type="button" onclick="window.closeDetailModal()"
-        class="absolute top-4 right-4 p-2 rounded-xl bg-[#f2f4f7] hover:bg-[#e5e8eb] text-[#4e5968]">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-      <div id="detail-modal-body"></div>
-    </div>
-  </div>
-
-  <!-- ==========================================================================
-       6. ADD CUSTOM DEAL MODAL (쿠팡파트너스 상품 직접 등록)
+       5. ADD CUSTOM DEAL MODAL
        ========================================================================== -->
   <div id="add-deal-modal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl border border-[#e5e8eb] w-full max-w-md p-6 relative shadow-2xl">
-      <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#e5e8eb]">
-        <h3 class="text-base font-black text-[#191f28]">쿠팡파트너스 비교 상품 등록</h3>
-        <button id="btn-close-add-deal" type="button" class="p-1.5 text-[#8b95a1] hover:text-[#191f28]">
+    <div class="bg-white rounded-2xl border border-[#e5e7eb] w-full max-w-md p-6 relative shadow-2xl">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#e5e7eb]">
+        <h3 class="text-base font-black text-[#111827]">쿠팡파트너스 비교 상품 등록</h3>
+        <button id="btn-close-add-deal" type="button" class="p-1.5 text-[#9ca3af] hover:text-[#111827]">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
       <form id="add-deal-form" class="space-y-3 text-xs">
         <div>
-          <label class="block font-bold text-[#4e5968] mb-1">상품명 *</label>
+          <label class="block font-bold text-[#374151] mb-1">상품명 *</label>
           <input id="add-title" type="text" required placeholder="예: 다이슨 V12 디텍트 슬림"
-            class="w-full px-3 py-2.5 rounded-xl bg-[#f2f4f7] font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#f04452]">
+            class="w-full px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-semibold focus:bg-white focus:outline-none focus:border-[#1d64f2]">
         </div>
 
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block font-bold text-[#f04452] mb-1">쿠팡가(원) *</label>
+            <label class="block font-bold text-[#e60023] mb-1">쿠팡가(원) *</label>
             <input id="add-cp-price" type="number" required min="1" placeholder="599000"
-              class="w-full px-3 py-2.5 rounded-xl bg-[#f2f4f7] font-bold focus:bg-white focus:outline-none">
+              class="w-full px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-bold">
           </div>
           <div>
             <label class="block font-bold text-[#03c75a] mb-1">네이버가(원) *</label>
             <input id="add-nv-price" type="number" required min="1" placeholder="649000"
-              class="w-full px-3 py-2.5 rounded-xl bg-[#f2f4f7] font-bold focus:bg-white focus:outline-none">
+              class="w-full px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-bold">
           </div>
           <div>
-            <label class="block font-bold text-[#8b95a1] mb-1">타몰가(원)</label>
+            <label class="block font-bold text-[#6b7280] mb-1">타몰가(원)</label>
             <input id="add-ot-price" type="number" min="0" placeholder="655000"
-              class="w-full px-3 py-2.5 rounded-xl bg-[#f2f4f7] font-bold focus:bg-white focus:outline-none">
+              class="w-full px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-bold">
           </div>
         </div>
 
         <div>
-          <label class="block font-bold text-[#4e5968] mb-1">쿠팡파트너스 단축 URL (link.coupang.com/...)</label>
+          <label class="block font-bold text-[#374151] mb-1">쿠팡파트너스 단축 URL (link.coupang.com/...)</label>
           <input id="add-cp-url" type="url" placeholder="https://link.coupang.com/..."
-            class="w-full px-3 py-2.5 rounded-xl bg-[#f2f4f7] font-semibold focus:bg-white focus:outline-none">
+            class="w-full px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-semibold">
         </div>
 
         <div>
-          <label class="block font-bold text-[#4e5968] mb-1">상품 이미지 URL (선택)</label>
+          <label class="block font-bold text-[#374151] mb-1">상품 이미지 URL (선택)</label>
           <input id="add-img-url" type="url" placeholder="https://..."
-            class="w-full px-3 py-2.5 rounded-xl bg-[#f2f4f7] font-semibold focus:bg-white focus:outline-none">
+            class="w-full px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-semibold">
         </div>
 
         <div class="flex items-center justify-between pt-1">
-          <select id="add-category" class="px-3 py-2 rounded-xl bg-[#f2f4f7] font-bold text-[#191f28]">
+          <select id="add-category" class="px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-bold">
             <option value="digital">가전·디지털</option>
             <option value="living">생활·생필품</option>
             <option value="food">식품·생수</option>
@@ -255,12 +214,12 @@
           </select>
 
           <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
-            <input id="add-rocket" type="checkbox" checked class="w-4 h-4 accent-[#3182f6]">
-            <span>🚀 로켓배송 상품</span>
+            <input id="add-rocket" type="checkbox" checked class="w-4 h-4 accent-[#1d64f2]">
+            <span>로켓배송 상품</span>
           </label>
         </div>
 
-        <button type="submit" class="w-full py-3 rounded-xl bg-[#f04452] hover:bg-[#d92b3a] text-white font-extrabold text-sm mt-2">
+        <button type="submit" class="w-full py-3 rounded-lg bg-[#1d64f2] hover:bg-blue-700 text-white font-extrabold text-sm mt-2">
           비교 목록에 추가하기
         </button>
       </form>
@@ -268,52 +227,51 @@
   </div>
 
   <!-- ==========================================================================
-       7. REALTIME API CONNECTION & SETUP MODAL
+       6. REALTIME API CONNECTION & SETUP MODAL
        ========================================================================== -->
   <div id="guide-modal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl border border-[#e5e8eb] w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl">
-      <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#e5e8eb]">
-        <h3 class="text-base font-black text-[#191f28]">실시간 쿠팡 × 네이버 API 연결 설정</h3>
-        <button id="btn-close-guide" type="button" class="p-1.5 text-[#8b95a1] hover:text-[#191f28]">
+    <div class="bg-white rounded-2xl border border-[#e5e7eb] w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl">
+      <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#e5e7eb]">
+        <h3 class="text-base font-black text-[#111827]">실시간 쿠팡 × 네이버 API 연결 설정</h3>
+        <button id="btn-close-guide" type="button" class="p-1.5 text-[#9ca3af] hover:text-[#111827]">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <form id="realtime-api-form" class="space-y-3.5 text-xs text-[#4e5968]">
-        <div class="p-3 rounded-xl bg-[#f8fafc] border border-[#e5e8eb] leading-relaxed">
-          검색창에 상품명을 입력할 때마다 <strong>쿠팡파트너스 검색 API + 네이버 쇼핑 API</strong>를 실시간으로 동시 호출해 가격을 비교합니다.
+      <form id="realtime-api-form" class="space-y-3.5 text-xs text-[#4b5563]">
+        <div class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb] leading-relaxed">
+          검색창에 상품명을 입력할 때마다 <strong>쿠팡파트너스 검색 API + 네이버 쇼핑 API</strong>를 실시간 동시 호출하여 다나와 스타일 비교표로 보여줍니다.
         </div>
 
         <div>
-          <label class="block font-bold text-[#191f28] mb-1">실시간 API 서버 / Cloudflare Worker 주소</label>
+          <label class="block font-bold text-[#111827] mb-1">실시간 API 서버 / Cloudflare Worker 주소</label>
           <input id="rt-endpoint" type="url" placeholder="https://your-worker.workers.dev 또는 http://127.0.0.1:8787"
-            class="w-full px-3 py-2.5 rounded-xl bg-[#f2f4f7] font-mono text-[11px] text-[#191f28] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#f04452]">
-          <p class="text-[11px] text-[#8b95a1] mt-1">
+            class="w-full px-3 py-2.5 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-mono text-[11px] text-[#111827] focus:bg-white focus:outline-none focus:border-[#1d64f2]">
+          <p class="text-[11px] text-[#6b7280] mt-1">
             • 내 PC 실행: <code>python tools/realtime_server.py</code> 실행 후 <code>http://127.0.0.1:8787</code><br>
             • GitHub Pages 연동: <code>tools/cloudflare-worker.js</code> 배포 후 Worker URL 입력
           </p>
         </div>
 
-        <details class="p-3 rounded-xl bg-[#f8fafc] border border-[#e5e8eb]">
-          <summary class="font-extrabold text-[#191f28] cursor-pointer">로컬 테스트용 API 키 직접 입력 (선택 사항)</summary>
+        <details class="p-3 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
+          <summary class="font-extrabold text-[#111827] cursor-pointer">로컬 테스트용 API 키 직접 입력 (선택 사항)</summary>
           <div class="mt-3 space-y-2">
-            <p class="text-[11px] text-[#8b95a1]">Cloudflare Worker를 쓰실 때는 Worker Secrets에만 키를 넣으시고 여기는 비워두세요. 로컬 <code>realtime_server.py</code> 테스트 시에만 입력합니다.</p>
-            <input id="rt-cp-ak" type="text" placeholder="COUPANG_ACCESS_KEY" class="w-full px-3 py-2 rounded-lg bg-white border border-[#e5e8eb] font-mono text-[11px]">
-            <input id="rt-cp-sk" type="password" placeholder="COUPANG_SECRET_KEY" class="w-full px-3 py-2 rounded-lg bg-white border border-[#e5e8eb] font-mono text-[11px]">
-            <input id="rt-nv-id" type="text" placeholder="NAVER_CLIENT_ID" class="w-full px-3 py-2 rounded-lg bg-white border border-[#e5e8eb] font-mono text-[11px]">
-            <input id="rt-nv-sk" type="password" placeholder="NAVER_CLIENT_SECRET" class="w-full px-3 py-2 rounded-lg bg-white border border-[#e5e8eb] font-mono text-[11px]">
+            <input id="rt-cp-ak" type="text" placeholder="COUPANG_ACCESS_KEY" class="w-full px-3 py-2 rounded-lg bg-white border border-[#d1d5db] font-mono text-[11px]">
+            <input id="rt-cp-sk" type="password" placeholder="COUPANG_SECRET_KEY" class="w-full px-3 py-2 rounded-lg bg-white border border-[#d1d5db] font-mono text-[11px]">
+            <input id="rt-nv-id" type="text" placeholder="NAVER_CLIENT_ID" class="w-full px-3 py-2 rounded-lg bg-white border border-[#d1d5db] font-mono text-[11px]">
+            <input id="rt-nv-sk" type="password" placeholder="NAVER_CLIENT_SECRET" class="w-full px-3 py-2 rounded-lg bg-white border border-[#d1d5db] font-mono text-[11px]">
           </div>
         </details>
 
-        <div id="rt-test-result" class="hidden p-2.5 rounded-xl text-[11px] font-bold"></div>
+        <div id="rt-test-result" class="hidden p-2.5 rounded-lg text-[11px] font-bold"></div>
 
         <div class="flex items-center gap-2 pt-1">
           <button id="btn-test-rt-api" type="button"
-            class="px-4 py-2.5 rounded-xl bg-[#f2f4f7] hover:bg-[#e5e8eb] text-[#191f28] font-extrabold">
+            class="px-4 py-2.5 rounded-lg bg-[#f3f4f6] hover:bg-[#e5e7eb] text-[#111827] font-extrabold">
             연결 테스트
           </button>
           <button type="submit"
-            class="flex-1 py-2.5 rounded-xl bg-[#f04452] hover:bg-[#d92b3a] text-white font-extrabold">
+            class="flex-1 py-2.5 rounded-lg bg-[#1d64f2] hover:bg-blue-700 text-white font-extrabold">
             저장 및 실시간 모드 적용
           </button>
         </div>

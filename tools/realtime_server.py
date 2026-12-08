@@ -107,10 +107,23 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
     naver_link = f"https://search.shopping.naver.com/search/all?query={encoded}&sort=price_asc"
     other_lowest = None
     other_mall = ""
+    mall_rows = [
+        {
+            "id": "coupang",
+            "name": "쿠팡",
+            "price": cp_price,
+            "shipping": 0,
+            "shippingText": "로켓무료배송" if product.get("isRocket") else ("무료배송" if product.get("isFreeShipping") else "배송확인"),
+            "cardDiscount": 0,
+            "benefit": "쿠팡파트너스 실시간가",
+            "url": product.get("productUrl") or f"https://www.coupang.com/np/search?q={encoded}",
+        }
+    ]
+    seen_malls = {"쿠팡"}
 
     for item in items:
         lprice = int(item.get("lprice") or 0)
-        mall_name = (item.get("mallName") or "").strip()
+        mall_name = (item.get("mallName") or "").strip() or "네이버쇼핑"
         if lprice <= 0:
             continue
         # 쿠팡가의 45% 미만인 악세서리/소모품 오매칭 제외
@@ -119,7 +132,32 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
         if "쿠팡" in mall_name.lower() or "coupang" in mall_name.lower():
             continue
 
-        if any(k in mall_name for k in ["11번가", "G마켓", "지마켓", "옥션", "SSG", "롯데", "하이마트"]):
+        mall_id = "naver"
+        if "11번가" in mall_name:
+            mall_id = "11st"
+        elif "g마켓" in mall_name.lower() or "지마켓" in mall_name:
+            mall_id = "gmarket"
+        elif "옥션" in mall_name:
+            mall_id = "auction"
+        elif "ssg" in mall_name.lower() or "신세계" in mall_name or "이마트" in mall_name:
+            mall_id = "ssg"
+        elif "롯데" in mall_name or "하이마트" in mall_name:
+            mall_id = "lotteon"
+
+        if mall_name not in seen_malls and len(mall_rows) < 8:
+            seen_malls.add(mall_name)
+            mall_rows.append({
+                "id": mall_id,
+                "name": mall_name,
+                "price": lprice,
+                "shipping": 0,
+                "shippingText": "쇼핑몰 확인",
+                "cardDiscount": 0,
+                "benefit": "네이버쇼핑 실시간 최저가",
+                "url": item.get("link") or naver_link,
+            })
+
+        if mall_id != "naver":
             if other_lowest is None or lprice < other_lowest:
                 other_lowest = lprice
                 other_mall = mall_name
@@ -135,13 +173,17 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
     if naver_lowest is None:
         return None
 
+    mall_rows.sort(key=lambda r: r["price"])
+
     return {
         "id": f"live-{product.get('productId')}",
         "title": title,
+        "specs": f"{product.get('categoryName') or '쿠팡실시간'} / 실시간 API 비교 결과",
         "category": "all",
         "image": product.get("productImage") or "",
         "visualType": "earbuds",
         "brand": product.get("categoryName") or "쿠팡실시간",
+        "regDate": "실시간",
         "coupangPrice": cp_price,
         "naverPrice": naver_lowest,
         "otherPrice": other_lowest or round(naver_lowest * 1.03),
@@ -151,6 +193,7 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
         "isLive": True,
         "coupangUrl": product.get("productUrl") or f"https://www.coupang.com/np/search?q={encoded}",
         "naverUrl": naver_link,
+        "malls": mall_rows,
     }
 
 

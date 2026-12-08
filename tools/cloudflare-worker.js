@@ -97,14 +97,48 @@ async function compareItemWithNaver(prod, naverId, naverSecret) {
     let naverUrl = `https://search.shopping.naver.com/search/all?query=${encoded}&sort=price_asc`;
     let otherLowest = null;
     let otherMall = '';
+    const mallRows = [
+      {
+        id: 'coupang',
+        name: '쿠팡',
+        price: cpPrice,
+        shipping: 0,
+        shippingText: prod.isRocket ? '로켓무료배송' : (prod.isFreeShipping ? '무료배송' : '배송확인'),
+        cardDiscount: 0,
+        benefit: '쿠팡파트너스 실시간가',
+        url: prod.productUrl || `https://www.coupang.com/np/search?q=${encoded}`,
+      },
+    ];
+    const seenMalls = new Set(['쿠팡']);
 
     for (const item of items) {
       const lprice = Number(item.lprice || 0);
-      const mallName = (item.mallName || '').trim();
+      const mallName = (item.mallName || '').trim() || '네이버쇼핑';
       if (lprice <= 0 || lprice < cpPrice * 0.45) continue;
       if (mallName.toLowerCase().includes('쿠팡') || mallName.toLowerCase().includes('coupang')) continue;
 
-      if (/(11번가|G마켓|지마켓|옥션|SSG|롯데|하이마트)/i.test(mallName)) {
+      let mallId = 'naver';
+      if (mallName.includes('11번가')) mallId = '11st';
+      else if (/g마켓|지마켓/i.test(mallName)) mallId = 'gmarket';
+      else if (mallName.includes('옥션')) mallId = 'auction';
+      else if (/ssg|신세계|이마트/i.test(mallName)) mallId = 'ssg';
+      else if (/롯데|하이마트/i.test(mallName)) mallId = 'lotteon';
+
+      if (!seenMalls.has(mallName) && mallRows.length < 8) {
+        seenMalls.add(mallName);
+        mallRows.push({
+          id: mallId,
+          name: mallName,
+          price: lprice,
+          shipping: 0,
+          shippingText: '쇼핑몰 확인',
+          cardDiscount: 0,
+          benefit: '네이버쇼핑 실시간 최저가',
+          url: item.link || naverUrl,
+        });
+      }
+
+      if (mallId !== 'naver') {
         if (otherLowest === null || lprice < otherLowest) {
           otherLowest = lprice;
           otherMall = mallName;
@@ -120,13 +154,17 @@ async function compareItemWithNaver(prod, naverId, naverSecret) {
     if (naverLowest === null && otherLowest !== null) naverLowest = otherLowest;
     if (naverLowest === null) return null;
 
+    mallRows.sort((a, b) => a.price - b.price);
+
     return {
       id: `live-${prod.productId}`,
       title,
+      specs: `${prod.categoryName || '쿠팡실시간'} / 실시간 API 비교 결과`,
       category: 'all',
       image: prod.productImage || '',
       visualType: 'earbuds',
       brand: prod.categoryName || '쿠팡실시간',
+      regDate: '실시간',
       coupangPrice: cpPrice,
       naverPrice: naverLowest,
       otherPrice: otherLowest || Math.round(naverLowest * 1.03),
@@ -136,6 +174,7 @@ async function compareItemWithNaver(prod, naverId, naverSecret) {
       isLive: true,
       coupangUrl: prod.productUrl || `https://www.coupang.com/np/search?q=${encoded}`,
       naverUrl,
+      malls: mallRows,
     };
   } catch {
     return null;
