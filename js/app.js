@@ -4,6 +4,7 @@
 
 (function () {
   const STORAGE_CUSTOM_KEY = 'coupangvs_custom_deals_v1';
+  const STORAGE_RT_KEY = 'coupangvs_realtime_cfg_v1';
 
   const CATEGORIES = [
     { id: 'all', name: '전체' },
@@ -19,11 +20,43 @@
     updatedAt: '',
     notice: '',
     rawItems: [],
+    liveItems: [],
+    isLoadingLive: false,
+    rtConnected: false,
+    rtConfiguredKeys: false,
     category: 'all',
     query: '',
     onlyCoupangCheaper: true,
     sortBy: 'savings_desc'
   };
+
+  function getRtConfig() {
+    try {
+      const raw = localStorage.getItem(STORAGE_RT_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    const isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+    return {
+      endpoint: isLocal ? location.origin : '',
+      cpAk: '',
+      cpSk: '',
+      nvId: '',
+      nvSk: ''
+    };
+  }
+
+  function saveRtConfig(cfg) {
+    localStorage.setItem(STORAGE_RT_KEY, JSON.stringify(cfg));
+  }
+
+  function buildRtHeaders(cfg) {
+    const h = {};
+    if (cfg.cpAk) h['X-Coupang-Access-Key'] = cfg.cpAk;
+    if (cfg.cpSk) h['X-Coupang-Secret-Key'] = cfg.cpSk;
+    if (cfg.nvId) h['X-Naver-Client-Id'] = cfg.nvId;
+    if (cfg.nvSk) h['X-Naver-Client-Secret'] = cfg.nvSk;
+    return h;
+  }
 
   // Toast helper
   window.showToast = function (msg) {
@@ -95,13 +128,14 @@
 
   function getFilteredItems() {
     const custom = getCustomItems();
-    const all = [...custom, ...state.rawItems].map(enrichItem);
+    const baseSource = state.liveItems.length > 0 ? state.liveItems : [...custom, ...state.rawItems];
+    const all = baseSource.map(enrichItem);
     const q = state.query.trim().toLowerCase();
 
     let filtered = all.filter(item => {
       if (state.onlyCoupangCheaper && !item.isCoupangCheaper) return false;
-      if (state.category !== 'all' && item.category !== state.category) return false;
-      if (q) {
+      if (state.liveItems.length === 0 && state.category !== 'all' && item.category !== state.category) return false;
+      if (state.liveItems.length === 0 && q) {
         const hay = `${item.title} ${item.brand || ''} ${item.otherMall || ''}`.toLowerCase();
         return q.split(/\s+/).every(tok => hay.includes(tok));
       }
@@ -121,18 +155,28 @@
 
   function renderStatusAndSummary(allItems, filteredItems) {
     const badge = document.getElementById('data-mode-badge');
+    const headerDot = document.getElementById('header-api-dot');
     const summaryCount = document.getElementById('summary-cheaper-count');
     const summaryAvgPct = document.getElementById('summary-avg-pct');
     const summaryMaxSave = document.getElementById('summary-max-save');
     const listCountEl = document.getElementById('list-count-text');
 
+    const isLiveMode = state.mode === 'live' || state.liveItems.length > 0 || (state.rtConnected && state.rtConfiguredKeys);
+
+    if (headerDot) {
+      headerDot.className = `w-2 h-2 rounded-full ${isLiveMode ? 'bg-emerald-500' : 'bg-amber-500'}`;
+    }
+
     if (badge) {
-      if (state.mode === 'live') {
+      if (state.liveItems.length > 0) {
         badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>실시간 API 연동됨</span>`;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span><span>실시간 검색 비교 결과 (${state.query})</span>`;
+      } else if (isLiveMode) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-extrabold';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>실시간 API 연결됨 · 검색창에 상품명을 입력해 보세요!</span>`;
       } else {
         badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold';
-        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>샘플 미리보기 (API 키 연동 시 자동 수집)</span>`;
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>샘플 미리보기 (우측 상단 [실시간 API 연결] 시 즉시 검색)</span>`;
       }
     }
 
@@ -171,6 +215,17 @@
   function renderDeals() {
     const grid = document.getElementById('deals-grid');
     if (!grid) return;
+
+    if (state.isLoadingLive) {
+      grid.innerHTML = `
+        <div class="col-span-full bg-white rounded-3xl border border-[#e5e8eb] p-12 text-center">
+          <div class="w-10 h-10 border-4 border-[#f04452] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <h3 class="text-base font-extrabold text-[#191f28] mb-1">"${state.query}" 실시간 최저가 비교 중...</h3>
+          <p class="text-xs text-[#4e5968]">쿠팡파트너스 API와 네이버 쇼핑 API에서 실시간 가격을 조회하고 있습니다.</p>
+        </div>
+      `;
+      return;
+    }
 
     const { all, filtered } = getFilteredItems();
     renderStatusAndSummary(all, filtered);
@@ -401,8 +456,11 @@
   window.resetFilters = function () {
     state.category = 'all';
     state.query = '';
+    state.liveItems = [];
     const inp = document.getElementById('search-input');
+    const mInp = document.getElementById('mobile-search-input');
     if (inp) inp.value = '';
+    if (mInp) mInp.value = '';
     renderCategories();
     renderDeals();
   };
@@ -412,6 +470,86 @@
     saveCustomItems(list);
     renderDeals();
     window.showToast('등록한 상품이 삭제되었습니다.');
+  };
+
+  async function checkRtHealth(silent = true) {
+    const cfg = getRtConfig();
+    if (!cfg.endpoint) {
+      state.rtConnected = false;
+      state.rtConfiguredKeys = false;
+      renderDeals();
+      return { ok: false, reason: 'API 서버 주소가 비어 있습니다.' };
+    }
+
+    const base = cfg.endpoint.replace(/\/+$/, '');
+    try {
+      const resp = await fetch(`${base}/api/health`, {
+        headers: buildRtHeaders(cfg)
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+      state.rtConnected = Boolean(data.ok);
+      state.rtConfiguredKeys = Boolean(data.configured);
+      renderDeals();
+      if (!silent) {
+        window.showToast(data.configured ? '실시간 API 서버 및 키 연결 성공!' : '서버 연결됨 (API 키 설정이 필요합니다)');
+      }
+      return data;
+    } catch (err) {
+      state.rtConnected = false;
+      state.rtConfiguredKeys = false;
+      renderDeals();
+      return { ok: false, reason: err.message || '서버에 연결할 수 없습니다.' };
+    }
+  }
+
+  window.triggerRealtimeSearch = async function (query) {
+    const q = (query || '').trim();
+    state.query = q;
+
+    if (!q) {
+      state.liveItems = [];
+      renderDeals();
+      return;
+    }
+
+    const cfg = getRtConfig();
+    if (!cfg.endpoint) {
+      state.liveItems = [];
+      renderDeals();
+      window.showToast('실시간 검색 비교를 쓰려면 우측 상단 [실시간 API 연결]을 설정해 주세요.');
+      return;
+    }
+
+    const base = cfg.endpoint.replace(/\/+$/, '');
+    state.isLoadingLive = true;
+    renderDeals();
+
+    try {
+      const resp = await fetch(`${base}/api/compare?q=${encodeURIComponent(q)}`, {
+        headers: buildRtHeaders(cfg)
+      });
+      const data = await resp.json();
+      state.isLoadingLive = false;
+
+      if (!resp.ok || !data.ok) {
+        state.liveItems = [];
+        renderDeals();
+        window.showToast(data.error || '실시간 API 조회 실패 (연결 설정을 확인해 주세요)');
+        return;
+      }
+
+      state.liveItems = Array.isArray(data.items) ? data.items : [];
+      state.rtConnected = true;
+      state.rtConfiguredKeys = true;
+      renderDeals();
+      window.showToast(`"${q}" 실시간 비교 ${state.liveItems.length}건 완료!`);
+    } catch (err) {
+      state.isLoadingLive = false;
+      state.liveItems = [];
+      renderDeals();
+      window.showToast('실시간 API 서버와 통신할 수 없습니다.');
+    }
   };
 
   async function loadDealsJson() {
@@ -439,6 +577,9 @@
     searchInput?.addEventListener('input', (e) => {
       state.query = e.target.value;
       clearBtn?.classList.toggle('hidden', !state.query);
+      if (!state.query.trim()) {
+        state.liveItems = [];
+      }
       clearTimeout(timer);
       timer = setTimeout(renderDeals, 180);
     });
@@ -446,14 +587,14 @@
     clearBtn?.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
       state.query = '';
+      state.liveItems = [];
       clearBtn.classList.add('hidden');
       renderDeals();
     });
 
     searchForm?.addEventListener('submit', (e) => {
       e.preventDefault();
-      state.query = searchInput?.value || '';
-      renderDeals();
+      window.triggerRealtimeSearch(searchInput?.value || '');
     });
 
     const toggleCheaper = document.getElementById('toggle-cheaper-only');
@@ -525,12 +666,65 @@
       window.showToast('새 쿠팡파트너스 상품이 등록되었습니다!');
     });
 
-    // API Setup Guide Modal
+    // Realtime API Settings Modal
     const guideModal = document.getElementById('guide-modal');
-    document.getElementById('btn-open-guide')?.addEventListener('click', () => guideModal?.classList.remove('hidden'));
+    const rtTestBox = document.getElementById('rt-test-result');
+
+    function readRtForm() {
+      return {
+        endpoint: (document.getElementById('rt-endpoint')?.value || '').trim().replace(/\/+$/, ''),
+        cpAk: (document.getElementById('rt-cp-ak')?.value || '').trim(),
+        cpSk: (document.getElementById('rt-cp-sk')?.value || '').trim(),
+        nvId: (document.getElementById('rt-nv-id')?.value || '').trim(),
+        nvSk: (document.getElementById('rt-nv-sk')?.value || '').trim()
+      };
+    }
+
+    document.getElementById('btn-open-guide')?.addEventListener('click', () => {
+      const cfg = getRtConfig();
+      if (document.getElementById('rt-endpoint')) document.getElementById('rt-endpoint').value = cfg.endpoint || '';
+      if (document.getElementById('rt-cp-ak')) document.getElementById('rt-cp-ak').value = cfg.cpAk || '';
+      if (document.getElementById('rt-cp-sk')) document.getElementById('rt-cp-sk').value = cfg.cpSk || '';
+      if (document.getElementById('rt-nv-id')) document.getElementById('rt-nv-id').value = cfg.nvId || '';
+      if (document.getElementById('rt-nv-sk')) document.getElementById('rt-nv-sk').value = cfg.nvSk || '';
+      if (rtTestBox) rtTestBox.classList.add('hidden');
+      guideModal?.classList.remove('hidden');
+    });
+
     document.getElementById('btn-close-guide')?.addEventListener('click', () => guideModal?.classList.add('hidden'));
     guideModal?.addEventListener('click', (e) => {
       if (e.target === guideModal) guideModal.classList.add('hidden');
+    });
+
+    document.getElementById('btn-test-rt-api')?.addEventListener('click', async () => {
+      const cfg = readRtForm();
+      saveRtConfig(cfg);
+      if (rtTestBox) {
+        rtTestBox.className = 'p-2.5 rounded-xl text-[11px] font-bold bg-slate-100 text-slate-700';
+        rtTestBox.textContent = '연결 확인 중...';
+        rtTestBox.classList.remove('hidden');
+      }
+      const res = await checkRtHealth(true);
+      if (rtTestBox) {
+        if (res.ok && res.configured) {
+          rtTestBox.className = 'p-2.5 rounded-xl text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          rtTestBox.textContent = '✓ 서버 연결 및 쿠팡/네이버 API 키 정상 확인됨! 이제 실시간 검색이 가능합니다.';
+        } else if (res.ok) {
+          rtTestBox.className = 'p-2.5 rounded-xl text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
+          rtTestBox.textContent = `서버 연결은 성공했으나 API 키가 누락되었습니다. (쿠팡:${res.hasCoupang ? 'OK' : '없음'}, 네이버:${res.hasNaver ? 'OK' : '없음'})`;
+        } else {
+          rtTestBox.className = 'p-2.5 rounded-xl text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
+          rtTestBox.textContent = `연결 실패: ${res.reason}`;
+        }
+      }
+    });
+
+    document.getElementById('realtime-api-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cfg = readRtForm();
+      saveRtConfig(cfg);
+      await checkRtHealth(false);
+      guideModal?.classList.add('hidden');
     });
   }
 
@@ -538,6 +732,7 @@
     renderCategories();
     bindEvents();
     loadDealsJson();
+    checkRtHealth(true);
     if (window.lucide) window.lucide.createIcons();
   });
 })();
