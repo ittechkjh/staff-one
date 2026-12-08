@@ -1,73 +1,43 @@
 @charset "UTF-8";
 
 /* ==========================================================================
-   프라이스원 (PriceOne) - 대한민국 통합 쇼핑몰 최저가 & 체감가 비교 플랫폼
-   Light / Dark Adaptive Design System & Korean Typography
+   쿠팡싸다 (CoupangVS) - 쿠팡파트너스 × 네이버·타몰 최저가 비교 UI
+   Toss / Coupang Goldbox Inspired Intuitive Design System
    ========================================================================== */
 
 :root {
-  --bg-page: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --bg-elevated: #ffffff;
-  --border-color: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --accent-primary: #2563eb;
-  --accent-primary-hover: #1d4ed8;
-  --accent-emerald: #059669;
-  --accent-rose: #e11d48;
-  --accent-amber: #d97706;
-  --shadow-card: 0 4px 20px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --shadow-card-hover: 0 14px 32px -6px rgba(37, 99, 235, 0.12), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
-  --header-bg: rgba(255, 255, 255, 0.88);
+  --bg-page: #f2f4f7;
+  --bg-card: #ffffff;
+  --bg-soft: #f8fafc;
+  --border-subtle: #e5e8eb;
+  --text-main: #191f28;
+  --text-sub: #4e5968;
+  --text-muted: #8b95a1;
+  --coupang-red: #f04452;
+  --coupang-red-dark: #d92b3a;
+  --naver-green: #03c75a;
+  --accent-blue: #3182f6;
 }
 
-html.dark {
-  --bg-page: #090d16;
-  --bg-surface: #111827;
-  --bg-subtle: #1e293b;
-  --bg-elevated: #172033;
-  --border-color: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --accent-primary: #3b82f6;
-  --accent-primary-hover: #60a5fa;
-  --accent-emerald: #10b981;
-  --accent-rose: #fb7185;
-  --accent-amber: #fbbf24;
-  --shadow-card: 0 8px 24px -4px rgba(0, 0, 0, 0.4);
-  --shadow-card-hover: 0 16px 36px -6px rgba(0, 0, 0, 0.6), 0 0 20px -4px rgba(59, 130, 246, 0.2);
-  --header-bg: rgba(9, 13, 22, 0.88);
-}
-
-/* Base & Korean Typography */
 html {
   scroll-behavior: smooth;
   font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
   background-color: var(--bg-page);
-  color: var(--text-primary);
+  color: var(--text-main);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
 }
 
 body {
   background-color: var(--bg-page);
-  color: var(--text-primary);
+  color: var(--text-main);
   word-break: keep-all;
   overflow-wrap: break-word;
   overflow-x: hidden;
-  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-p, h1, h2, h3, h4, h5, h6, span, li, a, button, label, td, th {
+p, h1, h2, h3, h4, span, a, button, label {
   word-break: keep-all;
-  overflow-wrap: break-word;
 }
 
 .tabular-nums {
@@ -75,256 +45,83 @@ p, h1, h2, h3, h4, h5, h6, span, li, a, button, label, td, th {
   letter-spacing: -0.02em;
 }
 
-/* Header Glass */
-.sticky-glass-header {
-  background: var(--header-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border-color);
+/* Header */
+.top-nav {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-/* Surface Cards */
-.surface-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: 18px;
-  box-shadow: var(--shadow-card);
+/* Deal Card */
+.deal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 20px;
+  box-shadow: 0 2px 12px rgba(25, 31, 40, 0.04);
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
 }
 
-.product-card:hover {
+.deal-card:hover {
   transform: translateY(-4px);
-  box-shadow: var(--shadow-card-hover);
-  border-color: rgba(37, 99, 235, 0.38);
+  box-shadow: 0 14px 28px rgba(25, 31, 40, 0.08);
+  border-color: rgba(240, 68, 82, 0.35);
 }
 
-/* Mall Brand Badges */
-.mall-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1.4;
-  white-space: nowrap;
-  letter-spacing: -0.01em;
-}
-
-.mall-coupang {
-  background: rgba(225, 29, 72, 0.12);
-  color: #e11d48;
-  border: 1px solid rgba(225, 29, 72, 0.25);
-}
-html.dark .mall-coupang {
-  background: rgba(244, 63, 94, 0.18);
-  color: #fda4af;
-  border-color: rgba(244, 63, 94, 0.35);
-}
-
-.mall-naver {
-  background: rgba(3, 199, 90, 0.12);
-  color: #029e47;
-  border: 1px solid rgba(3, 199, 90, 0.28);
-}
-html.dark .mall-naver {
-  background: rgba(3, 199, 90, 0.18);
-  color: #4ade80;
-  border-color: rgba(3, 199, 90, 0.35);
-}
-
-.mall-11st {
-  background: rgba(255, 0, 56, 0.11);
-  color: #d90030;
-  border: 1px solid rgba(255, 0, 56, 0.24);
-}
-html.dark .mall-11st {
-  background: rgba(255, 56, 96, 0.18);
-  color: #ff809b;
-  border-color: rgba(255, 56, 96, 0.35);
-}
-
-.mall-gmarket {
-  background: rgba(0, 176, 80, 0.11);
-  color: #008a3e;
-  border: 1px solid rgba(0, 176, 80, 0.25);
-}
-html.dark .mall-gmarket {
-  background: rgba(0, 176, 80, 0.18);
-  color: #6ee7b7;
-  border-color: rgba(0, 176, 80, 0.35);
-}
-
-.mall-auction {
-  background: rgba(217, 43, 43, 0.11);
-  color: #c92222;
-  border: 1px solid rgba(217, 43, 43, 0.24);
-}
-html.dark .mall-auction {
-  background: rgba(239, 68, 68, 0.18);
-  color: #fca5a5;
-  border-color: rgba(239, 68, 68, 0.35);
-}
-
-.mall-ssg {
-  background: rgba(234, 179, 8, 0.15);
-  color: #a16207;
-  border: 1px solid rgba(234, 179, 8, 0.32);
-}
-html.dark .mall-ssg {
-  background: rgba(250, 204, 21, 0.18);
-  color: #fde047;
-  border-color: rgba(250, 204, 21, 0.35);
-}
-
-.mall-lotteon {
-  background: rgba(220, 38, 38, 0.11);
-  color: #b91c1c;
-  border: 1px solid rgba(220, 38, 38, 0.25);
-}
-html.dark .mall-lotteon {
-  background: rgba(239, 68, 68, 0.18);
-  color: #fca5a5;
-}
-
-.mall-aliexpress {
-  background: rgba(249, 115, 22, 0.12);
-  color: #ea580c;
-  border: 1px solid rgba(249, 115, 22, 0.28);
-}
-html.dark .mall-aliexpress {
-  background: rgba(249, 115, 22, 0.2);
-  color: #fdba74;
-  border-color: rgba(249, 115, 22, 0.35);
-}
-
-.mall-danawa {
-  background: rgba(2, 132, 199, 0.12);
-  color: #0369a1;
-  border: 1px solid rgba(2, 132, 199, 0.26);
-}
-html.dark .mall-danawa {
-  background: rgba(56, 189, 248, 0.18);
-  color: #7dd3fc;
-}
-
-.mall-other {
-  background: rgba(100, 116, 139, 0.12);
-  color: #475569;
-  border: 1px solid rgba(100, 116, 139, 0.25);
-}
-html.dark .mall-other {
-  background: rgba(148, 163, 184, 0.18);
-  color: #cbd5e1;
-}
-
-/* Benefit Toggle Pill */
-.benefit-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 13px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 700;
-  border: 1.5px solid var(--border-color);
-  background: var(--bg-surface);
-  color: var(--text-secondary);
-  cursor: pointer;
-  user-select: none;
-  transition: all 0.18s ease;
-  white-space: nowrap;
-}
-
-.benefit-chip:hover {
-  border-color: var(--accent-primary);
-}
-
-.benefit-chip.active {
-  background: rgba(37, 99, 235, 0.1);
-  border-color: #2563eb;
-  color: #1d4ed8;
-}
-html.dark .benefit-chip.active {
-  background: rgba(59, 130, 246, 0.2);
-  border-color: #3b82f6;
-  color: #93c5fd;
-}
-
-.benefit-chip.active-coupang {
-  background: rgba(225, 29, 72, 0.1);
-  border-color: #e11d48;
-  color: #be123c;
-}
-html.dark .benefit-chip.active-coupang {
-  background: rgba(244, 63, 94, 0.22);
-  border-color: #fb7185;
-  color: #fda4af;
-}
-
-.benefit-chip.active-naver {
-  background: rgba(3, 199, 90, 0.12);
-  border-color: #03c75a;
-  color: #028a3e;
-}
-html.dark .benefit-chip.active-naver {
-  background: rgba(3, 199, 90, 0.22);
-  border-color: #22c55e;
-  color: #86efac;
-}
-
-/* Category Tab */
-.cat-pill {
+/* Category Pills */
+.cat-tab {
   padding: 8px 16px;
   border-radius: 9999px;
   font-size: 13px;
   font-weight: 700;
-  background: var(--bg-surface);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-color);
-  transition: all 0.18s ease;
+  color: var(--text-sub);
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  transition: all 0.16s ease;
   white-space: nowrap;
 }
-.cat-pill:hover {
-  border-color: var(--accent-primary);
-  color: var(--accent-primary);
+
+.cat-tab:hover {
+  border-color: #cbd5e1;
+  color: var(--text-main);
 }
-.cat-pill.active {
-  background: #2563eb;
+
+.cat-tab.active {
+  background: #191f28;
   color: #ffffff;
-  border-color: #2563eb;
-  box-shadow: 0 4px 14px -2px rgba(37, 99, 235, 0.4);
+  border-color: #191f28;
 }
 
-/* Offer Row Highlight (Rank 1) */
-.offer-row-best {
-  background: linear-gradient(90deg, rgba(37, 99, 235, 0.07) 0%, rgba(16, 185, 129, 0.06) 100%);
-  border: 1.5px solid rgba(37, 99, 235, 0.35);
-}
-html.dark .offer-row-best {
-  background: linear-gradient(90deg, rgba(59, 130, 246, 0.16) 0%, rgba(16, 185, 129, 0.12) 100%);
-  border-color: rgba(59, 130, 246, 0.45);
+/* Comparison Progress Bars */
+.bar-track {
+  height: 7px;
+  background: #edf1f5;
+  border-radius: 9999px;
+  overflow: hidden;
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.bar-fill-coupang {
+  height: 100%;
+  background: linear-gradient(90deg, #ff5864 0%, #f04452 100%);
+  border-radius: 9999px;
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
-::-webkit-scrollbar-track {
-  background: var(--bg-page);
+
+.bar-fill-naver {
+  height: 100%;
+  background: #03c75a;
+  border-radius: 9999px;
+  opacity: 0.75;
 }
-::-webkit-scrollbar-thumb {
+
+.bar-fill-other {
+  height: 100%;
   background: #94a3b8;
-  border-radius: 4px;
-}
-html.dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  border-radius: 9999px;
+  opacity: 0.65;
 }
 
-/* Hide Horizontal Scrollbar on Pill Strip */
+/* Hide scrollbars cleanly */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -333,46 +130,33 @@ html.dark ::-webkit-scrollbar-thumb {
   scrollbar-width: none;
 }
 
-/* Toast Notification */
-.toast-msg {
+/* Modal Backdrop */
+.modal-overlay {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* Toast */
+.toast-pill {
   position: fixed;
-  bottom: 28px;
-  right: 24px;
+  bottom: 24px;
+  left: 50%;
+  transform: translate(-50%, 30px);
   z-index: 9999;
-  background: #0f172a;
-  color: #f8fafc;
-  border: 1px solid rgba(59, 130, 246, 0.5);
-  padding: 13px 20px;
-  border-radius: 14px;
+  background: #191f28;
+  color: #ffffff;
+  padding: 12px 20px;
+  border-radius: 9999px;
   font-size: 13px;
-  font-weight: 600;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  transform: translateY(40px);
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
   opacity: 0;
   pointer-events: none;
-  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-  max-width: calc(100vw - 32px);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
 }
-.toast-msg.show {
-  transform: translateY(0);
+.toast-pill.show {
+  transform: translate(-50%, 0);
   opacity: 1;
-}
-
-/* Modal Backdrop Animation */
-.modal-backdrop {
-  background: rgba(9, 13, 22, 0.65);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-/* Pulse Badge */
-@keyframes softPulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-}
-.badge-hot-low {
-  animation: softPulse 2.4s infinite ease-in-out;
 }
