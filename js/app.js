@@ -17,7 +17,8 @@
   ];
 
   const state = {
-    mode: 'sample',
+    mode: 'live',
+    defaultPartnerId: 'AF1949001',
     rawItems: [],
     liveItems: [],
     selectedId: null,
@@ -204,13 +205,17 @@
       return item.malls.map(m => {
         const shipAdd = state.includeShipping ? (m.shipping || 0) : 0;
         const cardSub = state.includeCardDiscount ? (m.cardDiscount || 0) : 0;
-        const finalPrice = Math.max(0, (m.price || 0) + shipAdd - cardSub);
+        const finalPrice = m.isDirectLinkOnly ? 0 : Math.max(0, (m.price || 0) + shipAdd - cardSub);
         return {
           ...m,
           finalPrice,
           url: resolveMallDirectUrl(m.id, m.url, item)
         };
-      }).sort((a, b) => a.finalPrice - b.finalPrice);
+      }).sort((a, b) => {
+        if (a.isDirectLinkOnly && !b.isDirectLinkOnly) return 1;
+        if (!a.isDirectLinkOnly && b.isDirectLinkOnly) return -1;
+        return a.finalPrice - b.finalPrice;
+      });
     }
 
     // Fallback for custom-added items
@@ -283,7 +288,7 @@
     const q = state.query.trim().toLowerCase();
 
     let filtered = all.filter(item => {
-      if (state.onlyCoupangCheaper && !item.isCoupangCheaper) return false;
+      if (state.onlyCoupangCheaper && !item.isCoupangCheaper && !item.coupangOnlyLive) return false;
       if (state.liveItems.length === 0 && state.category !== 'all' && item.category !== state.category) return false;
       if (state.liveItems.length === 0 && q) {
         const hay = `${item.title} ${item.brand || ''} ${item.specs || ''}`.toLowerCase();
@@ -383,7 +388,10 @@
     if (badge) {
       if (state.liveItems.length > 0) {
         badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold whitespace-nowrap';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span><span>실시간 검색: ${state.query}</span>`;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span><span>실시간 API 검색: ${state.query}</span>`;
+      } else if (state.mode === 'live' && activePartnerId) {
+        badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold whitespace-nowrap';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>공식 API 연동됨 (${activePartnerId})</span>`;
       } else if (activePartnerId) {
         badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold whitespace-nowrap';
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>수익링크 적용됨 (${activePartnerId})</span>`;
@@ -437,7 +445,9 @@
       ? `<img src="${selected.image}" alt="${selected.title}" class="w-full h-full object-contain p-4 bg-white">`
       : getVisualSvg(selected.visualType, selected.brand);
 
-    const diagText = selected.isCoupangCheaper
+    const diagText = selected.coupangOnlyLive
+      ? `쿠팡파트너스 실시간 Open API 조회 상품입니다 (<strong class="text-[#1d64f2]">${selected.coupangPrice.toLocaleString()}원</strong>). 아래 쇼핑몰을 클릭해 타몰 실시간 가격과 비교해 보세요.`
+      : selected.isCoupangCheaper
       ? `네이버 최저가(${selected.naverPrice.toLocaleString()}원) 대비 <strong class="text-[#1d64f2]">${selected.savings.toLocaleString()}원(-${selected.savingsPct}%)</strong> 더 저렴합니다!`
       : `현재 네이버 최저가(${selected.naverPrice.toLocaleString()}원)가 쿠팡보다 ${Math.abs(selected.savings).toLocaleString()}원 저렴합니다.`;
 
@@ -541,10 +551,12 @@
                   ${getMallWordmarkHtml(m.id, m.name)}
                 </div>
                 <div class="flex items-center justify-end gap-1.5 w-28 flex-shrink-0 tabular-nums">
-                  ${idx === 0 ? `<span class="text-[11px] font-extrabold text-[#1d64f2]">최저가</span>` : ''}
-                  <span class="text-sm font-black ${idx === 0 ? 'text-[#1d64f2]' : 'text-[#111827]'} group-hover:underline">
-                    ${m.finalPrice.toLocaleString('ko-KR')}원
-                  </span>
+                  ${m.isDirectLinkOnly
+                    ? `<span class="text-xs font-extrabold text-[#4b5563] group-hover:text-[#1d64f2] group-hover:underline">가격확인 →</span>`
+                    : `${idx === 0 ? `<span class="text-[11px] font-extrabold text-[#1d64f2]">최저가</span>` : ''}
+                       <span class="text-sm font-black ${idx === 0 ? 'text-[#1d64f2]' : 'text-[#111827]'} group-hover:underline">
+                         ${m.finalPrice.toLocaleString('ko-KR')}원
+                       </span>`}
                 </div>
                 <div class="text-[11px] text-[#6b7280] w-20 text-center hidden sm:block whitespace-nowrap">
                   ${m.shippingText || '무료배송'}
@@ -677,7 +689,9 @@
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                ${item.isCoupangCheaper
+                ${item.coupangOnlyLive
+                  ? `<span class="px-2 py-0.5 rounded bg-[#1d64f2] text-white text-[10px] font-black">쿠팡 실시간 API</span>`
+                  : item.isCoupangCheaper
                   ? `<span class="px-2 py-0.5 rounded bg-[#e60023] text-white text-[10px] font-black tabular-nums">쿠팡이 ${item.savings.toLocaleString()}원 저렴 (-${item.savingsPct}%)</span>`
                   : `<span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold">네이버 우위</span>`}
                 ${item.isRocket ? `<span class="px-2 py-0.5 rounded bg-blue-50 text-[#1d64f2] text-[10px] font-extrabold">로켓배송</span>` : ''}
@@ -691,7 +705,9 @@
           <div class="flex items-center justify-between md:justify-end gap-4 sm:gap-6 flex-shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-[#f3f4f6]">
             <div class="text-left md:text-right tabular-nums">
               <div class="text-[11px] text-[#6b7280]">
-                네이버 <span class="line-through">${item.naverPrice.toLocaleString()}원</span>
+                ${item.coupangOnlyLive
+                  ? `타몰 바로비교 지원`
+                  : `네이버 <span class="line-through">${item.naverPrice.toLocaleString()}원</span>`}
               </div>
               <div class="text-base sm:text-lg font-black text-[#1d64f2]">
                 쿠팡 ${item.coupangPrice.toLocaleString()}원
@@ -1010,12 +1026,15 @@
       }
       const res = await checkRtHealth(true);
       if (rtTestBox) {
-        if (res.ok && res.configured) {
+        if (res.ok && res.hasCoupang && res.hasNaver) {
           rtTestBox.className = 'p-2.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-          rtTestBox.textContent = '✓ 서버 연결 및 쿠팡/네이버 API 키 정상 확인됨! 이제 실시간 검색이 가능합니다.';
+          rtTestBox.textContent = '✓ 쿠팡파트너스 + 네이버 쇼핑 API 모두 확인됨! 실시간 다중 쇼핑몰 가격비교 검색이 동작합니다.';
+        } else if (res.ok && res.hasCoupang) {
+          rtTestBox.className = 'p-2.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          rtTestBox.textContent = '✓ 쿠팡파트너스 API 연결 성공! 실시간 쿠팡 검색이 가능합니다. (네이버 API 추가 시 타몰 가격 숫자까지 자동 비교)';
         } else if (res.ok) {
           rtTestBox.className = 'p-2.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
-          rtTestBox.textContent = `서버 연결 성공! API 키만 입력하면 됩니다. (쿠팡:${res.hasCoupang ? 'OK' : '없음'}, 네이버:${res.hasNaver ? 'OK' : '없음'})`;
+          rtTestBox.textContent = `서버 연결됨 — 쿠팡파트너스 API 키를 입력해 주세요.`;
         } else {
           rtTestBox.className = 'p-2.5 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
           rtTestBox.textContent = `연결 실패: ${res.reason}`;

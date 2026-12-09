@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """
-쿠팡싸다 (CoupangVS) - 실시간 쿠팡파트너스 × 네이버쇼핑 가격비교 백엔드 서버
+쿠팡다나와 (CoupangVS) - 실시간 쿠팡파트너스 × 네이버쇼핑 가격비교 백엔드 서버
 ---------------------------------------------------------------------------
 정적 웹페이지와 실시간 API 엔드포인트(/api/compare, /api/health)를 함께 제공합니다.
+- 쿠팡파트너스 API 키만 있어도 실시간 쿠팡 상품 검색 + 타 쇼핑몰 바로비교 링크가 즉시 동작합니다.
+- 네이버 쇼핑 API 키까지 함께 설정하면 타 쇼핑몰(네이버/11번가/G마켓/옥션/SSG/롯데온) 최저가 숫자까지 자동 비교됩니다.
 
 실행 방법 (Windows PowerShell):
   $env:COUPANG_ACCESS_KEY="발급받은_액세스키"
   $env:COUPANG_SECRET_KEY="발급받은_시크릿키"
-  $env:NAVER_CLIENT_ID="네이버_클라이언트_ID"
-  $env:NAVER_CLIENT_SECRET="네이버_클라이언트_SECRET"
+  # (선택) 네이버 쇼핑 API 키 추가 시 타몰 가격 자동 교차비교:
+  # $env:NAVER_CLIENT_ID="네이버_클라이언트_ID"
+  # $env:NAVER_CLIENT_SECRET="네이버_클라이언트_SECRET"
   python tools/realtime_server.py
 
 실행 후 브라우저에서 http://127.0.0.1:8787 접속 시 검색창에서 실시간 비교가 즉시 동작합니다.
@@ -70,7 +73,6 @@ def search_coupang_products(keyword: str, access_key: str, secret_key: str, limi
 
 
 def clean_naver_query(title: str) -> str:
-    # 괄호 제거 후 핵심 단어 + 용량/수량 단위 보존
     t = re.sub(r"\[[^\]]*\]|\([^\)]*\)", " ", title)
     t = re.sub(r"[^\w\s가-힣a-zA-Z0-9\.\-]", " ", t)
     words = [w for w in t.split() if len(w) >= 1]
@@ -95,15 +97,111 @@ def build_mall_url(mall_id: str, raw_link: str, encoded_q: str) -> str:
     return mall_urls.get(mall_id, mall_urls["naver"])
 
 
-def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> dict | None:
+def build_coupang_only_item(product: dict) -> dict | None:
     title = (product.get("productName") or "").strip()
-    cp_price = int(product.get("productPrice") or 0)
+    cp_price = int(float(product.get("productPrice") or 0))
+    if not title or cp_price <= 0:
+        return None
+
+    pid = product.get("productId")
+    query = clean_naver_query(title) or title
+    encoded = urllib.parse.quote(query)
+    cp_direct_url = product.get("productUrl") or (
+        f"https://www.coupang.com/vp/products/{pid}" if pid else f"https://www.coupang.com/np/search?q={encoded}"
+    )
+
+    mall_rows = [
+        {
+            "id": "coupang",
+            "name": "쿠팡",
+            "price": cp_price,
+            "shipping": 0,
+            "shippingText": "로켓무료배송" if product.get("isRocket") else ("무료배송" if product.get("isFreeShipping") else "배송확인"),
+            "cardDiscount": 0,
+            "benefit": "쿠팡파트너스 실시간 API가",
+            "url": cp_direct_url,
+        },
+        {
+            "id": "naver",
+            "name": "네이버쇼핑",
+            "price": 0,
+            "isDirectLinkOnly": True,
+            "shipping": 0,
+            "shippingText": "클릭 시 가격확인",
+            "cardDiscount": 0,
+            "benefit": "네이버 통합검색 비교",
+            "url": build_mall_url("naver", "", encoded),
+        },
+        {
+            "id": "11st",
+            "name": "11번가",
+            "price": 0,
+            "isDirectLinkOnly": True,
+            "shipping": 0,
+            "shippingText": "클릭 시 가격확인",
+            "cardDiscount": 0,
+            "benefit": "11번가 직접 비교",
+            "url": build_mall_url("11st", "", encoded),
+        },
+        {
+            "id": "gmarket",
+            "name": "G마켓",
+            "price": 0,
+            "isDirectLinkOnly": True,
+            "shipping": 0,
+            "shippingText": "클릭 시 가격확인",
+            "cardDiscount": 0,
+            "benefit": "G마켓 직접 비교",
+            "url": build_mall_url("gmarket", "", encoded),
+        },
+        {
+            "id": "ssg",
+            "name": "SSG.COM",
+            "price": 0,
+            "isDirectLinkOnly": True,
+            "shipping": 0,
+            "shippingText": "클릭 시 가격확인",
+            "cardDiscount": 0,
+            "benefit": "SSG 직접 비교",
+            "url": build_mall_url("ssg", "", encoded),
+        },
+    ]
+
+    return {
+        "id": f"live-{pid}",
+        "title": title,
+        "specs": f"{product.get('categoryName') or '쿠팡실시간'} / 쿠팡파트너스 실시간 Open API 조회 상품",
+        "category": "all",
+        "image": product.get("productImage") or "",
+        "visualType": "earbuds",
+        "brand": product.get("categoryName") or "쿠팡실시간",
+        "regDate": "실시간",
+        "coupangPrice": cp_price,
+        "naverPrice": 0,
+        "otherPrice": 0,
+        "otherMall": "오픈마켓",
+        "coupangOnlyLive": True,
+        "isRocket": bool(product.get("isRocket", False)),
+        "isFreeShipping": bool(product.get("isFreeShipping", False)),
+        "isLive": True,
+        "coupangUrl": cp_direct_url,
+        "naverUrl": build_mall_url("naver", "", encoded),
+        "malls": mall_rows,
+    }
+
+
+def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> dict | None:
+    if not (naver_id and naver_secret):
+        return build_coupang_only_item(product)
+
+    title = (product.get("productName") or "").strip()
+    cp_price = int(float(product.get("productPrice") or 0))
     if not title or cp_price <= 0:
         return None
 
     query = clean_naver_query(title)
     if len(query) < 2:
-        return None
+        return build_coupang_only_item(product)
 
     encoded = urllib.parse.quote(query)
     url = f"https://openapi.naver.com/v1/search/shop.json?query={encoded}&display=20&sort=asc"
@@ -118,10 +216,12 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
         with urllib.request.urlopen(req, timeout=8) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
     except Exception:
-        return None
+        return build_coupang_only_item(product)
 
     pid = product.get("productId")
-    cp_direct_url = product.get("productUrl") or (f"https://www.coupang.com/vp/products/{pid}" if pid else f"https://www.coupang.com/np/search?q={encoded}")
+    cp_direct_url = product.get("productUrl") or (
+        f"https://www.coupang.com/vp/products/{pid}" if pid else f"https://www.coupang.com/np/search?q={encoded}"
+    )
 
     items = payload.get("items", [])
     naver_lowest = None
@@ -143,12 +243,9 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
     seen_malls = {"쿠팡"}
 
     for item in items:
-        lprice = int(item.get("lprice") or 0)
+        lprice = int(float(item.get("lprice") or 0))
         mall_name = (item.get("mallName") or "").strip() or "네이버쇼핑"
-        if lprice <= 0:
-            continue
-        # 쿠팡가의 45% 미만인 악세서리/소모품 오매칭 제외
-        if lprice < cp_price * 0.45:
+        if lprice <= 0 or lprice < cp_price * 0.45:
             continue
         if "쿠팡" in mall_name.lower() or "coupang" in mall_name.lower():
             continue
@@ -193,7 +290,7 @@ def search_naver_for_item(product: dict, naver_id: str, naver_secret: str) -> di
         naver_lowest = other_lowest
 
     if naver_lowest is None:
-        return None
+        return build_coupang_only_item(product)
 
     mall_rows.sort(key=lambda r: r["price"])
 
@@ -259,7 +356,7 @@ class RealtimeHandler(SimpleHTTPRequestHandler):
             cp_ak, cp_sk, nv_id, nv_sec = self._get_keys()
             self._send_json(200, {
                 "ok": True,
-                "configured": bool(cp_ak and cp_sk and nv_id and nv_sec),
+                "configured": bool(cp_ak and cp_sk),
                 "hasCoupang": bool(cp_ak and cp_sk),
                 "hasNaver": bool(nv_id and nv_sec),
             })
@@ -273,23 +370,27 @@ class RealtimeHandler(SimpleHTTPRequestHandler):
                 return
 
             cp_ak, cp_sk, nv_id, nv_sec = self._get_keys()
-            if not all([cp_ak, cp_sk, nv_id, nv_sec]):
+            if not (cp_ak and cp_sk):
                 self._send_json(400, {
                     "ok": False,
-                    "error": "쿠팡파트너스 및 네이버 API 키가 설정되지 않았습니다.",
+                    "error": "쿠팡파트너스 Access Key / Secret Key를 입력해 주세요.",
                 })
                 return
 
             try:
                 cp_products = search_coupang_products(keyword, cp_ak, cp_sk, limit=12)
-                with ThreadPoolExecutor(max_workers=8) as pool:
-                    results = list(pool.map(lambda p: search_naver_for_item(p, nv_id, nv_sec), cp_products))
+                if nv_id and nv_sec:
+                    with ThreadPoolExecutor(max_workers=8) as pool:
+                        results = list(pool.map(lambda p: search_naver_for_item(p, nv_id, nv_sec), cp_products))
+                    items = [r for r in results if r is not None]
+                    items.sort(key=lambda x: (x["naverPrice"] - x["coupangPrice"]) if x.get("naverPrice") else -999999999, reverse=True)
+                else:
+                    items = [r for r in (build_coupang_only_item(p) for p in cp_products) if r is not None]
 
-                items = [r for r in results if r is not None]
-                items.sort(key=lambda x: x["naverPrice"] - x["coupangPrice"], reverse=True)
                 self._send_json(200, {
                     "ok": True,
                     "query": keyword,
+                    "coupangOnly": not bool(nv_id and nv_sec),
                     "count": len(items),
                     "items": items,
                 })
@@ -303,7 +404,7 @@ class RealtimeHandler(SimpleHTTPRequestHandler):
 if __name__ == "__main__":
     cp_ak = os.environ.get("COUPANG_ACCESS_KEY", "")
     nv_id = os.environ.get("NAVER_CLIENT_ID", "")
-    print(f"[쿠팡싸다] 실시간 가격비교 서버 시작: http://127.0.0.1:{PORT}")
+    print(f"[쿠팡다나와] 실시간 가격비교 서버 시작: http://127.0.0.1:{PORT}")
     print(f"  - 쿠팡파트너스 키: {'설정됨' if cp_ak else '미설정 (UI 또는 환경변수로 설정 가능)'}")
-    print(f"  - 네이버쇼핑 키  : {'설정됨' if nv_id else '미설정 (UI 또는 환경변수로 설정 가능)'}")
+    print(f"  - 네이버쇼핑 키  : {'설정됨' if nv_id else '선택사항 (미설정 시 쿠팡 실시간 검색 + 타몰 바로비교 동작)'}")
     ThreadingHTTPServer(("127.0.0.1", PORT), RealtimeHandler).serve_forever()

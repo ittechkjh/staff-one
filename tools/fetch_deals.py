@@ -2,15 +2,17 @@
 """
 쿠팡파트너스 × 네이버쇼핑 실시간 최저가 비교 데이터 수집기
 ---------------------------------------------------------
-1. 쿠팡파트너스 Open API(골드박스 / 베스트 카테고리 / 키워드 검색)에서 실제 상품, 쿠팡 판매가, 로켓배송 여부, 파트너스 수익 링크, 상품 이미지를 가져옵니다.
-2. 각 상품명으로 네이버 쇼핑 검색 Open API를 조회하여 네이버·타 오픈마켓(11번가/G마켓/SSG 등)의 실제 최저가를 교차 비교합니다.
-3. 쿠팡이 네이버/타 쇼핑몰보다 저렴한 상품을 우선 선별하여 data/deals.json 으로 저장합니다.
+1. 쿠팡파트너스 Open API 키만 설정된 경우:
+   - 기존 검증 상품 목록의 쿠팡파트너스 공식 단축 수익 링크(/deeplink) 및 베스트 카테고리 실시간 쿠팡 판매가를 자동 갱신합니다.
+2. 쿠팡파트너스 Open API 키 + 네이버 쇼핑 API 키가 모두 설정된 경우:
+   - 쿠팡 골드박스 및 카테고리별 베스트 상품을 실시간 수집한 뒤, 네이버·타 오픈마켓(11번가/G마켓/옥션/SSG/롯데온) 최저가를 교차 비교하여
+     쿠팡이 더 저렴한 상품을 자동 선별해 data/deals.json 으로 저장합니다.
 
 필요 환경변수 (GitHub Repository Secrets 또는 로컬 환경변수):
-  COUPANG_ACCESS_KEY   : 쿠팡파트너스 Access Key
-  COUPANG_SECRET_KEY   : 쿠팡파트너스 Secret Key
-  NAVER_CLIENT_ID      : 네이버 개발자센터 Client ID
-  NAVER_CLIENT_SECRET  : 네이버 개발자센터 Client Secret
+  COUPANG_ACCESS_KEY   : 쿠팡파트너스 Access Key (필수)
+  COUPANG_SECRET_KEY   : 쿠팡파트너스 Secret Key (필수)
+  NAVER_CLIENT_ID      : 네이버 개발자센터 Client ID (선택 - 설정 시 타몰 가격까지 완전 자동 수집)
+  NAVER_CLIENT_SECRET  : 네이버 개발자센터 Client Secret (선택)
 """
 
 import os
@@ -27,7 +29,6 @@ KST = timezone(timedelta(hours=9))
 DOMAIN = "https://api-gateway.coupang.com"
 BASE_PATH = "/v2/providers/affiliate_open_api/apis/openapi/v1"
 
-# 쿠팡 베스트 카테고리 ID -> 사이트 카테고리 매핑
 CATEGORY_MAP = [
     ("1016", "digital"),  # 가전디지털
     ("1014", "living"),   # 생활용품
@@ -55,31 +56,41 @@ def coupang_hmac_header(method: str, url_path_with_query: str, access_key: str, 
     return f"CEA algorithm=HmacSHA256, access-key={access_key}, signed-date={datetime_gmt}, signature={signature}"
 
 
-def fetch_coupang_api(endpoint: str, access_key: str, secret_key: str) -> list:
+def call_coupang_api(method: str, endpoint: str, access_key: str, secret_key: str, body: dict | None = None) -> dict:
     full_path = f"{BASE_PATH}{endpoint}"
-    auth_header = coupang_hmac_header("GET", full_path, access_key, secret_key)
+    auth_header = coupang_hmac_header(method, full_path, access_key, secret_key)
+    raw_body = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(
         f"{DOMAIN}{full_path}",
+        data=raw_body,
+        method=method.upper(),
         headers={
             "Authorization": auth_header,
             "Content-Type": "application/json;charset=UTF-8",
         },
     )
     with urllib.request.urlopen(req, timeout=15) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-        return data.get("data", []) if isinstance(data, dict) else []
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def fetch_coupang_list(endpoint: str, access_key: str, secret_key: str) -> list:
+    data = call_coupang_api("GET", endpoint, access_key, secret_key)
+    payload = data.get("data", []) if isinstance(data, dict) else []
+    if isinstance(payload, dict):
+        return payload.get("productData", [])
+    return payload if isinstance(payload, list) else []
+
+
+def extract_partner_id(url: str) -> str:
+    m = re.search(r"lptag=([A-Za-z0-9]+)", url or "")
+    return m.group(1).upper() if m else ""
 
 
 def clean_query_title(title: str) -> str:
-    # 괄호, 특수문자, 불필요한 수식어 제거 후 네이버 검색 정확도 향상
     t = re.sub(r"\[[^\]]*\]|\([^\)]*\)", " ", title)
     t = re.sub(r"[^\w\s가-힣a-zA-Z0-9\-\.]", " ", t)
     words = [w for w in t.split() if len(w) >= 1]
     return " ".join(words[:6])
-
-
-def strip_html(text: str) -> str:
-    return re.sub(r"<[^>]+>", "", text or "").strip()
 
 
 def build_mall_url(mall_id: str, raw_link: str, encoded_q: str) -> str:
@@ -139,17 +150,12 @@ def fetch_naver_comparison(query: str, naver_id: str, naver_secret: str, coupang
     seen_malls = {"쿠팡"}
 
     for item in items:
-        lprice = int(item.get("lprice") or 0)
+        lprice = int(float(item.get("lprice") or 0))
         mall_name = (item.get("mallName") or "").strip() or "네이버쇼핑"
-        if lprice <= 0:
+        if lprice <= 0 or lprice < coupang_price * 0.45:
             continue
 
-        # 너무 동떨어진 악세서리/부품(쿠팡가의 45% 미만)은 오매칭으로 제외
-        if lprice < coupang_price * 0.45:
-            continue
-
-        is_coupang = "쿠팡" in mall_name.lower() or "coupang" in mall_name.lower()
-        if is_coupang:
+        if "쿠팡" in mall_name.lower() or "coupang" in mall_name.lower():
             continue
 
         mall_id = "naver"
@@ -205,20 +211,120 @@ def fetch_naver_comparison(query: str, naver_id: str, naver_secret: str, coupang
     }
 
 
+def sync_coupang_only(out_path: str, cp_ak: str, cp_sk: str) -> None:
+    """쿠팡파트너스 API 키만 설정된 경우: 공식 단축 수익링크(/deeplink) 및 실시간 베스트 가격 동기화"""
+    if not os.path.exists(out_path):
+        print("[Skip] deals.json not found.")
+        return
+
+    with open(out_path, "r", encoding="utf-8") as f:
+        doc = json.load(f)
+
+    items = doc.get("items", [])
+    if not items:
+        return
+
+    # 1. 베스트 카테고리에서 현재 실시간 쿠팡 가격 맵 수집
+    live_price_map = {}
+    detected_partner_id = doc.get("partnerId", "")
+    for cat_id, _ in CATEGORY_MAP:
+        try:
+            best_list = fetch_coupang_list(f"/products/bestcategories/{cat_id}?limit=30", cp_ak, cp_sk)
+            for b in best_list:
+                pid = str(b.get("productId") or "")
+                if pid:
+                    live_price_map[pid] = b
+                if not detected_partner_id:
+                    detected_partner_id = extract_partner_id(b.get("productUrl", ""))
+            time.sleep(0.25)
+        except Exception as exc:
+            print(f"Best category {cat_id} sync note: {exc}")
+
+    # 2. 각 상품의 원본 쿠팡 URL을 공식 /deeplink API로 수익 링크 변환
+    url_targets = []
+    item_by_orig = {}
+    for it in items:
+        pid = str(it.get("productId") or it.get("id", "").replace("cp-", ""))
+        orig = it.get("originalCoupangUrl") or (f"https://www.coupang.com/vp/products/{pid}" if pid.isdigit() else "")
+        if orig:
+            it["productId"] = pid
+            it["originalCoupangUrl"] = orig
+            url_targets.append(orig)
+            item_by_orig[orig] = it
+
+    if url_targets:
+        try:
+            dl_resp = call_coupang_api("POST", "/deeplink", cp_ak, cp_sk, body={"coupangUrls": url_targets})
+            if str(dl_resp.get("rCode")) == "0":
+                for row in dl_resp.get("data", []):
+                    orig = row.get("originalUrl")
+                    short_url = row.get("shortenUrl") or row.get("landingUrl")
+                    landing_url = row.get("landingUrl", "")
+                    if not detected_partner_id and landing_url:
+                        detected_partner_id = extract_partner_id(landing_url)
+                    target_item = item_by_orig.get(orig)
+                    if target_item and short_url:
+                        target_item["coupangUrl"] = short_url
+                        for m in target_item.get("malls", []):
+                            if m.get("id") == "coupang":
+                                m["url"] = short_url
+                print(f"Verified & refreshed {len(dl_resp.get('data', []))} official Coupang Partners deeplinks.")
+        except Exception as exc:
+            print(f"Deeplink refresh warning: {exc}")
+
+    # 3. 베스트 카테고리에 매칭되는 상품은 실시간 가격 반영
+    price_updated = 0
+    for it in items:
+        pid = str(it.get("productId") or "")
+        if pid in live_price_map:
+            b = live_price_map[pid]
+            new_price = int(float(b.get("productPrice") or 0))
+            if new_price > 0:
+                it["coupangPrice"] = new_price
+                it["isRocket"] = bool(b.get("isRocket", it.get("isRocket", True)))
+                for m in it.get("malls", []):
+                    if m.get("id") == "coupang":
+                        m["price"] = new_price
+                for period_pts in (it.get("trend") or {}).values():
+                    if isinstance(period_pts, list) and len(period_pts) > 0:
+                        period_pts[-1] = new_price
+                price_updated += 1
+
+    doc["mode"] = "live"
+    if detected_partner_id:
+        doc["partnerId"] = detected_partner_id
+    doc["notice"] = f"쿠팡파트너스 공식 Open API({doc.get('partnerId', '연동됨')}) 실시간 연동 상품 및 쇼핑몰별 가격비교 데이터입니다."
+    doc["updatedAt"] = datetime.now(KST).isoformat(timespec="seconds")
+
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=2)
+
+    print(f"Successfully synced Coupang Partners Open API ({doc.get('partnerId')}), updated {price_updated} live prices -> {out_path}")
+
+
 def main():
     cp_ak = os.environ.get("COUPANG_ACCESS_KEY", "").strip()
     cp_sk = os.environ.get("COUPANG_SECRET_KEY", "").strip()
     nv_id = os.environ.get("NAVER_CLIENT_ID", "").strip()
     nv_sec = os.environ.get("NAVER_CLIENT_SECRET", "").strip()
 
-    if not all([cp_ak, cp_sk, nv_id, nv_sec]):
-        print("[Skip] API keys are not fully configured. Keeping existing data/deals.json.")
+    out_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "deals.json")
+
+    if not (cp_ak and cp_sk):
+        print("[Skip] COUPANG_ACCESS_KEY / COUPANG_SECRET_KEY not configured. Keeping existing data/deals.json.")
+        return
+
+    if not (nv_id and nv_sec):
+        print("[Coupang-Only Mode] COUPANG API keys detected (Naver keys optional). Syncing official Coupang Partners links & prices...")
+        sync_coupang_only(out_path, cp_ak, cp_sk)
         return
 
     raw_items = []
+    detected_partner_id = ""
+
     # 1. 골드박스 특가 조회
     try:
-        goldbox = fetch_coupang_api("/products/goldbox", cp_ak, cp_sk)
+        goldbox = fetch_coupang_list("/products/goldbox", cp_ak, cp_sk)
         for g in goldbox[:20]:
             g["_siteCategory"] = "digital" if "가전" in str(g.get("categoryName", "")) else "living"
             raw_items.append(g)
@@ -229,7 +335,7 @@ def main():
     # 2. 카테고리별 베스트 상품 조회
     for cat_id, site_cat in CATEGORY_MAP:
         try:
-            best_list = fetch_coupang_api(f"/products/bestcategories/{cat_id}?limit=15", cp_ak, cp_sk)
+            best_list = fetch_coupang_list(f"/products/bestcategories/{cat_id}?limit=15", cp_ak, cp_sk)
             for b in best_list:
                 b["_siteCategory"] = site_cat
                 raw_items.append(b)
@@ -247,7 +353,7 @@ def main():
             continue
         seen_ids.add(pid)
 
-        cp_price = int(prod.get("productPrice") or 0)
+        cp_price = int(float(prod.get("productPrice") or 0))
         title = (prod.get("productName") or "").strip()
         if cp_price <= 0 or not title:
             continue
@@ -257,6 +363,8 @@ def main():
             continue
 
         cp_direct_url = prod.get("productUrl") or f"https://www.coupang.com/vp/products/{pid}"
+        if not detected_partner_id:
+            detected_partner_id = extract_partner_id(cp_direct_url)
         is_rocket = bool(prod.get("isRocket", True))
 
         nv_info = fetch_naver_comparison(search_q, nv_id, nv_sec, cp_price, cp_direct_url, is_rocket)
@@ -267,6 +375,7 @@ def main():
 
         compared_items.append({
             "id": f"cp-{pid}",
+            "productId": pid,
             "title": title,
             "specs": f"{prod.get('categoryName') or '쿠팡특가'} / 로켓배송 및 오픈마켓 최저가 비교",
             "category": prod.get("_siteCategory", "living"),
@@ -287,17 +396,17 @@ def main():
             "malls": nv_info["malls"],
         })
 
-    # 쿠팡이 더 싼 상품을 최상단에 배치 (절약액 내림차순)
     compared_items.sort(key=lambda x: (x["naverPrice"] - x["coupangPrice"]), reverse=True)
 
     if len(compared_items) == 0:
-        print("[Warning] No matched items returned from APIs. Keeping existing deals.json.")
+        print("[Warning] No matched items returned from APIs. Falling back to Coupang-only sync.")
+        sync_coupang_only(out_path, cp_ak, cp_sk)
         return
 
-    out_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "deals.json")
     output = {
         "mode": "live",
-        "notice": "쿠팡파트너스 × 네이버쇼핑 실시간 API 자동 비교 데이터입니다.",
+        "partnerId": detected_partner_id or "AF1949001",
+        "notice": "쿠팡파트너스 × 네이버쇼핑 실시간 Open API 자동 비교 데이터입니다.",
         "updatedAt": datetime.now(KST).isoformat(timespec="seconds"),
         "items": compared_items[:60],
     }
