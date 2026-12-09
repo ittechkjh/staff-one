@@ -2,7 +2,7 @@
   "mode": "live",
   "partnerId": "AF1949001",
   "notice": "쿠팡파트너스 공식 Open API(AF1949001) 실시간 연동 상품 및 쇼핑몰별 가격비교 데이터입니다.",
-  "updatedAt": "2026-12-09T15:56:08+09:00",
+  "updatedAt": "2026-12-09T16:03:18+09:00",
   "items": [
     {
       "id": "cp-8814540185",
@@ -21,7 +21,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 3420,
-      "coupangUrl": "https://link.coupang.com/a/jkTJ7kJtUO",
+      "coupangUrl": "https://link.coupang.com/a/jkT8kuFgfQ",
       "naverUrl": "https://brand.naver.com/roborock/products/13209731094",
       "malls": [
         {
@@ -32,7 +32,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 23950,
           "benefit": "쿠팡파트너스 공식특가·최대 12개월",
-          "url": "https://link.coupang.com/a/jkTJ7kJtUO"
+          "url": "https://link.coupang.com/a/jkT8kuFgfQ"
         },
         {
           "id": "naver",
@@ -116,7 +116,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 14820,
-      "coupangUrl": "https://link.coupang.com/a/jkTJ7pzr8S",
+      "coupangUrl": "https://link.coupang.com/a/jkT8kxRDYy",
       "naverUrl": "https://brand.naver.com/apple/search?q=%EC%97%90%EC%96%B4%ED%8C%9F+%EB%85%B8%EC%9D%B4%EC%A6%88+%EC%BA%94%EC%8A%AC%EB%A7%81",
       "malls": [
         {
@@ -127,7 +127,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 9945,
           "benefit": "가전디지털 베스트·로켓배송",
-          "url": "https://link.coupang.com/a/jkTJ7pzr8S"
+          "url": "https://link.coupang.com/a/jkT8kxRDYy"
         },
         {
           "id": "naver",
@@ -221,7 +221,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 669,
-      "coupangUrl": "https://link.coupang.com/a/jkTJ7u2CT6",
+      "coupangUrl": "https://link.coupang.com/a/jkT8kDaq8O",
       "naverUrl": "https://brand.naver.com/nespresso/search?q=%EB%B2%84%EC%B8%84%EC%98%A4+%ED%8C%9D",
       "malls": [
         {
@@ -232,7 +232,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 4432,
           "benefit": "와우특가·최대 6개월",
-          "url": "https://link.coupang.com/a/jkTJ7u2CT6"
+          "url": "https://link.coupang.com/a/jkT8kDaq8O"
         },
         {
           "id": "naver",
@@ -316,7 +316,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 104398,
-      "coupangUrl": "https://link.coupang.com/a/jkTJ7AC1cq",
+      "coupangUrl": "https://link.coupang.com/a/jkT8kJ8X0u",
       "naverUrl": "https://brand.naver.com/daesang/search?q=%EC%A2%85%EA%B0%80+%EB%A7%9B%EA%B9%80%EC%B9%98+500g",
       "malls": [
         {
@@ -327,7 +327,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 1369,
           "benefit": "역대 최저가·100g당 913원",
-          "url": "https://link.coupang.com/a/jkTJ7AC1cq"
+          "url": "https://link.coupang.com/a/jkT8kJ8X0u"
         },
         {
           "id": "naver",
@@ -401,7 +401,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 1024433,
-      "coupangUrl": "https://link.coupang.com/a/jkTJ7EtXDo",
+      "coupangUrl": "https://link.coupang.com/a/jkT8kVC9BY",
       "naverUrl": "https://brand.naver.com/nongshim/products/13895854307",
       "malls": [
         {
@@ -412,7 +412,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 3608,
           "benefit": "봉당 721원·와우적립",
-          "url": "https://link.coupang.com/a/jkTJ7EtXDo"
+          "url": "https://link.coupang.com/a/jkT8kVC9BY"
         },
         {
           "id": "naver",
@@ -486,7 +486,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 892554,
-      "coupangUrl": "https://link.coupang.com/a/jkTJ7GGbeK",
+      "coupangUrl": "https://link.coupang.com/a/jkT8k1nVvg",
       "naverUrl": "https://brand.naver.com/ottogimall/search?q=%EC%98%A4%EB%9A%9C%EA%B8%B0%EB%B0%A5+200g+36",
       "malls": [
         {
@@ -497,7 +497,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 1597,
           "benefit": "개당 894원 초특가",
-          "url": "https://link.coupang.com/a/jkTJ7GGbeK"
+          "url": "https://link.coupang.com/a/jkT8k1nVvg"
         },
         {
           "id": "naver",
@@ -571,7 +571,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 55975,
-      "coupangUrl": "https://link.coupang.com/a/jkTJ7NGzbo",
+      "coupangUrl": "https://link.coupang.com/a/jkT8leND3s",
       "naverUrl": "https://brand.naver.com/kleenex/search?q=%EC%88%9C%EC%88%98+%EC%86%8C%ED%94%84%ED%8A%B8+30m+30%EB%A1%A4",
       "malls": [
         {
@@ -582,7 +582,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 1845,
           "benefit": "10m당 205원·와우적립",
-          "url": "https://link.coupang.com/a/jkTJ7NGzbo"
+          "url": "https://link.coupang.com/a/jkT8leND3s"
         },
         {
           "id": "naver",
@@ -666,7 +666,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 42150,
-      "coupangUrl": "https://link.coupang.com/a/jkTJ7SN8xw",
+      "coupangUrl": "https://link.coupang.com/a/jkT8lh3sS4",
       "naverUrl": "https://brand.naver.com/apple/search?q=EarPods+USB-C",
       "malls": [
         {
@@ -677,7 +677,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 1260,
           "benefit": "가전디지털 베스트 1위",
-          "url": "https://link.coupang.com/a/jkTJ7SN8xw"
+          "url": "https://link.coupang.com/a/jkT8lh3sS4"
         },
         {
           "id": "naver",
@@ -761,7 +761,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 86420,
-      "coupangUrl": "https://link.coupang.com/a/jkTJ74A3Bk",
+      "coupangUrl": "https://link.coupang.com/a/jkT8lrdqk8",
       "naverUrl": "https://search.naver.com/search.naver?where=nexearch&query=%EC%84%9D%EC%88%98+%EB%AC%B4%EB%9D%BC%EB%B2%A8+500ml+100%EA%B0%9C",
       "malls": [
         {
@@ -772,7 +772,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 950,
           "benefit": "병당 190원 초특가",
-          "url": "https://link.coupang.com/a/jkTJ74A3Bk"
+          "url": "https://link.coupang.com/a/jkT8lrdqk8"
         },
         {
           "id": "naver",
@@ -846,7 +846,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 29840,
-      "coupangUrl": "https://link.coupang.com/a/jkTJ79Zq4y",
+      "coupangUrl": "https://link.coupang.com/a/jkT8lufqsS",
       "naverUrl": "https://brand.naver.com/cuckoo/search?q=CMW-A201DW",
       "malls": [
         {
@@ -857,7 +857,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 3100,
           "benefit": "주방가전 베스트·내일도착",
-          "url": "https://link.coupang.com/a/jkTJ79Zq4y"
+          "url": "https://link.coupang.com/a/jkT8lufqsS"
         },
         {
           "id": "naver",
@@ -941,7 +941,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 193100,
-      "coupangUrl": "https://link.coupang.com/a/jkTJ8eWQGy",
+      "coupangUrl": "https://link.coupang.com/a/jkT8lxW0aG",
       "naverUrl": "https://brand.naver.com/samdasoo/search?q=%EA%B7%B8%EB%A6%B0+2L+24",
       "malls": [
         {
@@ -952,7 +952,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 1190,
           "benefit": "3주 평균대비 6% 저렴",
-          "url": "https://link.coupang.com/a/jkTJ8eWQGy"
+          "url": "https://link.coupang.com/a/jkT8lxW0aG"
         },
         {
           "id": "naver",
