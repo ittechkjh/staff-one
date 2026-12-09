@@ -45,16 +45,45 @@
   function getRtConfig() {
     try {
       const raw = localStorage.getItem(STORAGE_RT_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        // Clear old auto-filled 127.0.0.1:8787 when running on github.io
+        if (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost' && parsed.endpoint === 'http://127.0.0.1:8787') {
+          parsed.endpoint = '';
+        }
+        return parsed;
+      }
     } catch (e) {}
-    const isLocal = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
     return {
-      endpoint: isLocal ? location.origin : '',
+      partnerId: '',
+      endpoint: '',
       cpAk: '',
       cpSk: '',
       nvId: '',
       nvSk: ''
     };
+  }
+
+  function toCoupangPartnersLink(rawUrl, partnerId) {
+    const pid = (partnerId || '').trim().toUpperCase();
+    if (!rawUrl) return '';
+    if (!pid) return rawUrl;
+
+    // Already a link.coupang.com URL with lptag -> replace lptag with user's partnerId
+    if (rawUrl.includes('link.coupang.com/re/AFFSDP')) {
+      return rawUrl.replace(/lptag=[A-Za-z0-9]+/, `lptag=${encodeURIComponent(pid)}`);
+    }
+
+    // Standard Coupang product detail URL: https://www.coupang.com/vp/products/{pageKey}?itemId={itemId}
+    const m = rawUrl.match(/coupang\.com\/vp\/products\/(\d+)/);
+    if (m) {
+      const pageKey = m[1];
+      const itemMatch = rawUrl.match(/[?&]itemId=(\d+)/);
+      const itemParam = itemMatch ? `&itemId=${itemMatch[1]}` : '';
+      return `https://link.coupang.com/re/AFFSDP?lptag=${encodeURIComponent(pid)}&pageKey=${pageKey}${itemParam}`;
+    }
+
+    return rawUrl;
   }
 
   function saveRtConfig(cfg) {
@@ -148,7 +177,10 @@
     );
 
     if (mallId === 'coupang') {
-      return existingUrl || item.coupangUrl || `https://www.coupang.com/np/search?q=${q}`;
+      const cfg = getRtConfig();
+      const activePartnerId = cfg.partnerId || state.defaultPartnerId || '';
+      const baseCpUrl = existingUrl || item.coupangUrl || `https://www.coupang.com/np/search?q=${q}`;
+      return toCoupangPartnersLink(baseCpUrl, activePartnerId);
     }
 
     if (existingUrl && !hasBlockedNaverSearch) {
@@ -229,8 +261,11 @@
     const savingsPct = nv > 0 ? Math.round((savings / nv) * 1000) / 10 : 0;
     const evaluatedMalls = buildMallOffers(item);
     const bestMall = evaluatedMalls[0];
+    const cfg = getRtConfig();
+    const activePartnerId = cfg.partnerId || state.defaultPartnerId || '';
     return {
       ...item,
+      coupangUrl: toCoupangPartnersLink(item.coupangUrl, activePartnerId),
       coupangPrice: cp,
       naverPrice: nv,
       savings,
@@ -329,23 +364,35 @@
   function renderStatusBadges(filteredCount) {
     const badge = document.getElementById('data-mode-badge');
     const headerDot = document.getElementById('header-api-dot');
+    const headerLabel = document.getElementById('header-partner-label');
     const listCountEl = document.getElementById('list-count-text');
 
+    const cfg = getRtConfig();
+    const activePartnerId = (cfg.partnerId || state.defaultPartnerId || '').trim().toUpperCase();
     const isLiveMode = state.mode === 'live' || state.liveItems.length > 0 || (state.rtConnected && state.rtConfiguredKeys);
+    const isPartnerConnected = Boolean(activePartnerId || isLiveMode);
+
     if (headerDot) {
-      headerDot.className = `w-2 h-2 rounded-full ${isLiveMode ? 'bg-emerald-500' : 'bg-amber-500'}`;
+      headerDot.className = `w-2 h-2 rounded-full ${isPartnerConnected ? 'bg-emerald-500' : 'bg-amber-500'}`;
+    }
+
+    if (headerLabel) {
+      headerLabel.textContent = activePartnerId ? `파트너스 연결됨 (${activePartnerId})` : '쿠팡파트너스 연결';
     }
 
     if (badge) {
       if (state.liveItems.length > 0) {
         badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold whitespace-nowrap';
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span><span>실시간 검색: ${state.query}</span>`;
+      } else if (activePartnerId) {
+        badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold whitespace-nowrap';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>수익링크 적용됨 (${activePartnerId})</span>`;
       } else if (isLiveMode) {
         badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold whitespace-nowrap';
         badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>실시간 API 연결됨</span>`;
       } else {
         badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-extrabold whitespace-nowrap';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>샘플 미리보기</span>`;
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>파트너스 ID 미설정</span>`;
       }
     }
 
@@ -775,8 +822,8 @@
     const cfg = getRtConfig();
     if (!cfg.endpoint) {
       state.liveItems = [];
+      state.selectedId = null;
       renderAll();
-      window.showToast('실시간 검색 비교를 쓰려면 우측 상단 [실시간 API 연결]을 설정해 주세요.');
       return;
     }
 
@@ -818,6 +865,7 @@
       if (!resp.ok) throw new Error('Failed to load deals.json');
       const data = await resp.json();
       state.mode = data.mode || 'sample';
+      state.defaultPartnerId = (data.partnerId || '').trim();
       state.rawItems = Array.isArray(data.items) ? data.items : [];
     } catch (err) {
       state.rawItems = [];
@@ -920,12 +968,13 @@
       window.showToast('새 쿠팡파트너스 상품이 등록되었습니다!');
     });
 
-    // Realtime API Settings Modal
+    // Coupang Partners ID & Realtime API Settings Modal
     const guideModal = document.getElementById('guide-modal');
     const rtTestBox = document.getElementById('rt-test-result');
 
     function readRtForm() {
       return {
+        partnerId: (document.getElementById('rt-partner-id')?.value || '').trim().toUpperCase(),
         endpoint: (document.getElementById('rt-endpoint')?.value || '').trim().replace(/\/+$/, ''),
         cpAk: (document.getElementById('rt-cp-ak')?.value || '').trim(),
         cpSk: (document.getElementById('rt-cp-sk')?.value || '').trim(),
@@ -936,6 +985,7 @@
 
     document.getElementById('btn-open-guide')?.addEventListener('click', () => {
       const cfg = getRtConfig();
+      if (document.getElementById('rt-partner-id')) document.getElementById('rt-partner-id').value = cfg.partnerId || state.defaultPartnerId || '';
       if (document.getElementById('rt-endpoint')) document.getElementById('rt-endpoint').value = cfg.endpoint || '';
       if (document.getElementById('rt-cp-ak')) document.getElementById('rt-cp-ak').value = cfg.cpAk || '';
       if (document.getElementById('rt-cp-sk')) document.getElementById('rt-cp-sk').value = cfg.cpSk || '';
@@ -977,8 +1027,16 @@
       e.preventDefault();
       const cfg = readRtForm();
       saveRtConfig(cfg);
-      await checkRtHealth(false);
+      if (cfg.endpoint) {
+        await checkRtHealth(true);
+      }
+      renderAll();
       guideModal?.classList.add('hidden');
+      if (cfg.partnerId) {
+        window.showToast(`✓ 쿠팡파트너스 ID (${cfg.partnerId}) 수익 링크가 전 상품에 적용되었습니다!`);
+      } else {
+        window.showToast('설정이 저장되었습니다.');
+      }
     });
   }
 
