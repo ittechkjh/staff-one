@@ -28,6 +28,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from fetch_deals import fetch_enuri_comparison
 
 PORT = int(os.environ.get("PORT", "8787"))
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -109,6 +110,30 @@ def build_coupang_only_item(product: dict) -> dict | None:
     cp_direct_url = product.get("productUrl") or (
         f"https://www.coupang.com/vp/products/{pid}" if pid else f"https://www.coupang.com/np/search?q={encoded}"
     )
+
+    # 네이버 API 키가 없어도 에누리 공개 가격비교 데이터에서 타 오픈마켓 실판매가 & 직접 상품 URL 자동 매칭
+    enuri_comp = fetch_enuri_comparison(title, cp_price, cp_direct_url, bool(product.get("isRocket", False)))
+    if enuri_comp:
+        return {
+            "id": f"live-{pid}",
+            "title": title,
+            "specs": f"{product.get('categoryName') or '쿠팡실시간'} · 오픈마켓({enuri_comp['competitorMall']} 등) 실시간 가격비교",
+            "category": "all",
+            "image": product.get("productImage") or "",
+            "visualType": "earbuds",
+            "brand": product.get("categoryName") or "쿠팡실시간",
+            "regDate": "실시간",
+            "coupangPrice": cp_price,
+            "naverPrice": enuri_comp["naverPrice"],
+            "competitorMall": enuri_comp["competitorMall"],
+            "isRocket": bool(product.get("isRocket", False)),
+            "isFreeShipping": bool(product.get("isFreeShipping", False)),
+            "isLive": True,
+            "coupangUrl": cp_direct_url,
+            "naverUrl": enuri_comp["naverUrl"],
+            "malls": enuri_comp["malls"],
+            "trend": enuri_comp["trend"],
+        }
 
     mall_rows = [
         {
@@ -379,13 +404,13 @@ class RealtimeHandler(SimpleHTTPRequestHandler):
 
             try:
                 cp_products = search_coupang_products(keyword, cp_ak, cp_sk, limit=12)
-                if nv_id and nv_sec:
-                    with ThreadPoolExecutor(max_workers=8) as pool:
+                with ThreadPoolExecutor(max_workers=8) as pool:
+                    if nv_id and nv_sec:
                         results = list(pool.map(lambda p: search_naver_for_item(p, nv_id, nv_sec), cp_products))
-                    items = [r for r in results if r is not None]
-                    items.sort(key=lambda x: (x["naverPrice"] - x["coupangPrice"]) if x.get("naverPrice") else -999999999, reverse=True)
-                else:
-                    items = [r for r in (build_coupang_only_item(p) for p in cp_products) if r is not None]
+                    else:
+                        results = list(pool.map(build_coupang_only_item, cp_products))
+                items = [r for r in results if r is not None]
+                items.sort(key=lambda x: (x["naverPrice"] - x["coupangPrice"]) if x.get("naverPrice") else -999999999, reverse=True)
 
                 self._send_json(200, {
                     "ok": True,

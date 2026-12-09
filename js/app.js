@@ -281,6 +281,54 @@
     };
   }
 
+  const SYNONYM_GROUPS = [
+    ['휴지', '화장지', '롤화장지', '두루마리', '롤티슈', '각티슈', '키친타올', '키친타월', '티슈'],
+    ['물티슈', '아기물티슈', '유아물티슈', '베베숲'],
+    ['물', '생수', '먹는샘물', '삼다수', '석수', '탐사수', '무라벨생수'],
+    ['밥', '즉석밥', '햇반', '오뚜기밥', '흰밥'],
+    ['청소기', '로봇청소기', '무선청소기', '진공청소기', '물걸레청소기', '로보락'],
+    ['이어폰', '블루투스이어폰', '무선이어폰', '유선이어폰', '에어팟', '이어팟', 'earpods', '갤럭시버즈', '버즈'],
+    ['마우스', '무선마우스', '게이밍마우스', '블루투스마우스', '로지텍'],
+    ['모니터', '게이밍모니터', '울트라기어', '27인치'],
+    ['외장하드', '외장ssd', 'ssd', 'usb메모리'],
+    ['커피', '커피머신', '캡슐커피', '네스프레소', '커피믹스', '믹스커피', '맥심', '카누', '아메리카노'],
+    ['전자레인지', '전자렌지', '렌지'],
+    ['밥솥', '전기밥솥', '압력밥솥', '전기압력밥솥'],
+    ['전기포트', '커피포트', '전기주전자', '주전자'],
+    ['프라이팬', '후라이팬', '인덕션팬', '냄비', '테팔'],
+    ['라면', '봉지라면', '컵라면', '신라면', '멀티팩'],
+    ['김치', '맛김치', '포기김치', '배추김치', '종가', '종가집'],
+    ['세제', '세탁세제', '액체세제', '빨래세제', '퍼실'],
+    ['섬유유연제', '유연제', '다우니'],
+    ['샴푸', '린스', '트리트먼트', '헤어케어'],
+    ['유산균', '락토핏', '프로바이오틱스', '영양제', '비타민'],
+    ['로션', '바디로션', '수분크림', '보습크림', '세타필'],
+    ['선크림', '썬크림', '자외선차단제', '라운드랩']
+  ];
+
+  function expandQueryToken(tok) {
+    const clean = tok.trim().toLowerCase();
+    if (!clean) return [];
+    const variants = new Set([clean]);
+    for (const grp of SYNONYM_GROUPS) {
+      if (grp.some(w => w.includes(clean) || clean.includes(w))) {
+        grp.forEach(w => variants.add(w));
+      }
+    }
+    return Array.from(variants);
+  }
+
+  function matchesSearchQuery(item, q) {
+    if (!q) return true;
+    const hay = `${item.title} ${item.brand || ''} ${item.specs || ''} ${item.searchTags || ''}`.toLowerCase();
+    const hayCompact = hay.replace(/\s+/g, '');
+    const tokens = q.split(/\s+/).filter(Boolean);
+    return tokens.every(tok => {
+      const variants = expandQueryToken(tok);
+      return variants.some(v => hay.includes(v) || hayCompact.includes(v));
+    });
+  }
+
   function getFilteredItems() {
     const custom = getCustomItems();
     const baseSource = state.liveItems.length > 0 ? state.liveItems : [...custom, ...state.rawItems];
@@ -289,13 +337,18 @@
 
     let filtered = all.filter(item => {
       if (state.onlyCoupangCheaper && !item.isCoupangCheaper && !item.coupangOnlyLive) return false;
-      if (state.liveItems.length === 0 && state.category !== 'all' && item.category !== state.category) return false;
+      // 검색어가 입력된 경우에는 현재 선택된 카테고리 탭에 가려지지 않도록 전체 카테고리에서 검색
+      if (!q && state.liveItems.length === 0 && state.category !== 'all' && item.category !== state.category) return false;
       if (state.liveItems.length === 0 && q) {
-        const hay = `${item.title} ${item.brand || ''} ${item.specs || ''}`.toLowerCase();
-        return q.split(/\s+/).every(tok => hay.includes(tok));
+        return matchesSearchQuery(item, q);
       }
       return true;
     });
+
+    // 검색어를 명시적으로 입력했는데 '쿠팡이 더 싼 상품만' 필터 때문에 0건이면 타몰 우위 비교상품도 함께 표시
+    if (q && filtered.length === 0 && state.onlyCoupangCheaper && state.liveItems.length === 0) {
+      filtered = all.filter(item => matchesSearchQuery(item, q));
+    }
 
     if (state.sortBy === 'savings_desc') {
       filtered.sort((a, b) => b.savings - a.savings);
@@ -425,6 +478,47 @@
     }
 
     const { all, filtered } = getFilteredItems();
+    const hasQuery = Boolean(state.query.trim());
+
+    if (hasQuery && filtered.length === 0) {
+      const qSafe = state.query.trim().replace(/[<>"']/g, '');
+      const cfg = getRtConfig();
+      const pid = (cfg.partnerId || state.defaultPartnerId || 'AF1949001').trim();
+      const cpSearchUrl = `https://link.coupang.com/re/AFFSRP?lptag=${encodeURIComponent(pid)}&pageKey=${encodeURIComponent(qSafe)}`;
+      const quickTags = ['휴지', '물티슈', '생수', '라면', '즉석밥', '커피', '세제', '샴푸', '청소기', '전자레인지', '이어폰', '마우스', '선크림', '유산균'];
+      board.innerHTML = `
+        <div class="py-10 px-4 text-center max-w-xl mx-auto">
+          <div class="text-lg font-black text-[#111827] mb-1.5">"${qSafe}" 비교 상품 안내</div>
+          <p class="text-xs text-[#6b7280] leading-relaxed mb-5">
+            현재 자동 수집된 비교 목록에 일치하는 상품이 없습니다. 아래 쿠팡 실시간 특가 검색으로 바로 이동하거나 인기 비교 키워드를 선택해 보세요.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 mb-6">
+            <a href="https://www.coupang.com/np/search?q=${encodeURIComponent(qSafe)}" target="_blank" rel="noopener noreferrer"
+              onclick="this.href='${cpSearchUrl}'"
+              class="px-4 py-2.5 rounded-lg bg-[#1d64f2] hover:bg-blue-700 text-white text-xs font-extrabold">
+              쿠팡에서 "${qSafe}" 최저가 바로 검색 →
+            </a>
+            <button type="button" onclick="window.resetFilters()"
+              class="px-4 py-2.5 rounded-lg border border-[#d1d5db] hover:border-[#111827] text-xs font-bold text-[#374151]">
+              전체 비교상품 보기
+            </button>
+          </div>
+          <div class="pt-4 border-t border-[#f3f4f6]">
+            <div class="text-[11px] font-extrabold text-[#6b7280] mb-2">인기 최저가 비교 키워드</div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              ${quickTags.map(t => `
+                <button type="button" onclick="window.quickKeyword('${t}')"
+                  class="px-2.5 py-1 rounded-full bg-[#f3f4f6] hover:bg-[#eff6ff] hover:text-[#1d64f2] text-[11px] font-bold text-[#374151]">
+                  #${t}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     const pool = filtered.length > 0 ? filtered : all;
     if (pool.length === 0) {
       board.innerHTML = `<div class="py-10 text-center text-sm text-[#6b7280]">표시할 상품이 없습니다.</div>`;
@@ -440,6 +534,7 @@
     const best = selected.bestMall;
     const isWished = getWishIds().includes(selected.id);
     const otherProducts = pool.filter(x => x.id !== selected.id).slice(0, 3);
+    const compMallLabel = selected.competitorMall || '타 쇼핑몰';
 
     const thumbHtml = selected.image
       ? `<img src="${selected.image}" alt="${selected.title}" class="w-full h-full object-contain p-4 bg-white">`
@@ -448,8 +543,8 @@
     const diagText = selected.coupangOnlyLive
       ? `쿠팡파트너스 실시간 Open API 조회 상품입니다 (<strong class="text-[#1d64f2]">${selected.coupangPrice.toLocaleString()}원</strong>). 아래 쇼핑몰을 클릭해 타몰 실시간 가격과 비교해 보세요.`
       : selected.isCoupangCheaper
-      ? `네이버 최저가(${selected.naverPrice.toLocaleString()}원) 대비 <strong class="text-[#1d64f2]">${selected.savings.toLocaleString()}원(-${selected.savingsPct}%)</strong> 더 저렴합니다!`
-      : `현재 네이버 최저가(${selected.naverPrice.toLocaleString()}원)가 쿠팡보다 ${Math.abs(selected.savings).toLocaleString()}원 저렴합니다.`;
+      ? `${compMallLabel} 최저가(${selected.naverPrice.toLocaleString()}원) 대비 <strong class="text-[#1d64f2]">${selected.savings.toLocaleString()}원(-${selected.savingsPct}%)</strong> 더 저렴합니다!`
+      : `현재 ${compMallLabel} 최저가(${selected.naverPrice.toLocaleString()}원)가 쿠팡보다 ${Math.abs(selected.savings).toLocaleString()}원 저렴합니다.`;
 
     board.innerHTML = `
       <!-- Top Product Title & Utility Icons (Danawa Header) -->
@@ -693,7 +788,7 @@
                   ? `<span class="px-2 py-0.5 rounded bg-[#1d64f2] text-white text-[10px] font-black">쿠팡 실시간 API</span>`
                   : item.isCoupangCheaper
                   ? `<span class="px-2 py-0.5 rounded bg-[#e60023] text-white text-[10px] font-black tabular-nums">쿠팡이 ${item.savings.toLocaleString()}원 저렴 (-${item.savingsPct}%)</span>`
-                  : `<span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold">네이버 우위</span>`}
+                  : `<span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold">${item.competitorMall || '타몰'} 우위</span>`}
                 ${item.isRocket ? `<span class="px-2 py-0.5 rounded bg-blue-50 text-[#1d64f2] text-[10px] font-extrabold">로켓배송</span>` : ''}
                 ${item.isCustom ? `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-bold">직접등록</span>` : ''}
               </div>
@@ -707,7 +802,7 @@
               <div class="text-[11px] text-[#6b7280]">
                 ${item.coupangOnlyLive
                   ? `타몰 바로비교 지원`
-                  : `네이버 <span class="line-through">${item.naverPrice.toLocaleString()}원</span>`}
+                  : `${item.competitorMall || '타몰 최저'} <span class="line-through">${item.naverPrice.toLocaleString()}원</span>`}
               </div>
               <div class="text-base sm:text-lg font-black text-[#1d64f2]">
                 쿠팡 ${item.coupangPrice.toLocaleString()}원
@@ -778,13 +873,27 @@
   window.resetFilters = function () {
     state.category = 'all';
     state.query = '';
+    state.selectedId = null;
     state.liveItems = [];
     const inp = document.getElementById('search-input');
     const mInp = document.getElementById('mobile-search-input');
+    const clearBtn = document.getElementById('btn-clear-search');
     if (inp) inp.value = '';
     if (mInp) mInp.value = '';
+    if (clearBtn) clearBtn.classList.add('hidden');
     renderCategories();
     renderAll();
+  };
+
+  window.quickKeyword = function (kw) {
+    const inp = document.getElementById('search-input');
+    const mInp = document.getElementById('mobile-search-input');
+    const clearBtn = document.getElementById('btn-clear-search');
+    if (inp) inp.value = kw;
+    if (mInp) mInp.value = kw;
+    if (clearBtn) clearBtn.classList.toggle('hidden', !kw);
+    state.selectedId = null;
+    window.triggerRealtimeSearch(kw);
   };
 
   window.deleteCustomDeal = function (id) {
@@ -898,6 +1007,7 @@
     let timer;
     searchInput?.addEventListener('input', (e) => {
       state.query = e.target.value;
+      state.selectedId = null;
       clearBtn?.classList.toggle('hidden', !state.query);
       if (!state.query.trim()) {
         state.liveItems = [];
