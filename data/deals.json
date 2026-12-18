@@ -1,92 +1,168 @@
 {
   "mode": "live",
   "partnerId": "AF1949001",
-  "notice": "쿠팡파트너스 공식 Open API(AF1949001) × 오픈마켓 실시간 비교 데이터 (47개 상품)",
-  "updatedAt": "2026-12-18T06:50:19+09:00",
+  "notice": "쿠팡파트너스 공식 Open API(AF1949001) × 오픈마켓 실시간 비교 데이터 (40개 상품)",
+  "updatedAt": "2026-12-18T13:02:29+09:00",
   "items": [
     {
-      "id": "cp-8599247810",
-      "productId": "8599247810",
-      "title": "로보락 로봇청소기 직배수 스테이션 S9 MaxV Ultra(S90VER+EWFD33HRR), S9 MaxV Ultra(S90VER+EWFD33HRR), 화이트",
+      "id": "cp-9668878796",
+      "productId": "9668878796",
+      "title": "샤오미 로봇청소기 6, 화이트, PV32GL",
       "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
       "searchTags": "로보락 로봇청소기 청소기 로봇청소기 물걸레청소기 로보락 진공청소기",
       "category": "home",
-      "image": "https://ads-partners.coupang.com/image1/UM7qYI7cMYfWvCZ_UMe3NJ5-FXpHOVP-W2pvDFF00qUitTHfzHOC9TCoaGFVIHWD943fY9CjdJuqxZ_6hoSzEKXUTCiHAV6-AhsVkUnEMIHF2eS3RItBF7U3MihuPAAsZw-jmltvWhROQih-Hwf52gZDw3ugo_QDTQL3kx1uWlPPcC4B1vkbd1nyUOPvGbl90p4J6SdqpEdJa7uTaWpIXpjsXFbjBQt1lA-wmXJXUeQSVc5bX850WQacgFZA_9-RdQPHPwEJhfIbK6kCXKTKq9fSI1M1X84gP_8pDnlRi2NaoGzAYl2RyjuzZbnNr2h0NYEiRRBnXOPBYNvWO83VSeD6ze2cqOeYHYWkUuOq2uw5l4nyYorrv7C8nnlyvtyJbY7zjWS0aaeUF8fizE8vhLvULLyAJtDA_rMzb3szRE90XJeIGNwcMYqjj3Rsi7ogr-V1UBrKN9J4W9wABeR-vE54iu4GbY2n_VmU_9LonY3xbJojxs8vtlMw4g5GVqFhpyffEc8pZsY=",
+      "image": "https://ads-partners.coupang.com/image1/d8zrfAgO_TvaDlgJd1t2auTJQ7E1tUM_rG30b71p4_D-6c47j9OmoXelxXO7lhMacpc6FqukP3mq4PG3zc9PD0dEYJ4kO9RDApYCD7nQVPl3HM09z9R-4LUIEQ1PlbXVwMUAbYtEWshKgE5H_YUVJcjcPVofmsU9Iz4IVb4VeBk0dWAZ39i7_WYTbF2xUoL5qy7oCw5SbotZVVMC9QNfzmeHeNhKplKEMoXXHMFSECwfuAKR2NHxHpHAoayPZV-n5MTjGgFeNcDa516R9V-BixyK2rUC0X3b9qL4-RqQww06SmjPj6yUxFNPv-MB8CdbO2gqI5UO5Bcb-iH-2X0sxj3pfxp5AsYC_0wSXZGcDF1hw7TR_Cz3PWs6C-x8uXvUQ3olz2OqIZcUNUAD_5EmU7DfCZv_bV_YywXKN00qfdqaVCwuRRz_uekDHgGSuwawkkLgtL6LgakgqQEdfZKCdRC42LXEzGIGUL-fvXLiH6prAexaTarvvgxPX9pXFhTguYm_KvOG",
       "visualType": "robot",
-      "brand": "로보락",
+      "brand": "샤오미",
       "regDate": "2026.12.",
-      "coupangPrice": 1300000,
-      "naverPrice": 1769840,
+      "coupangPrice": 690000,
+      "naverPrice": 1097030,
       "competitorMall": "G마켓",
       "isRocket": true,
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKtjWF9o",
-      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4939963479",
+      "coupangUrl": "https://link.coupang.com/a/jzDlthooCG",
+      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4917842683",
       "malls": [
         {
           "id": "coupang",
           "name": "쿠팡",
-          "price": 1300000,
+          "price": 690000,
           "shipping": 0,
           "shippingText": "로켓무료배송",
-          "cardDiscount": 52000,
+          "cardDiscount": 27600,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKtjWF9o"
+          "url": "https://link.coupang.com/a/jzDlthooCG"
         },
         {
           "id": "gmarket",
           "name": "G마켓",
-          "price": 1769840,
+          "price": 1097030,
           "shipping": 0,
           "shippingText": "무료배송",
-          "cardDiscount": 53095,
+          "cardDiscount": 32911,
           "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4939963479"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 1769840,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 53095,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F747608332"
+          "url": "https://item.gmarket.co.kr/Item?goodscode=4917842683"
         },
         {
           "id": "naver",
           "name": "네이버쇼핑",
-          "price": 1769840,
+          "price": 1097030,
           "shipping": 0,
           "shippingText": "쇼핑몰별 상이",
           "cardDiscount": 0,
           "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EB%A1%9C%EB%B3%B4%EB%9D%BD%20%EB%A1%9C%EB%B4%87%EC%B2%AD%EC%86%8C%EA%B8%B0%20%EC%A7%81%EB%B0%B0%EC%88%98%20%EC%8A%A4%ED%85%8C%EC%9D%B4%EC%85%98%20S9%20MaxV"
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%83%A4%EC%98%A4%EB%AF%B8%20%EB%A1%9C%EB%B4%87%EC%B2%AD%EC%86%8C%EA%B8%B0%206"
         }
       ],
       "trend": {
         "1m": [
-          1769840,
-          1613227,
-          1456613,
-          1378306,
-          1300000
+          1097030,
+          961353,
+          825677,
+          757838,
+          690000
         ],
         "3m": [
-          1840634,
-          1769840,
-          1613227,
-          1456613,
-          1300000
+          1140911,
+          1097030,
+          961353,
+          825677,
+          690000
         ],
         "6m": [
-          1893729,
-          1822935,
-          1769840,
-          1456613,
-          1300000
+          1173822,
+          1129941,
+          1097030,
+          825677,
+          690000
+        ]
+      }
+    },
+    {
+      "id": "cp-9485095700",
+      "productId": "9485095700",
+      "title": "로보락 Qrevo L Pro 로봇청소기",
+      "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
+      "searchTags": "로보락 로봇청소기 청소기 로봇청소기 물걸레청소기 로보락 진공청소기",
+      "category": "home",
+      "image": "https://ads-partners.coupang.com/image1/uWwASTpntzXwb3pBucqAM5fGSeWcDcBNW-PO6iWzSd1NMQcbZNZZRLo4cTg42ClL1E4dlQn_z13oW566frG5aLt7fTL4a9bOmogOnjXhQhXo4yXwhXz2JGL8g3e9fxVj_-azubT_SxuGVcC5eZuec-ZeMvwii8ZvjD-YFCXHHBllOgsyMqE_4eZfCBCFVojZVAgDUaRipKAj4V0_KClPTyjtgxou4SKDYO7-iNqsSssG3aBj7w7QkXOYzZYuPFCwmzJ_wlAN4j1cjHbv_dLKwdeRhTYwECqpHxVEIYT0H8We14UwmHItCuV5JlmRPMzVMCQM2hW4LPZRxfz9f745OIu7Ow5TNAhWrOqtADiEuz6QSOXGpHvgaN6ZXOwjAd05GpTCzjUzs5LSlKFgNxv_Uit7wTsoAk-u7aChwMnSqbXCTRaq347-iQ0YAZYYK_Wem2Fdm0dIQZ4py_xh712PiMrGIosjf_qzr4uuCv-fEjNz74wyT0kHwLXIqJPfUPIQYFzChqV1eDE1FSAJD0e28lncdQ==",
+      "visualType": "robot",
+      "brand": "로보락",
+      "regDate": "2026.12.",
+      "coupangPrice": 499000,
+      "naverPrice": 680380,
+      "competitorMall": "옥션",
+      "isRocket": true,
+      "isFreeShipping": true,
+      "rating": 4.9,
+      "reviewCount": 0,
+      "coupangUrl": "https://link.coupang.com/a/jzDltlJxe0",
+      "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F747845054",
+      "malls": [
+        {
+          "id": "coupang",
+          "name": "쿠팡",
+          "price": 499000,
+          "shipping": 0,
+          "shippingText": "로켓무료배송",
+          "cardDiscount": 19960,
+          "benefit": "쿠팡파트너스 공식특가",
+          "url": "https://link.coupang.com/a/jzDltlJxe0"
+        },
+        {
+          "id": "auction",
+          "name": "옥션",
+          "price": 680380,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 20411,
+          "benefit": "오픈마켓 실시간가",
+          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F747845054"
+        },
+        {
+          "id": "naver",
+          "name": "네이버쇼핑",
+          "price": 680380,
+          "shipping": 0,
+          "shippingText": "쇼핑몰별 상이",
+          "cardDiscount": 0,
+          "benefit": "네이버 통합검색 확인",
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EB%A1%9C%EB%B3%B4%EB%9D%BD%20Qrevo%20L%20Pro%20%EB%A1%9C%EB%B4%87%EC%B2%AD%EC%86%8C%EA%B8%B0"
+        },
+        {
+          "id": "11st",
+          "name": "11번가",
+          "price": 687610,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 20628,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.11st.co.kr/products/9833227283"
+        }
+      ],
+      "trend": {
+        "1m": [
+          680380,
+          619920,
+          559460,
+          529230,
+          499000
+        ],
+        "3m": [
+          707595,
+          680380,
+          619920,
+          559460,
+          499000
+        ],
+        "6m": [
+          728007,
+          700791,
+          680380,
+          559460,
+          499000
         ]
       }
     },
@@ -108,7 +184,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 14820,
-      "coupangUrl": "https://link.coupang.com/a/jzcKtnLIjc",
+      "coupangUrl": "https://link.coupang.com/a/jzDltoqzn2",
       "naverUrl": "https://brand.naver.com/apple/search?q=%EC%97%90%EC%96%B4%ED%8C%9F+%EB%85%B8%EC%9D%B4%EC%A6%88+%EC%BA%94%EC%8A%AC%EB%A7%81",
       "malls": [
         {
@@ -119,7 +195,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 9945,
           "benefit": "가전디지털 베스트",
-          "url": "https://link.coupang.com/a/jzcKtnLIjc"
+          "url": "https://link.coupang.com/a/jzDltoqzn2"
         },
         {
           "id": "naver",
@@ -177,175 +253,13 @@
       }
     },
     {
-      "id": "cp-9875338483",
-      "productId": "9875338483",
-      "title": "(무) CJ 제일제당 햇반 백미 윤기가득쌀밥 210g 36개",
-      "specs": "식품 · 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
-      "searchTags": "CJ 햇반 210g 36개 밥 즉석밥 햇반 오뚜기밥 흰밥 쌀밥",
-      "category": "food",
-      "image": "https://ads-partners.coupang.com/image1/QRWduKmY6rn7_cAWQUtxJ_zczsou8FolYLAJweaKELpznCvg4GxuHil17p2mVNTNA3tTeE043VquMjZUMwG3MHJct22zEuPxn8_BcpA1UND2HKNWMtiFOVZk55hizZnJIgwQiT69oZOLjFpUBpxl099TZs1WmOX_kIj8AMLdc8mPraNlBNuqkuKpNSpKqXRE2oyJt4j3kMW2DEdMMgFfnox4PWlBOqA8XBouCNbUGZlccPm9GsUnJnZYFWVoX4vuJyg7qgVsaSF_IiOGrjV4qVLcbcfdEj-gBQbmgutqA0dnX8FFyhrLv9t4bSZ0gyEWK2cSm5dX4MBeeS2nhTpU4kDctsDIWNtt7MvOCXWKPCfT1-KuaRw0sM6-2OUn-dKp2lg298TIFjNVR0powiRj5df3vGCbxGHeO3PWzih1M_S9fIhQxAU5vRqFz3mIHcFJn4_dG5asBQ0BP5DRlbApVMMWn2suSPr892mMrdZnrppxgX8DjP1t9FwiSTkR1mL2fVfpJe5OM-WBGkqmvafKtZZbcAHpSqJ26ce6bcqN5E8etbI=",
-      "visualType": "coffee",
-      "brand": "(무)",
-      "regDate": "2026.12.",
-      "coupangPrice": 48400,
-      "naverPrice": 87270,
-      "competitorMall": "옥션",
-      "isRocket": false,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKttg6wK",
-      "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F683134466",
-      "malls": [
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 48400,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1936,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKttg6wK"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 87270,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 2618,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F683134466"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 87270,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=CJ%20%EC%A0%9C%EC%9D%BC%EC%A0%9C%EB%8B%B9%20%ED%96%87%EB%B0%98%20%EB%B0%B1%EB%AF%B8%20%EC%9C%A4%EA%B8%B0%EA%B0%80%EB%93%9D%EC%8C%80%EB%B0%A5%20210g"
-        },
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 88120,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 2644,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4898165866"
-        }
-      ],
-      "trend": {
-        "1m": [
-          87270,
-          74313,
-          61357,
-          54878,
-          48400
-        ],
-        "3m": [
-          90761,
-          87270,
-          74313,
-          61357,
-          48400
-        ],
-        "6m": [
-          93379,
-          89888,
-          87270,
-          61357,
-          48400
-        ]
-      }
-    },
-    {
-      "id": "cp-1593334322",
-      "productId": "1593334322",
-      "title": "삼성전자 외장SSD T7",
-      "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
-      "searchTags": "삼성 외장SSD T7 1TB 외장하드 외장ssd ssd 저장장치 usb 메모리",
-      "category": "digital",
-      "image": "https://ads-partners.coupang.com/image1/ntzZpYjsLgqv1EZqnrYnKJjNXueu1BZq7v9gGYycFivUSLg3JdM5Co2JT4FvMl8omIMlaYuERnVUVVAXQulc1HILXalzodvlKFJP6b3hvIKgy1hmFrpXy44r7StOuCYLu9SiJHzyEl9U-XThfCXE08-T8Kqbwd2vA6xdrbDhXag-mNH93TreKKaC0GjBzdejbt1SfAup85EQV2t8ndc_ZP1B3Rle-Wisq74d6IdaLqcqDzIieUWivwIdiDi2nKUCZOH6-SZGZksIgZE-dj6fFCplB8K0EON-Zg538u0A7pnWFDtvEYFWc1F67bcLOUgtfKhX_oliGDOcaWqweJwkG8gySxGmIA9DCd32Q4RHmP-OwM1h0FQ5yNr3klraKUGts3IVoDlzuugVAO2gX652Y-ccUR4RQAevsyZW_EBcCJ4SIKcWMU5b9du_gZHb5Sevsw9070EX5XN_kmYJnK4bz8ttEszABStHbrtKqyDPpvxozQN_3DcTHaR4N5o1Qh06Qu14T1Nr2tNu99H_LZTEwesE3LbIlljA2a2abQqY7uiM9I7BjRPz0BEmU7AHEpZ9vrNT_C4mF0ovWRsVS2KlKf355clGPIey1fIJ9g==",
-      "visualType": "laptop",
-      "brand": "삼성전자",
-      "regDate": "2026.12.",
-      "coupangPrice": 390000,
-      "naverPrice": 420630,
-      "competitorMall": "옥션",
-      "isRocket": true,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKtxtSdE",
-      "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F710263728",
-      "malls": [
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 390000,
-          "shipping": 0,
-          "shippingText": "로켓무료배송",
-          "cardDiscount": 15600,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKtxtSdE"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 418130,
-          "shipping": 2500,
-          "shippingText": "배송비 2,500원",
-          "cardDiscount": 12544,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F710263728"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 420630,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%82%BC%EC%84%B1%EC%A0%84%EC%9E%90%20%EC%99%B8%EC%9E%A5SSD%20T7"
-        }
-      ],
-      "trend": {
-        "1m": [
-          421200,
-          410800,
-          400400,
-          395200,
-          390000
-        ],
-        "3m": [
-          438048,
-          421200,
-          410800,
-          400400,
-          390000
-        ],
-        "6m": [
-          450684,
-          433836,
-          421200,
-          400400,
-          390000
-        ]
-      }
-    },
-    {
       "id": "cp-6784715012",
       "productId": "6784715012",
       "title": "쿠쿠 전자레인지 다이얼식 20L",
       "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
       "searchTags": "쿠쿠 전자레인지 20L 전자레인지 전자렌지 렌지 오븐 쿠쿠 주방가전",
       "category": "home",
-      "image": "https://ads-partners.coupang.com/image1/EbIpam-02eHna--eEZX0D1SsMot-TukGvdo8X00fPQl17gynVM6V2UtwdHIgxGlQdEs9uI_4gZN70ubrMjo2ytaX5WkSn6ebsneCZIPE4Fm6Ogk0TFaTFxsovvCHT5Bfjn9XO-hUA7fzhukf3BBepOy8Uv3kzsU_shZiANZWsxIgP0h6YrkVC_GRNbXOFzl_jWAh6T_t0-XLWBhKACJxXA0PMTsexxmx6orl0wUdhNZSOOYl3xTxXiCt2NP71CaeYLRy9633lTrceOXgmeUVkg1yIicGavNkCwOn2ATCcWgAh2rcFmHvEDSS02qtNZNcksLXehBkSK-cBqhZJ966i29ZnIYtueQnh9bVULJJOJf06Y2oaxoCqzAHMMOzFV14l6olli6dE3FeZunAhXfe3KIZewiVUhLwUBwH7DeAhAV1bqxWrn2TdiChZ58E8PTQb8HawOUyZYgEcLtuizEAfJjjTWHzOoO-LTO_EI_7HdzLZ7bZAfRISEy5BlDQFC3P4_O0bf9fhFsWsBnppve_yJgqaA==",
+      "image": "https://ads-partners.coupang.com/image1/0ePsX18TcwAhqTUU0aDybQmJKSbcEIy5RGM0Zr83qredkM9fTh9VU_sYLixcOyWcCVVGbGiGqmTCRb3QnNqhRW3_EMOn9Gz5MBvB1m-QZmeRvT17R8_E6ThOkmYcKlYM4V2ikt0ipPK30MmSM3F4_rQeKgP8kMeftYNfEHkELbXy1iH5yKU_DnAybMAsH9ZzABYHUEGUd85AGlxP6nj2ExwYKXVzoSyBpPErVY9KPrvmKRFaPyCJHoodXeIczPCS2M2E7J-DdpZPYyMQ27DXG9VXzPNO6V0ZkZnM5JpF5IE7L2mSkDskkDI3SpzuBG32tAU5ofGJv5P460OqFb2wRA-ShBoHZeucW3BhlvWOBx452R8Y62Gt3y5UfXv3LsIZ-Sr-JKoKDbdUeZSssWNZ_mR8sjWSAY3CBD6j6AMY1I2pdQA6hsfjrnRz05B-PMCkquFkLMG-MlRPLP5bB1__DxV-Qnict5S9XAXDK5OLje_a7muNF4J2gMElDLUjbRekxloNShyBLkUnQzAXRUlxdsCPiw==",
       "visualType": "coffee",
       "brand": "쿠쿠",
       "regDate": "2026.12.",
@@ -356,7 +270,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKtz7Oy4",
+      "coupangUrl": "https://link.coupang.com/a/jzDltrBXi0",
       "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F648414584",
       "malls": [
         {
@@ -367,7 +281,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 2447,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKtz7Oy4"
+          "url": "https://link.coupang.com/a/jzDltrBXi0"
         },
         {
           "id": "auction",
@@ -435,6 +349,254 @@
       }
     },
     {
+      "id": "cp-7706232248",
+      "productId": "7706232248",
+      "title": "최신형 비브르 무선 스틱 청소기 BLDC 흡입력 좋은 진공 청소기 + 다양한 구성품 V25000, 화이트",
+      "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
+      "searchTags": "삼성 제트 무선청소기 청소기 무선청소기 스틱청소기 진공청소기 삼성",
+      "category": "home",
+      "image": "https://ads-partners.coupang.com/image1/NJffjRDkbrdYSrCBNO2nJ8hYiu47tbA7VIv3wfHHf-Vkw5-M6UOrbn0iEyTFhtAosU0OlORXwF0X7p6g3UZUd9wUs2T26G9fLcPVU6xU7GEA-0YETX90qIJQmRbpiFvEPzRt-uuwJblziSgjWiCH--q0FrbWtMyHPZFthzXmD_pqktl4WZgZo7lYbx5vKmVybGp7NxATnIuR1R9CBu2RcfxQHZPYZ-4kRjPn34gVG35kCW0DqfXgow-mRs9wgR_pHjqwKhX0vV_qBz-tuzHxpslitGY8lxRE2IrPKnsOu4Cn5Le6eqiy2miio3yI6ihoJLoi5WQ_oiqXL2-nehV_6b5Clyi3SAc5huf_SmIfopK3DKcczAB1cF7-wjZyH5DSSshJ1bqbkq_xjGjBWrxxV_j_C3nFKNjHiG0AHY0OedAXn0qeEk5mcZBEfyOoA6Xm1kiMfgvwn1F5QT9Hgtt3qxB36OqYrbsu_Iw3kDK-pDH1cXg9hVfRjodMbKyZP4WzVafWCe_BQMxczDYwWmInxiI4A5thCWr32A==",
+      "visualType": "robot",
+      "brand": "최신형",
+      "regDate": "2026.12.",
+      "coupangPrice": 168000,
+      "naverPrice": 185280,
+      "competitorMall": "11번가",
+      "isRocket": true,
+      "isFreeShipping": true,
+      "rating": 4.9,
+      "reviewCount": 0,
+      "coupangUrl": "https://link.coupang.com/a/jzDltwe5yS",
+      "naverUrl": "https://www.11st.co.kr/products/9806211408",
+      "malls": [
+        {
+          "id": "coupang",
+          "name": "쿠팡",
+          "price": 168000,
+          "shipping": 0,
+          "shippingText": "로켓무료배송",
+          "cardDiscount": 6720,
+          "benefit": "쿠팡파트너스 공식특가",
+          "url": "https://link.coupang.com/a/jzDltwe5yS"
+        },
+        {
+          "id": "11st",
+          "name": "11번가",
+          "price": 185280,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 5558,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.11st.co.kr/products/9806211408"
+        },
+        {
+          "id": "naver",
+          "name": "네이버쇼핑",
+          "price": 185280,
+          "shipping": 0,
+          "shippingText": "쇼핑몰별 상이",
+          "cardDiscount": 0,
+          "benefit": "네이버 통합검색 확인",
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EB%B9%84%EB%B8%8C%EB%A5%B4%20%EB%AC%B4%EC%84%A0%20%EC%8A%A4%ED%8B%B1%20%EC%B2%AD%EC%86%8C%EA%B8%B0%20BLDC%20%ED%9D%A1%EC%9E%85%EB%A0%A5"
+        },
+        {
+          "id": "auction",
+          "name": "옥션",
+          "price": 193600,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 5808,
+          "benefit": "오픈마켓 실시간가",
+          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F726576909"
+        }
+      ],
+      "trend": {
+        "1m": [
+          185280,
+          179520,
+          173760,
+          170880,
+          168000
+        ],
+        "3m": [
+          192691,
+          185280,
+          179520,
+          173760,
+          168000
+        ],
+        "6m": [
+          198250,
+          190838,
+          185280,
+          173760,
+          168000
+        ]
+      }
+    },
+    {
+      "id": "cp-7565315622",
+      "productId": "7565315622",
+      "title": "대웅모닝컴 스텐레스 전기보온밥솥 5~6인용, DW-531WS, 실버",
+      "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
+      "searchTags": "쿠쿠 전기밥솥 6인용 밥솥 전기밥솥 압력밥솥 쿠쿠 주방가전",
+      "category": "home",
+      "image": "https://ads-partners.coupang.com/image1/ujTtbzdOBDWoe_e9uiDxYmu0MReFZWYNpJ06HJFSFM0Ov7HXtezkGbvdmdYG6gAMjZzy7SbdqdgPKdVvDaQPx8_OCzdLBepuV7NbzcknxYVLXavexHYApDotdSDzx6XeY5YPKLuxKzXP7kvN_n9kr_qlLKDDcZM0kV4Ob03ztK0jifh0cBh9APFFr4wdLiuf2nIk1Wc28Nvw2HHe_xDw4GFUme8Smd1uwv-O9FWoBl25Gv6pD_xMw0DRsVw1HWc74RK2QFAV4zVodVvsWGULNR-poHw6i00NZuXN1SEXEE-82yGYhG3VZCNZkW5aOh7CZgjC4Fjs0gbPyOt0PjJeUiZiTluuimrqvjb5lIVGqVIKvyQQlqE1NEnOEdVJtigplb1gJr5-l-9OolnmMeyoj_DeWWeSkTDf-JC-QZpHbr5ZXPKkvlwbB_lIMHjRQiAyujhx0JVvyH-t0I_lLACriuRc2a67Rw6u8Lim_WGJSGlHKyYOJeAU5P5Nlmym-lo9kuDyvamYNu2LOvCXXbHN4foGwUGHZ2tVJQ==",
+      "visualType": "coffee",
+      "brand": "대웅모닝컴",
+      "regDate": "2026.12.",
+      "coupangPrice": 39900,
+      "naverPrice": 52120,
+      "competitorMall": "옥션",
+      "isRocket": true,
+      "isFreeShipping": true,
+      "rating": 4.9,
+      "reviewCount": 0,
+      "coupangUrl": "https://link.coupang.com/a/jzDltCtRUO",
+      "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F638462256",
+      "malls": [
+        {
+          "id": "coupang",
+          "name": "쿠팡",
+          "price": 39900,
+          "shipping": 0,
+          "shippingText": "로켓무료배송",
+          "cardDiscount": 1596,
+          "benefit": "쿠팡파트너스 공식특가",
+          "url": "https://link.coupang.com/a/jzDltCtRUO"
+        },
+        {
+          "id": "auction",
+          "name": "옥션",
+          "price": 52120,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 1564,
+          "benefit": "오픈마켓 실시간가",
+          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F638462256"
+        },
+        {
+          "id": "naver",
+          "name": "네이버쇼핑",
+          "price": 52120,
+          "shipping": 0,
+          "shippingText": "쇼핑몰별 상이",
+          "cardDiscount": 0,
+          "benefit": "네이버 통합검색 확인",
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EB%8C%80%EC%9B%85%EB%AA%A8%EB%8B%9D%EC%BB%B4%20%EC%8A%A4%ED%85%90%EB%A0%88%EC%8A%A4%20%EC%A0%84%EA%B8%B0%EB%B3%B4%EC%98%A8%EB%B0%A5%EC%86%A5%205%206%EC%9D%B8%EC%9A%A9"
+        }
+      ],
+      "trend": {
+        "1m": [
+          52120,
+          48047,
+          43973,
+          41936,
+          39900
+        ],
+        "3m": [
+          54205,
+          52120,
+          48047,
+          43973,
+          39900
+        ],
+        "6m": [
+          55768,
+          53684,
+          52120,
+          43973,
+          39900
+        ]
+      }
+    },
+    {
+      "id": "cp-175619",
+      "productId": "175619",
+      "title": "깨끗한나라 3겹소프트 천연펄프 롤화장지 27m, 27m, 30개입, 1개",
+      "specs": "생활용품 · 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
+      "searchTags": "깨끗한나라 순수 3겹 화장지 30롤 휴지 화장지 두루마리 롤화장지 깨끗한나라 티슈",
+      "category": "living",
+      "image": "https://ads-partners.coupang.com/image1/tkPAa0-_EP8mN42dtvMsHA4n6BNjdEqX3kh9PubqfdsH9Kv8CWdE6o1qzxZ4MssKXM-x7ZXL1SVnJnUmnKrunIiMM8i0V5Le2zqH-cXWY3ro8GqW0wICkenaXuokvBPk3K68nJynnsQLj5JZkBtqOVNHHKxp8HYynm03q8nKneU3fL_dI9JjqFZPH1kN8Gz4aLo39YQNwbKAy4aBKeRnGICpAoPauiKD2VEwWz__MAMOoevgzxCPGVqwVbyD6QmHryN4MKTXLaFRVqvwTjCBp6FqYH25Vti2__soAUjCp43309HA0QUIndYgIwoSu0UIPnJ9ewRKTlblQTTWKUyuOxb6RrPQsDTFTGDoWV4LFJlaFolvfGhqV58RCDFD7-QQJGp6qasc4mH6kKeXrNBe3NeXyx25QlukVMqGMcB-7imBj31ZgKfpCcberBUBidzEteWmM3RS2STW9IeV4xxh2F5I9ViBClZNCly_hlLBjWax9YLMWOhyUekwrn02X1bD7iRtrLa-E2W-JQQxlRlWxD2oKAlxNy_PSbxwheah4AWQ4F4=",
+      "visualType": "tissue",
+      "brand": "깨끗한나라",
+      "regDate": "2026.12.",
+      "coupangPrice": 15840,
+      "naverPrice": 25170,
+      "competitorMall": "G마켓",
+      "isRocket": false,
+      "isFreeShipping": true,
+      "rating": 4.9,
+      "reviewCount": 0,
+      "coupangUrl": "https://link.coupang.com/a/jzDltHJieq",
+      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4525594269",
+      "malls": [
+        {
+          "id": "coupang",
+          "name": "쿠팡",
+          "price": 15840,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 634,
+          "benefit": "쿠팡파트너스 공식특가",
+          "url": "https://link.coupang.com/a/jzDltHJieq"
+        },
+        {
+          "id": "gmarket",
+          "name": "G마켓",
+          "price": 22170,
+          "shipping": 3000,
+          "shippingText": "배송비 3,000원",
+          "cardDiscount": 665,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://item.gmarket.co.kr/Item?goodscode=4525594269"
+        },
+        {
+          "id": "naver",
+          "name": "네이버쇼핑",
+          "price": 25170,
+          "shipping": 0,
+          "shippingText": "쇼핑몰별 상이",
+          "cardDiscount": 0,
+          "benefit": "네이버 통합검색 확인",
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EA%B9%A8%EB%81%97%ED%95%9C%EB%82%98%EB%9D%BC%203%EA%B2%B9%EC%86%8C%ED%94%84%ED%8A%B8%20%EC%B2%9C%EC%97%B0%ED%8E%84%ED%94%84%20%EB%A1%A4%ED%99%94%EC%9E%A5%EC%A7%80%2027m%2030%EA%B0%9C"
+        },
+        {
+          "id": "11st",
+          "name": "11번가",
+          "price": 23580,
+          "shipping": 3500,
+          "shippingText": "배송비 3,500원",
+          "cardDiscount": 707,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.11st.co.kr/products/8996509815"
+        }
+      ],
+      "trend": {
+        "1m": [
+          25170,
+          22060,
+          18950,
+          17395,
+          15840
+        ],
+        "3m": [
+          26177,
+          25170,
+          22060,
+          18950,
+          15840
+        ],
+        "6m": [
+          26932,
+          25925,
+          25170,
+          18950,
+          15840
+        ]
+      }
+    },
+    {
       "id": "cp-7769994860",
       "productId": "7769994860",
       "title": "종가 맛김치 500g × 6개 (총 3kg 대용량 묶음)",
@@ -452,7 +614,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 104398,
-      "coupangUrl": "https://link.coupang.com/a/jzcKtFErvg",
+      "coupangUrl": "https://link.coupang.com/a/jzDltQSfSK",
       "naverUrl": "https://brand.naver.com/daesang/search?q=%EC%A2%85%EA%B0%80+%EB%A7%9B%EA%B9%80%EC%B9%98+500g",
       "malls": [
         {
@@ -463,7 +625,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 1369,
           "benefit": "역대 최저가·100g당 913원",
-          "url": "https://link.coupang.com/a/jzcKtFErvg"
+          "url": "https://link.coupang.com/a/jzDltQSfSK"
         },
         {
           "id": "naver",
@@ -517,7 +679,7 @@
       "specs": "뷰티 · 로켓배송 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
       "searchTags": "라운드랩 자작나무 수분 선크림 선크림 썬크림 자외선차단제 화장품 뷰티 스킨케어",
       "category": "beauty",
-      "image": "https://ads-partners.coupang.com/image1/u8ARYLwSEJLmShu3uwdM1BVSeB7jNxc_zAf-mpxxjtqxR5RIkxiy9TWA8hF7PBtPHihXaxKJE_m6oCD9FBdO1uqE9hnoEJY9lTShHtKapDmBQfXFcONIhwdJoIewT5eViS4laAXYxagQRsXA_ZRY61LjcMCpjT8SyiHFu4RANffDGNd0a4C0vdFjnD149R_qPLgnE1q7YUbD9VHSNotBuc70Dc868Ng1RhPN76WdDIeJWoSDoqyEZEpdjzCLT7AogyK5jhwinBAVOvy_HyrQaQS1S2VssHl8jmabXKTB6xq4csaQoi-KwxP_OSYa62Fw29Eb6DVf8PUjWEokva9UwIpRUcudou2RapVNC5LC1dI62-H0E6B2kkfbIkhS-k2yA_j-Nx3d-W99TnkmnWlrGoiujxh5X-RD6GktWRaK8qioMDZOrD0_NZI8Z2lSibjb7p0ab36A8wTTatutJaVMbsQSLhnP6LJP_f_Inhf3NqFJ_9utSmOu5YVa591Y7Qw5NSlURNSme3zAUI4tblDWihWABj7ucNdcWY1e8_QHXLRiBnbnkgwszXFfQ19EFeqRCjt9fZCpTw==",
+      "image": "https://ads-partners.coupang.com/image1/OdhuYRiyLFsmXxEeOct9hptj8AFfbo1FEahMiSDMIL2sR3z8YyMplSeF1gNeD5d4zZ1eZTFNiAynGpRCw4Sf7l2gYk1n1dbqS_HXfvQ-fKTBr92x2Gw1rITZSroQnlVU1rSzM42A0eYa7YQ3GVvdDFc5SwE5T96p4C-KDuJ3B5FuLgkaksv6aA60VJkOXKIHief-m6IbWjV_Vim51FUge9lpVnGCyEeBI5Z2GlTeHt-lBUBleuHsit-P81rTSDdZeTN8nebiPZlRtWWfYrA38BPf_Q-HaLdFMnrHX8X1R8KhIeHZeN0OyPaSK50is6JJzgUgqCDk2XMbw8QaEXhYvhLwZ4Riwu7ed6dKENpSTrjK1SZVAI2DTZCF41HjoGylU6AMpXkzkfIqSU1zJE4svgsjC5hFePD22TQktDZZyIXIcbA0GCfxCDjohPqKMh_MNYwvZ-5NPQ223DXTnNAQrklpAd5tqxmioc0gzkULd3tVZr16vKOkT6RegUnv3JomFdHt-xdu_kdlrECCxVQJBEaDb8rY5Cf8nmdyigOJ8bNKTUtli9G1A22QOt8OS_zBl7IHPs_wuw==",
       "visualType": "hair",
       "brand": "라운드랩",
       "regDate": "2026.12.",
@@ -528,7 +690,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKtKxqcC",
+      "coupangUrl": "https://link.coupang.com/a/jzDltV4AoK",
       "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4936052245",
       "malls": [
         {
@@ -539,7 +701,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 1160,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKtKxqcC"
+          "url": "https://link.coupang.com/a/jzDltV4AoK"
         },
         {
           "id": "gmarket",
@@ -597,274 +759,6 @@
       }
     },
     {
-      "id": "cp-8670080192",
-      "productId": "8670080192",
-      "title": "나비엔매직 전자레인지 버튼 다이얼식 실버 20L, MWR-1101ET",
-      "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
-      "searchTags": "쿠쿠 전자레인지 20L 전자레인지 전자렌지 렌지 오븐 쿠쿠 주방가전",
-      "category": "home",
-      "image": "https://ads-partners.coupang.com/image1/pNGcmi_tnnoiLfLNpEbQ09eSy_Rk39HnT9TjXZ3BADJEwXlpFTiHg0XjMvG8T2tBeUQBPcJ4CroM3BHybLoM4sq_fxXoU4HonAb82P9Zp23aQuxBmhrzGVHZwCtjp3SfQBcTi6gmqnP6MeAxp5TJ0PiIZMfI4ki2DIjK6Aank6QWbIGkys05iCYhyzIKsm4QQQtwvEjRSPrz3G5gvPLNtMQscQRtSTxHBMM-IDYVzCiqqNW1ohVsCX5jY7RdUOGBBah1n9LEST6LuOY2tHA--KUFK7vf3kyQQvzOQAtC6kjCBxvuXqh0314erK00HFb5QI-1Up0ZvJfYbE0k2T6Dn4oMrEIAf3U87Ihwg1MbBhk7qOnffL8Zc-WJwJuxmKyoHXrfabqEKCRKBWYMvEd1v85r7ytbv7BBLUXqNlvd_FIvEusSgEDZFR1HL8Aoa3PpftbXl-C0Ef4zbtkBhxcv6HGNuxV-yRvQ4r7ko9vORWuunEk4v3e04W4rdVcl61KF5Qf04OaGQfA=",
-      "visualType": "coffee",
-      "brand": "나비엔매직",
-      "regDate": "2026.12.",
-      "coupangPrice": 78900,
-      "naverPrice": 85730,
-      "competitorMall": "G마켓",
-      "isRocket": true,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKtPaysu",
-      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4932862474",
-      "malls": [
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 78900,
-          "shipping": 0,
-          "shippingText": "로켓무료배송",
-          "cardDiscount": 3156,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKtPaysu"
-        },
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 85730,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 2572,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4932862474"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 85730,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EB%82%98%EB%B9%84%EC%97%94%EB%A7%A4%EC%A7%81%20%EC%A0%84%EC%9E%90%EB%A0%88%EC%9D%B8%EC%A7%80%20%EB%B2%84%ED%8A%BC%20%EB%8B%A4%EC%9D%B4%EC%96%BC%EC%8B%9D%20%EC%8B%A4%EB%B2%84%2020L"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 91200,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 2736,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F740247804"
-        }
-      ],
-      "trend": {
-        "1m": [
-          85730,
-          83453,
-          81177,
-          80038,
-          78900
-        ],
-        "3m": [
-          89159,
-          85730,
-          83453,
-          81177,
-          78900
-        ],
-        "6m": [
-          91731,
-          88302,
-          85730,
-          81177,
-          78900
-        ]
-      }
-    },
-    {
-      "id": "cp-6671243928",
-      "productId": "6671243928",
-      "title": "가그린 제로 구강청결제, 1.2L, 2개",
-      "specs": "생활용품 · 로켓배송 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
-      "searchTags": "리스테린 구강청결제 가글 치약 구강청결제 리스테린 양치",
-      "category": "living",
-      "image": "https://ads-partners.coupang.com/image1/GyzhYoVZleVLE8TDG8GQIVv822Vap4ePQq6Qtn3XfZLU5S1QhaE3R_tC-S1j4YBW1-TLfqBe4oEbMLBOsI5wh8a8SMvEbeCCDi05rbBxQR-Lp1_zi2rEg-i7opxVn5xolwWqD4CcnoCI8T24EN1OhzDQjHsgNmjTafWG7sKTnmgicBarn8jLy5HGE1Aj-M3JYPwpCgZ4Z9y3Lc2JCci0FRsdNro2thqhAxHelt06TUVZWxx8NrLBbhtdWF_XojJVAqbPx6I_YwsN3SHaVfOlSQFvMKGIJL4ty13GVbJK5HcplVleoeke4X5iliCJrBYEOuoUK_ubpjo6aA518R2P11jSQ_dlP4KiLHJaBjw6_cpwtyqSzSx9x38adKrxXC67WW4YhlMuHKndXu6X6XPtKceH59d6NEQ-uI1hho5f_PD9x5mHjGV3bKI8r6LPwjc2__gQ5ZnDQthG40ecXkDJP_R7ytM20dVp7KIVl9DjYc2ymhig6PT83hOO_lxxAfeOiJMPdxu5RzSrgDW-yAeQ0Nf6vwxXk4r915H8E9XEpMTIyl_f2x6VyqGjai9j7xgMUw==",
-      "visualType": "tissue",
-      "brand": "가그린",
-      "regDate": "2026.12.",
-      "coupangPrice": 14100,
-      "naverPrice": 20340,
-      "competitorMall": "G마켓",
-      "isRocket": true,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKtW1LVs",
-      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4896496232",
-      "malls": [
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 14100,
-          "shipping": 0,
-          "shippingText": "로켓무료배송",
-          "cardDiscount": 564,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKtW1LVs"
-        },
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 20340,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 610,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4896496232"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 20340,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 610,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F704674039"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 20340,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EA%B0%80%EA%B7%B8%EB%A6%B0%20%EC%A0%9C%EB%A1%9C%20%EA%B5%AC%EA%B0%95%EC%B2%AD%EA%B2%B0%EC%A0%9C%202L%202%EA%B0%9C"
-        }
-      ],
-      "trend": {
-        "1m": [
-          20340,
-          18260,
-          16180,
-          15140,
-          14100
-        ],
-        "3m": [
-          21154,
-          20340,
-          18260,
-          16180,
-          14100
-        ],
-        "6m": [
-          21764,
-          20950,
-          20340,
-          16180,
-          14100
-        ]
-      }
-    },
-    {
-      "id": "cp-9403138458",
-      "productId": "9403138458",
-      "title": "필립스 AI 듀얼 마이크 커널형 ENC 멀티포인트 생활 방수 무선 블루투스 이어폰, 베이비 핑크, TAT1300",
-      "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
-      "searchTags": "삼성 갤럭시 버즈3 이어폰 블루투스이어폰 무선이어폰 갤럭시버즈 삼성 버즈",
-      "category": "digital",
-      "image": "https://ads-partners.coupang.com/image1/vjxC7nTW8D6cxqylvmyHZufPqiOAOBUkMgWgGoWaY1dU44Yu3cpVsyj52xnqqLdR-w8_lGKt_hpizJluDRIJ5s1_XrxODjRKZNSPodZywDbzL31KIj_Vs_JC3odAuI_JtlTC42rdwsS4eXIEpua7sdVfOW0UVTswy9KcWnNlHKuZ_e3eomadrnsf1sAxH3J8fgr385nbDva9tEULoWMA0vLow2_nt3a5MUVuRu067vkN6tZLThJNEDkinWqL8HULxzpYLNDwa-wBZFL1VCtY6tF42oO_L3y8YA37QB4BjBQq5ij4QGZw21S67qnyvac-RTew5Qv86j7eTiblx37HApjfrb2S4XFUvs9jrNel-b7q1I95KbXsHTu3VvdOv07_s404Id5KC_7NNoXqe_kl2f2cG97PCjK8_1Pw1xsxZYtYYEQNCfe3nB63CACWfXCaYK162R9GIzX0DhDDn_xZuKR_3UucQug3tqZp52KzNQCOPQMu6GbRn3MqAg77Xbe7PkX4dC_6jZdI",
-      "visualType": "earbuds",
-      "brand": "필립스",
-      "regDate": "2026.12.",
-      "coupangPrice": 19800,
-      "naverPrice": 25280,
-      "competitorMall": "G마켓",
-      "isRocket": true,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKt1ni3g",
-      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4916987042",
-      "malls": [
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 19800,
-          "shipping": 0,
-          "shippingText": "로켓무료배송",
-          "cardDiscount": 792,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKt1ni3g"
-        },
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 25280,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 758,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4916987042"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 25280,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%ED%95%84%EB%A6%BD%EC%8A%A4%20AI%20%EB%93%80%EC%96%BC%20%EB%A7%88%EC%9D%B4%ED%81%AC%20%EC%BB%A4%EB%84%90%ED%98%95%20ENC"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 26320,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 790,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F685869934"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 34950,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1048,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/9815699246"
-        }
-      ],
-      "trend": {
-        "1m": [
-          25280,
-          23453,
-          21627,
-          20714,
-          19800
-        ],
-        "3m": [
-          26291,
-          25280,
-          23453,
-          21627,
-          19800
-        ],
-        "6m": [
-          27050,
-          26038,
-          25280,
-          21627,
-          19800
-        ]
-      }
-    },
-    {
       "id": "cp-7958974",
       "productId": "7958974",
       "title": "농심 신라면 120g × 100개 (대용량 다량 묶음)",
@@ -882,7 +776,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 1024433,
-      "coupangUrl": "https://link.coupang.com/a/jzcKuggHhA",
+      "coupangUrl": "https://link.coupang.com/a/jzDlua7kia",
       "naverUrl": "https://brand.naver.com/nongshim/products/13895854307",
       "malls": [
         {
@@ -893,7 +787,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 3608,
           "benefit": "봉당 721원·와우적립",
-          "url": "https://link.coupang.com/a/jzcKuggHhA"
+          "url": "https://link.coupang.com/a/jzDlua7kia"
         },
         {
           "id": "naver",
@@ -951,13 +845,195 @@
       }
     },
     {
+      "id": "cp-2068932759",
+      "productId": "2068932759",
+      "title": "필립스 3000 시리즈 무선 전기 주전자",
+      "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
+      "searchTags": "필립스 전기포트 전기포트 커피포트 전기주전자 주전자",
+      "category": "home",
+      "image": "https://ads-partners.coupang.com/image1/tBI9nwimRX02uJ8WtPmNSeLl_MyKDsVzOp2B1ztnFPmC-f9k9f_Lajyu4fjaayxbrlvb-UGl1-5gwHFhEIeL3zT2b65bQoY5RIcnWwvN76MtP0RKaoL7nTkBu1-Vuq7kLbcLGFlyt0xur_W-uiNdrLR9C4sl0TStqkJxtHnXxt9FsKI11mwR5HlhLUQEczcMPTXHgb-CosMirs4D0W55NemYrfdXPqZdtTpjXc1XPNJGm_0tO1CzBhj0Nc-Q49SWw9nHruOUORMoePY_qXAex3H5hMcOzUGjZs_CVC-TeFrvUr9hODJknFGCKrKY2JzV7l_4ActoISmLjOXFD5gwY8HvqtOK4uAO4bs3ZNVBH7bVbhr9DJIAowqN7aV7xLySQnGcfqihqjWf9OVxTeBHGHKhqcswtx0Xhg_uCbVWh0Uo_4pYzVnyTRhqsxAOhraQfqW4X2gEapyt9XcyYLkQSpqc5n2nh2FdFrYthv67r0rKcWx6VvG-eFmdTkXo0F-sJZevX3JyCbPVZxJwz4TkRfbXmgpJ8J9K7EOmGBN846DZgAO7vknKcXWxtq8=",
+      "visualType": "coffee",
+      "brand": "필립스",
+      "regDate": "2026.12.",
+      "coupangPrice": 23710,
+      "naverPrice": 28670,
+      "competitorMall": "옥션",
+      "isRocket": true,
+      "isFreeShipping": true,
+      "rating": 4.9,
+      "reviewCount": 0,
+      "coupangUrl": "https://link.coupang.com/a/jzDlueNItw",
+      "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F744520267",
+      "malls": [
+        {
+          "id": "coupang",
+          "name": "쿠팡",
+          "price": 23710,
+          "shipping": 0,
+          "shippingText": "로켓무료배송",
+          "cardDiscount": 948,
+          "benefit": "쿠팡파트너스 공식특가",
+          "url": "https://link.coupang.com/a/jzDlueNItw"
+        },
+        {
+          "id": "auction",
+          "name": "옥션",
+          "price": 28670,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 860,
+          "benefit": "오픈마켓 실시간가",
+          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F744520267"
+        },
+        {
+          "id": "naver",
+          "name": "네이버쇼핑",
+          "price": 28670,
+          "shipping": 0,
+          "shippingText": "쇼핑몰별 상이",
+          "cardDiscount": 0,
+          "benefit": "네이버 통합검색 확인",
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%ED%95%84%EB%A6%BD%EC%8A%A4%203000%20%EC%8B%9C%EB%A6%AC%EC%A6%88%20%EB%AC%B4%EC%84%A0%20%EC%A0%84%EA%B8%B0%20%EC%A3%BC%EC%A0%84%EC%9E%90"
+        },
+        {
+          "id": "gmarket",
+          "name": "G마켓",
+          "price": 24910,
+          "shipping": 4000,
+          "shippingText": "배송비 4,000원",
+          "cardDiscount": 747,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://item.gmarket.co.kr/Item?goodscode=4936452877"
+        }
+      ],
+      "trend": {
+        "1m": [
+          28670,
+          27017,
+          25363,
+          24536,
+          23710
+        ],
+        "3m": [
+          29817,
+          28670,
+          27017,
+          25363,
+          23710
+        ],
+        "6m": [
+          30677,
+          29530,
+          28670,
+          25363,
+          23710
+        ]
+      }
+    },
+    {
+      "id": "cp-9787451006",
+      "productId": "9787451006",
+      "title": "전라도 수제 썰은배추 맛김치, 1개, 5kg",
+      "specs": "식품 · 무료배송 · 타 오픈마켓(LOTTE ON 등) 실시간 가격비교",
+      "searchTags": "종가 맛김치 1kg 김치 맛김치 포기김치 배추김치 종가집 반찬",
+      "category": "food",
+      "image": "https://ads-partners.coupang.com/image1/FB36o4paLvYGiQ2KFM69SWg7hbv5-TH1OWetJhMEJpPlR0Yj1NuP94g8c0Ef_mhcaLoMSyBiicOk0bzQPhLJasVpZaF1T6qytcIcmDeiVX7f_NRohc7ESPbmn-mXCCS_tof0GYQzJ8gSIEHbd_VVr1qq0df7K3tHtIaB-bfhJtKG1zeCwsQKZPWHpoaWMkxtFZ-DG6Y6dMyKybzaezpQVW0JemCugjz_5nZRXUfENOcmYiLRRSw3hpFVpmguhzwC72giMB2X6wKPAOHtDjFOSfrfZ9Aq_bPGhcZLFANZjBWzerpn_4gEoxt1YK9nkHm4uioPlJK7IzETwXu4QFNI52bdpN2rCcKSa2x03mIX3GJnO57M8a5H7bogiB6YgdcrrxOfV4_60Pyi-vWxFMS97uzVv7cnC6L0QRxbBygyzR4Pnx7_8PXl77EvW0Fo3SPeUswULJGxrePejD2GqBJhqrYmOOYeykjwbawGEGz65up1mN4Wxhd8oklRWoSVWD_cKUQwygU_sNflsDRr",
+      "visualType": "coffee",
+      "brand": "전라도",
+      "regDate": "2026.12.",
+      "coupangPrice": 18900,
+      "naverPrice": 23660,
+      "competitorMall": "LOTTE ON",
+      "isRocket": false,
+      "isFreeShipping": true,
+      "rating": 4.9,
+      "reviewCount": 0,
+      "coupangUrl": "https://link.coupang.com/a/jzDluiC88O",
+      "naverUrl": "https://www.lotteon.com/p/product/LO2763547775",
+      "malls": [
+        {
+          "id": "coupang",
+          "name": "쿠팡",
+          "price": 18900,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 756,
+          "benefit": "쿠팡파트너스 공식특가",
+          "url": "https://link.coupang.com/a/jzDluiC88O"
+        },
+        {
+          "id": "lotteon",
+          "name": "LOTTE ON",
+          "price": 23660,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 710,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.lotteon.com/p/product/LO2763547775"
+        },
+        {
+          "id": "naver",
+          "name": "네이버쇼핑",
+          "price": 23660,
+          "shipping": 0,
+          "shippingText": "쇼핑몰별 상이",
+          "cardDiscount": 0,
+          "benefit": "네이버 통합검색 확인",
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%A0%84%EB%9D%BC%EB%8F%84%20%EC%88%98%EC%A0%9C%20%EC%8D%B0%EC%9D%80%EB%B0%B0%EC%B6%94%20%EB%A7%9B%EA%B9%80%EC%B9%98%201%EA%B0%9C%205kg"
+        },
+        {
+          "id": "auction",
+          "name": "옥션",
+          "price": 26750,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 802,
+          "benefit": "오픈마켓 실시간가",
+          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F597359025"
+        },
+        {
+          "id": "gmarket",
+          "name": "G마켓",
+          "price": 26760,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 803,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://item.gmarket.co.kr/Item?goodscode=4789834294"
+        }
+      ],
+      "trend": {
+        "1m": [
+          23660,
+          22073,
+          20487,
+          19694,
+          18900
+        ],
+        "3m": [
+          24606,
+          23660,
+          22073,
+          20487,
+          18900
+        ],
+        "6m": [
+          25316,
+          24370,
+          23660,
+          20487,
+          18900
+        ]
+      }
+    },
+    {
       "id": "cp-7963401939",
       "productId": "7963401939",
       "title": "닥터지 레드 블레미쉬 시카 S 크림 2X, 70ml, 2개",
       "specs": "뷰티 · 로켓배송 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
       "searchTags": "닥터지 레드 블레미쉬 수딩 크림 수분크림 크림 로션 닥터지 스킨케어 화장품",
       "category": "beauty",
-      "image": "https://ads-partners.coupang.com/image1/-31npgEZb6iBn5J2-3fBZmh3na7vV15avdjDENKESpxlSqkcxZ6mVh6Omaem4Zy0RoWDZFHvqD15ciRcA1GsjfMgYW6trrM-zQsoW7aGxbM-vV4f8_gIopq3EF5UW4L6s_cpR79ZZ6U0YCn1p00Nrj5gG1PV9o4MTX59sPaEa46ANg4F0GKoL2j9U7PIz_T650wSsbenO7ZI_-fkxYgE5abGQNP0d5To2mriu72rtEggYOFND2UAz902zRdsU4RE-3l1F3t5drjMaAMpT6zSmbuj5TK3h0_A8JpOUASr9ziMs5HDdSXFPX61OBk0WGwWFBxGMltqVpNN1ZZ1IEQ3jcDXoWvpoLDMXMKtebXtLJI0CDaK1-tkOfncLVg4vXlSzh2uPuTxnhNnnIRYtVAAXu4AdaKTkXHxBh2z-VpX3TIX-ZQEP9jy9Te8meDWu6p2RPI0Tj2V60h235JhLnuIAVO96F8PNhTzYaDQsRJ62GGTuKY13ViqKCg5d8raolM6l8hkjBB2TX7HeiTm5SsnTWyl5p7Ws6AhsU1-wTIZ7UUq4UWBnz5DjVVIE7uR_ouWB3JzYA==",
+      "image": "https://ads-partners.coupang.com/image1/NGTCmNSmZYinuPGuNDrVKWaCdI1HUr5o-Lk-Nrqgi47BZVIVpjAuyeq41LtFEFVZEqKM_DYwj_JjP01bbdYdzT1Owc5gN_9Iq1bMC5fbl2lujGo_55CcKXkiBL4eDQCooCkfZIv8z2wGHiteoOxHjc8XAhc053H17X1AmqzlrbflgAFRPctH35oO61CJAIzfyx6XLlqycSPwCP0xtnLdEkEUg-lTaQeudrMwhrFxLJ3_TeLoz9Br92NZfNA-WQETfwlCJUHP88VV02-XJ8m-yHsdWDod97rmV7PI01Quz2ve4c0BZnizEdiDAchvBApc46eVyMceyBx8-fxFFanAkSunGK-HoMDonYEttGcfwTMx5VTguXTtDzWFZpY1CWg5Js_4DfZj54pa3n-Jvwb6u5F8WeHGACN319eIAolI5qYogVAc2Es9NLHMLXNxHnqpwXfFJtiJ6Nw6VDOjcWpXuUFEGllCohSbXA7Yr7VQYhKKQaCes4C43NdQm0gjYcKA08zjrDPi9Q5YqY0yHEHiRuPW1fyYmWO11dlQhyCvlPxqY7At5WMEKmgXbLN_HaAnkoTKBA==",
       "visualType": "hair",
       "brand": "닥터지",
       "regDate": "2026.12.",
@@ -968,7 +1044,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKuluum4",
+      "coupangUrl": "https://link.coupang.com/a/jzDlumWVz2",
       "naverUrl": "https://www.11st.co.kr/products/9535708867",
       "malls": [
         {
@@ -979,7 +1055,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 1208,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKuluum4"
+          "url": "https://link.coupang.com/a/jzDlumWVz2"
         },
         {
           "id": "11st",
@@ -1010,6 +1086,16 @@
           "cardDiscount": 1294,
           "benefit": "오픈마켓 실시간가",
           "url": "https://item.gmarket.co.kr/Item?goodscode=4892314619"
+        },
+        {
+          "id": "auction",
+          "name": "옥션",
+          "price": 54710,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 1641,
+          "benefit": "오픈마켓 실시간가",
+          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F749943565"
         }
       ],
       "trend": {
@@ -1037,102 +1123,6 @@
       }
     },
     {
-      "id": "cp-9855891235",
-      "productId": "9855891235",
-      "title": "잘풀리는집 순수퓨어 천연펄프 3겹 화장지, 30m, 30롤, 2개",
-      "specs": "생활용품 · 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
-      "searchTags": "잘풀리는집 3겹 화장지 30롤 휴지 화장지 두루마리 롤화장지 잘풀리는집 티슈",
-      "category": "living",
-      "image": "https://ads-partners.coupang.com/image1/Wj0SmkQEWJK4u_g8WrHXsPFIV8S_R-ce6BmoIFU3DhOfgY10tABrkqvk1hpv9CdoKh_RPkGZLH82l-BQFhVIoOlR8bcc_bMUOnRobjeBvAJP4Y1vqjEeF92kY7C0XPdAaa_-yickSf-s95iOLvCNP_E9BiRx1oKWuGtx4hBGfiasSflxZv6njyjJRfG5ewEhcnmWzr7lqdHSGJQP8YVaxYf68UDW2MT3Lgy4xpjgjIIVVgepl4v5U0GSVIAuLZWY0Xj5TrR7uh2yfGvtIEosalrIJ2wrKV8pA52nkLszjQCsbyW8We42FnL3d0DvF4bERCChbj8mSTrx8i2A1e-NnG8jV0_yJYJFIdOirRZJwPN9TILac5iKSY6gW0X3NoJVC7EEaamBeQD0d4aoN4xyE7bUJPMu3aBCh7OdaOIN6c-ZxtgL5hSQfByHA7xsRSve6f8uqJTMU0gCpVc0JoETAgiu0qLB-WTFclFyJf7b5kUCODo3-xkxUv5In6qmNwTZ70XPLoAS9E7wVeF2IpnqSXgzz0St9SU=",
-      "visualType": "tissue",
-      "brand": "잘풀리는집",
-      "regDate": "2026.12.",
-      "coupangPrice": 27900,
-      "naverPrice": 31730,
-      "competitorMall": "G마켓",
-      "isRocket": false,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKuo73NQ",
-      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4895712664",
-      "malls": [
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 27900,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1116,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKuo73NQ"
-        },
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 31730,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 952,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4895712664"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 31730,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%9E%98%ED%92%80%EB%A6%AC%EB%8A%94%EC%A7%91%20%EC%88%9C%EC%88%98%ED%93%A8%EC%96%B4%20%EC%B2%9C%EC%97%B0%ED%8E%84%ED%94%84%203%EA%B2%B9%20%ED%99%94%EC%9E%A5%EC%A7%80%2030%EB%A1%A4"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 41900,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1257,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/9763064211"
-        },
-        {
-          "id": "lotteon",
-          "name": "LOTTE ON",
-          "price": 37230,
-          "shipping": 5900,
-          "shippingText": "배송비 5,900원",
-          "cardDiscount": 1117,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.lotteon.com/p/product/LO2840494112"
-        }
-      ],
-      "trend": {
-        "1m": [
-          31730,
-          30453,
-          29177,
-          28538,
-          27900
-        ],
-        "3m": [
-          32999,
-          31730,
-          30453,
-          29177,
-          27900
-        ],
-        "6m": [
-          33951,
-          32682,
-          31730,
-          29177,
-          27900
-        ]
-      }
-    },
-    {
       "id": "cp-9052582961",
       "productId": "9052582961",
       "title": "오뚜기 맛있는 오뚜기밥 200g × 36개 (대용량 박스)",
@@ -1150,7 +1140,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 892554,
-      "coupangUrl": "https://link.coupang.com/a/jzcKurJFev",
+      "coupangUrl": "https://link.coupang.com/a/jzDlup94bA",
       "naverUrl": "https://brand.naver.com/ottogimall/search?q=%EC%98%A4%EB%9A%9C%EA%B8%B0%EB%B0%A5+200g+36",
       "malls": [
         {
@@ -1161,7 +1151,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 1597,
           "benefit": "개당 894원 초특가",
-          "url": "https://link.coupang.com/a/jzcKurJFev"
+          "url": "https://link.coupang.com/a/jzDlup94bA"
         },
         {
           "id": "naver",
@@ -1219,109 +1209,13 @@
       }
     },
     {
-      "id": "cp-2068932759",
-      "productId": "2068932759",
-      "title": "필립스 3000 시리즈 무선 전기 주전자",
-      "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
-      "searchTags": "필립스 전기포트 전기포트 커피포트 전기주전자 주전자",
-      "category": "home",
-      "image": "https://ads-partners.coupang.com/image1/dHEXswyx_Tpo8z9bdOi5CBCmoHWoG_EEfWIqgaqGFedXyUTa3SGTYEg9NyTDLsuk5XRb3VVlgpsF0j0M9AhWGwEr0iuAPVAVQUgiYAf_DH4cOGS1WamU5OCdYbz9I8c4niSxGH-ZUPTW5rnadbUeqtSFqWH8ezUE430VxJTvC97fQk63vfjALVa1vn4RGiShLsL1KAqrTVIAmNNyUORobZ2QoX9b1l2u8R4RXlSqoXP49yR960W2vQbBB_DhLs0gOhuyBD5WvO0ZpQcvFs4_QonyiTpGJp29oe_hOBNuNkAPm8QmjHgHzl8y41CkkVMhJHbHaLHcGHE-kSxz1G4hfzjhTIaAmsZcQbN2H4vbAH2Jl3gCnoeQLJgogbttpRcevRiFBa2HWFxpZkOLpU-AQpKy0k9eyI_Jr_uqpgLpbHtdUPF9jyKBR-oKhhYj5gUofwDSzuXkCQ7d91z9WAqsoOuyiLSt8d-fmsr_H26sGkHyAXViWoJeIJTwe7Ec5CmZNFvRIb3QYY5a4oHW--FUd_ATgbL4PzeB7qf9Gdo8ClMjF0qc8MpksSFQQI0Q",
-      "visualType": "coffee",
-      "brand": "필립스",
-      "regDate": "2026.12.",
-      "coupangPrice": 23710,
-      "naverPrice": 27360,
-      "competitorMall": "11번가",
-      "isRocket": true,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKuuBZrU",
-      "naverUrl": "https://www.11st.co.kr/products/9831414426",
-      "malls": [
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 23710,
-          "shipping": 0,
-          "shippingText": "로켓무료배송",
-          "cardDiscount": 948,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKuuBZrU"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 27360,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 821,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/9831414426"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 27360,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%ED%95%84%EB%A6%BD%EC%8A%A4%203000%20%EC%8B%9C%EB%A6%AC%EC%A6%88%20%EB%AC%B4%EC%84%A0%20%EC%A0%84%EA%B8%B0%20%EC%A3%BC%EC%A0%84%EC%9E%90"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 28670,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 860,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F744520267"
-        },
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 24910,
-          "shipping": 4000,
-          "shippingText": "배송비 4,000원",
-          "cardDiscount": 747,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4936452877"
-        }
-      ],
-      "trend": {
-        "1m": [
-          27360,
-          26143,
-          24927,
-          24318,
-          23710
-        ],
-        "3m": [
-          28454,
-          27360,
-          26143,
-          24927,
-          23710
-        ],
-        "6m": [
-          29275,
-          28181,
-          27360,
-          24927,
-          23710
-        ]
-      }
-    },
-    {
       "id": "cp-9303936790",
       "productId": "9303936790",
       "title": "세타필 모이스춰라이징 크림, 550g, 1개",
       "specs": "생활용품 · 로켓배송 무료배송 · 타 오픈마켓(LOTTE ON 등) 실시간 가격비교",
       "searchTags": "세타필 모이스춰라이징 로션 로션 바디로션 보습크림 수분크림 세타필 스킨케어",
       "category": "beauty",
-      "image": "https://ads-partners.coupang.com/image1/1pgne0X9hAFe_0VI1qdWVWpaPLCFjsacPNbh4HdOy1GeeLcp3Q8tng9uAJLltuUOfMJEEGSpiix2dZ8BfIu4psFjv0x6y5NgzHIFMAOvCu4tw9nFA8mD96WWLip4cKhHc3K9JiJ906gq83RcbXa6xDc6O1yV1PZCY3vgVg-nht0lerAlkDzw5qqbW05SkXhOl2C3Ycz4sxtkEgtDPne35HelpQ8ozpUNIKwvgW99hH8qA5vdFPdt4yXZddXK3TjtSE8vYXYtzGoLXcouicLLzg708c7M0kLG3UPDVYCaF5NuVzPPh2s0rep4VBY6YyvypJrxe3_VOIJL5mAtBsAZqvJy72rmO_yrZ3dLbmox1K4CXHsDa1nm8rb7fWZSO4iAJs6uNRyhleqel_PRihFZZ7Y_Q7QtlslMJkOAXJJ7l1BPi3tOf4glni4SK2YSMjteIK9GDjtTABeADxt4hZ_JoRMKHvo0h8F9F_C_pWCzU-6fFL9kVFUZzHEcIjSLku30Bwu0fHe_29UY",
+      "image": "https://ads-partners.coupang.com/image1/eU87bmjfBrBEjJzaeVmR_rrDn8B53pr8x2rkdtETC93QZwoeQKi52-r5O9Vf6nvjmVnqxzJRfNpkSnrUM2em7AhVSTnJNeDb5dDLsnWYv2l0bM7DgB7q_Lp7_LSOlb3TbjnStXe0h5vE8jablmwYTr5d1r7rCFh1soA9H8Tpl30EPINqvk5aD4vVSl4UByX08N94Xz3787qJb-373A5FFHK1zOY6GTN2UZeK94XtO-ApHUoUg6SG1hyrBb6tQ-DqkVFw_nEYbGQhEZMS8twjKwTfhWraAbwLmuS4TTvNwPjrMy0noNblMH-DF8ogv1L2OzJT2pl6qXhQ8q_ub8wZGKbFEvyl_y_oLK8nVv3bHGYe-Wdd5CCFsVt0bCeVl5DWPL-eJsvK7Lf2VkINUo7fMXrlGdyI60xY2kHWuFkGNVEw-Os3L3HwU6pZ3-dMzXumMIABQvyVl_tPRAIjUFDv2g81yaOu9Sij-qkfbXHA48BvjKfNTZ2N1wo6bLiKFlQ-IkvCq5QPyQ==",
       "visualType": "hair",
       "brand": "세타필",
       "regDate": "2026.12.",
@@ -1332,7 +1226,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKuAZpMi",
+      "coupangUrl": "https://link.coupang.com/a/jzDluvPEho",
       "naverUrl": "https://www.lotteon.com/p/product/LO2826165731",
       "malls": [
         {
@@ -1343,7 +1237,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 698,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKuAZpMi"
+          "url": "https://link.coupang.com/a/jzDluvPEho"
         },
         {
           "id": "lotteon",
@@ -1427,7 +1321,7 @@
       "specs": "뷰티 · 로켓배송 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
       "searchTags": "닥터지 레드 블레미쉬 수딩 크림 수분크림 크림 로션 닥터지 스킨케어 화장품",
       "category": "beauty",
-      "image": "https://ads-partners.coupang.com/image1/Y2dlouw7T9KcivtDYyNK5IWz1U5-ccCbEYQbcjvBvduYqxO0xr9l1ZL1wisKOuejRAsgj0-cGP2Nj_X0EwpulPTZw76hJ7wA2iPJE2WX8C35RYGEALyfgfrOBLzcacMIdDZiwKR_0yL97u9XybEsWI8RRo4aU-Fxql-O5CBayTyJTDb3O_xJvy2rplGbYiWtsfQ_vLzsZqOxhf1eI9W2oDFRcJKhqLWUvDPxP4sZaBiyIZVX9O9KPlbkc2-6Tt2iiCqDTuQ0Y1nwKRaW63CpS4znyUM-vrReSCpj9Yf_wsWH-eIr2KVtZHqeTfnv8kecUqbTtt8H3sSwlvgMdW2Bqo4IC8JsnMq9kE8qcUBbRYe4TN0eiHCYw7W1dYzijq9xHOSj0NXIHa7q9rqQuw5OxP6VzcD6_pC353AUJO4Mw1-_ZyovUOzqaei5SbOGK6IWn-of1W-jGLhialIpyr5jVywrftiECHj4V7lnILm2rlQdPj0N7-aC8n2uu99BmqtfWMh0wCfqhJBbU6fphZqSWq1sxhhx2GSKUKgphTXUQoAK0uGWSoyuwYD5qBjqxZaCKnOu",
+      "image": "https://ads-partners.coupang.com/image1/snm3-nWrL9cu1anxskkqKHp9ShEH9mXIF6n7q_Ho1IUQnwS0PgP5jb25nL5ta4hecefXbZHmefjrcJqiZzw9Kt1L2f2kvrSviQ62vz99cxn0KflPp7yl-bwwIBF3O3FdTl2vUjZEYI0ZLLrJo59GJV8gS2rvB70VRr59RvEMFu9ur2Uo-lebGbLIWTBW0EpYHV2eMr4QWIPYaYCgadAwKExvpxlbTUUwOdcjfdC59KMrEDSsaUdDWjJinC12AAGNyTvZcPeQsRU_MKpMXG6Cu1xfM6it6yUg6CSpYBi-lMZMsTmyRC9QJmA6upD7pu9Dl_QfD3HtWBfNSGrDSR8jkXjb4MQUe9Vun_JYyXUrX71nDFB9qBUI6plwBmEU8t575uVSik4CYrCIJ745NgVRGS9nNKUeTrw5zQreIEp2QA0QWbMWskzPLrKkxodBsCCz7aC2Art2YHxhTwgEkTf-gaPDKjWqac4KX90QgSjhp5tyq2GVm1HnJtJuWG5Zw-FEH7HyebkwIBlGBWy_flVQKtv57lm7IBh--BtDfYtON8HPw9Im9mZ5XeL6hNcMew-Zvqjc",
       "visualType": "hair",
       "brand": "닥터지",
       "regDate": "2026.12.",
@@ -1438,7 +1332,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKuEsoPk",
+      "coupangUrl": "https://link.coupang.com/a/jzDluBmFI4",
       "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4941777950",
       "malls": [
         {
@@ -1449,7 +1343,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 1104,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKuEsoPk"
+          "url": "https://link.coupang.com/a/jzDluBmFI4"
         },
         {
           "id": "gmarket",
@@ -1492,6 +1386,16 @@
           "url": "https://www.lotteon.com/p/product/LO2840602095"
         },
         {
+          "id": "11st",
+          "name": "11번가",
+          "price": 36200,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 1086,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.11st.co.kr/products/9807178043"
+        },
+        {
           "id": "ssg",
           "name": "SSG.COM",
           "price": 36450,
@@ -1500,16 +1404,6 @@
           "cardDiscount": 1094,
           "benefit": "오픈마켓 실시간가",
           "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000908476986"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 43610,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1308,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/9803646287"
         }
       ],
       "trend": {
@@ -1537,118 +1431,78 @@
       }
     },
     {
-      "id": "cp-8636139832",
-      "productId": "8636139832",
-      "title": "닥터지 레드 블레미쉬 시카 수딩 크림, 50ml, 2개",
-      "specs": "뷰티 · 로켓배송 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
-      "searchTags": "닥터지 레드 블레미쉬 수딩 크림 수분크림 크림 로션 닥터지 스킨케어 화장품",
-      "category": "beauty",
-      "image": "https://ads-partners.coupang.com/image1/ORwjdiJ5hlri_VroOemXMDBgbXezMSEyyPPcwZq1-AyXCAWSBOZwURVsfCXUm84snu6DvxmYttLLp3vVlsqpm_rnpoZpMIFGzlUldu6UWxZX2scSD650bSi0s_6gvjeQ6jjE_Ri59nfxDukE0NMPAR7D6B7XkOTtvym5JOrU4amLXlIcfEnVqOON-oCwSmTgBHHKVeHYQvnY5ZloKYvFiwp9gQ-hM99fA7wu2OfLi93m0BFrVss8g-todKVXGa0vrCDivs5_eIgZoBQUDBfnu-NJVaMeB-orpigj2ivWG35WcjHkNDWjBTqhO0_5Vt-Sph2jgzF_j5QY2tYFMngggCHDHYTBdvVhh71haCsH34vxmqEZJA4NChC2pk6BtQ2YffVpTluAKQ94FigyNAvx9v1EZEMkKdeIp67oWx42Ox8jXxqwgsd67K8WswwOX8dco8UTMD2SO7FXHrFiifRFiiRsBf4KToDP-eqb5uT_PKHfzjUodnFCewToZWAcre7rXY2OZ9JX3756V_FOJzelUrpNI8eiFY_Ax3rjpoiVHXc7SfNMM72vKOIsGJ7aHOqh_cjL",
-      "visualType": "hair",
-      "brand": "닥터지",
+      "id": "cp-8200388334",
+      "productId": "8200388334",
+      "title": "크리넥스 클래식 소프트 천연펄프 미용티슈 2겹",
+      "specs": "생활용품 · 로켓배송 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
+      "searchTags": "크리넥스 각티슈 미용티슈 휴지 각티슈 미용티슈 갑티슈 티슈 화장지",
+      "category": "living",
+      "image": "https://ads-partners.coupang.com/image1/9yCqcKxHhcThZ2gm9_9zzr-RS35KYNG_M09gYzjZk2I7fygIF5qNR9-4PtzUWDc1z7h-tACmHFiWZAwxuckxfIP7OASrfn68aKRSvYtFa4zUNOTcFDA95_IAFyJCwZ61xwqi1QF0qT8WQbcng692y2Us6FpEkRfjtGzfBw3tEay8ma3ceclhk8n0iKginSlk_iWo_Kr2idi_tgPuSnCJrEwazEkp168aTJa5qTcFm_0Sko8fNlnovi2yeaPysUUYxVyCjBXo2MsgSxDzcQGKkU0f3lg_FUrbv2IOgL9-25VMXXcRXLz4sW0Zdfz0jGHhlK1ZJPQUqr2do0Ouf6VY2mo_d_Fcn3XuMcxd518nhVqNiDnkdvp5TmPrJy2d7lMBCdxjAqxD92pUV7Fc5MUtUTbnLFzjri6iksMtIsSRJEnLULqLOva5jZBHNI-gSFBHZOI06kds8dxdfPlD_5Rp_EomxdxcG4QTDDRZKl5Ztm-1AgnmbHNDeiP1elVAeROWlXsEHTVrzZoFHf4gJ2t7Ks8=",
+      "visualType": "tissue",
+      "brand": "크리넥스",
       "regDate": "2026.12.",
-      "coupangPrice": 27600,
-      "naverPrice": 31070,
+      "coupangPrice": 10910,
+      "naverPrice": 14280,
       "competitorMall": "G마켓",
       "isRocket": true,
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKuIWbp6",
-      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4941777950",
+      "coupangUrl": "https://link.coupang.com/a/jzDlvgW3R6",
+      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4387214788",
       "malls": [
         {
           "id": "coupang",
           "name": "쿠팡",
-          "price": 27600,
+          "price": 10910,
           "shipping": 0,
           "shippingText": "로켓무료배송",
-          "cardDiscount": 1104,
+          "cardDiscount": 436,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKuIWbp6"
+          "url": "https://link.coupang.com/a/jzDlvgW3R6"
         },
         {
           "id": "gmarket",
           "name": "G마켓",
-          "price": 31070,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 932,
+          "price": 11280,
+          "shipping": 3000,
+          "shippingText": "배송비 3,000원",
+          "cardDiscount": 338,
           "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4941777950"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 31070,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 932,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F749386401"
+          "url": "https://item.gmarket.co.kr/Item?goodscode=4387214788"
         },
         {
           "id": "naver",
           "name": "네이버쇼핑",
-          "price": 31070,
+          "price": 14280,
           "shipping": 0,
           "shippingText": "쇼핑몰별 상이",
           "cardDiscount": 0,
           "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EB%8B%A5%ED%84%B0%EC%A7%80%20%EB%A0%88%EB%93%9C%20%EB%B8%94%EB%A0%88%EB%AF%B8%EC%89%AC%20%EC%8B%9C%EC%B9%B4%20%EC%88%98%EB%94%A9%20%ED%81%AC%EB%A6%BC"
-        },
-        {
-          "id": "lotteon",
-          "name": "LOTTE ON",
-          "price": 32130,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 964,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.lotteon.com/p/product/LO2840602095"
-        },
-        {
-          "id": "ssg",
-          "name": "SSG.COM",
-          "price": 36450,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1094,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000908476986"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 43610,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1308,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/9803646287"
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%ED%81%AC%EB%A6%AC%EB%84%A5%EC%8A%A4%20%ED%81%B4%EB%9E%98%EC%8B%9D%20%EC%86%8C%ED%94%84%ED%8A%B8%20%EC%B2%9C%EC%97%B0%ED%8E%84%ED%94%84%20%EB%AF%B8%EC%9A%A9%ED%8B%B0%EC%8A%88%202%EA%B2%B9"
         }
       ],
       "trend": {
         "1m": [
-          31070,
-          29913,
-          28757,
-          28178,
-          27600
+          14280,
+          13157,
+          12033,
+          11472,
+          10910
         ],
         "3m": [
-          32313,
-          31070,
-          29913,
-          28757,
-          27600
+          14851,
+          14280,
+          13157,
+          12033,
+          10910
         ],
         "6m": [
-          33245,
-          32002,
-          31070,
-          28757,
-          27600
+          15280,
+          14708,
+          14280,
+          12033,
+          10910
         ]
       }
     },
@@ -1659,7 +1513,7 @@
       "specs": "식품 · 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
       "searchTags": "카누 미니 아메리카노 100T 커피 원두커피 카누 아메리카노 스틱커피",
       "category": "food",
-      "image": "https://ads-partners.coupang.com/image1/JEnLa_X4FlPq3FyFJEkB6_r48PMPQhMZ0nUS2W_iS04glqmLbyo5sEd-nFDQMnvAA0-yhQmGnHtubanMx6bWQiBY6cLygg_Hkihmrbs3dNYPKO2WGHYlvvG587aRgOu_7ThOkA-g6ADZ5Myg1bFVaCrDWOTUZ6wu7CuF8Kqx5W4kKuJCcynuG8WCzd9Tpyt0XkQ8FQZhRo1ebRSrhwujR1q5ThrZPOmVACvcA3g0htlXyjCVDaQkCNasMnA8c9dlHptu7F3uOC0DAbrUGFHKxhlAYl7YVIyWLsXxM0m0JVdfATNJ9nJd96bLyqnxJEqKdzdatT_u79YnFDVhKhH4GH0lDe4kwaWCN7b3hJc30K_V-banleEfHZarjr_zedgVMPOKTI5_SBZKd6T4Ua1ze1TUp4CyxnnkCbADSAGSH4XtnIcaMEGi6OIeSUoGFoGH71d5ZUcMHF_kpdzHvqnKhu0_M7UL1TOpQboXhg-2S17H2WyVoONF7GsoY-P5PXaG_CB2Tx2sV93tXeqwIyeHNhSdb1eeC3KQJ5zfzlzm4fM6O52vxKuoqwpKtSI_X5pRu7rP7pL9lz_pfwVpOAdGboNuixI2uzcAESsP9oFt",
+      "image": "https://ads-partners.coupang.com/image1/s_KXwEs076estsMqs2r733uINmIewskKBIp2M-u3DydTdnriY3znp2muKD4JMhbg-p_PJBacGX3Ad_uvlf4yaew4U1UROX6iPTZMiosNAj2fBTDH7sMibr552iS2m6GhEpgfhcp0ucCj92HqdO3hWjHsvaHeYvMt3z4D7XlD92b47KstUj_w08nh5U9FB_6Oygr8PVza7e4Q5Ops1KVkKZ6nklq_JuQ_G8C6mIQI2J_NPUf9RvEJnhRgAxS1i3fcIIiHsVQRUak2NuxNSTPYzELOISgj1vugD0EEmWchvqkvZqQh3F80rK9FForFUKJ3agPSVyB1gwlweo7ONj9QYEckTgZPDH11GD2FDXlQZzF4twaOhTdmCD00iBrRFGowgMvdWixIj5PDRbR6pRcQggWHs8SAs_5y_bht3u2L__9PyEMoNTHg-tBtWloUcYNn90tZqdmII0lD55ATy1t2dkOFvss3x3W77AHQTq67ZoEI0O9VENhxKm5fUHs7ELKQFVsbElw9Yy_fooBN-5OU3twJrLKypX8KjBL62TRftEbzlXTvvD3-t7kOV6b8Wmyfc0pXgoz3tmR4hAyIg5bWPbuWG9__Nx5LRBp0eO7tNg==",
       "visualType": "coffee",
       "brand": "스위스미스",
       "regDate": "2026.12.",
@@ -1670,7 +1524,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKuPRzhY",
+      "coupangUrl": "https://link.coupang.com/a/jzDlvothef",
       "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4744545174",
       "malls": [
         {
@@ -1681,7 +1535,7 @@
           "shippingText": "무료배송",
           "cardDiscount": 254,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKuPRzhY"
+          "url": "https://link.coupang.com/a/jzDlvothef"
         },
         {
           "id": "gmarket",
@@ -1735,7 +1589,7 @@
       "specs": "생활용품 · 로켓배송 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
       "searchTags": "크리넥스 키친타올 휴지 키친타올 키친타월 주방휴지 타올",
       "category": "living",
-      "image": "https://ads-partners.coupang.com/image1/3-ZGk5u77uqdA5QL36XMuwZ7NGeBW4OYREjGIIx6UJY3sGaYzp0fbSmsd2o56GPknbxZCpJHCDfXZ3atOriLLJXmqqcUh0e41Y9Fj9SvwvoRUT8_a-mTYiTRv3IhDIf1eSxzWudMmRWEtqFDmCLg220BwkywEA85sUeu3HBQ0Blfb4iyY9LI-RabnTXd8-1l2I-dstYLX5FCxYM5vQSnM3sSpiaHAeEqB4g0_lKSmczkOqiJBfp6OZuBUbbVdoeRmtsilLTu0Oke-MoUfI-DsTTWJj77RDXC93bumacjGLieQWjMXpmtx7rL0VSisF_JBJWbDfMBiHoZUVh6Hm6AmAK-z9VTpmbIOtBAl11PIXoopBmJpjilv9R3VOkCbZMbQnwS9pW9wdfSLo8M5Tjkbt46Wl9YjZ0oZzqzBF049y_n5OX5Oui2UQlIRaIF7iS5lt5h1Krt-cz9euWLWPxC7pP859SL53H9m5R5FN7Vq4V8LDC0X1V44rbruz9hRIjpRRc9KVKk_e-amKWb3fBAaBk3SjYYz7znzeO3_T1mencDj0_QdPUQyPgY8-1F_azoPJWxyz9Smcog0XYqlUbh9ZY=",
+      "image": "https://ads-partners.coupang.com/image1/8NWMjh4IkD-JJVbH8Lg5oV-eepCKTv3JoOOO1u3iH4y9C2XW1Wnr2W4o6NsbuU2UbowKkT7yQU0adci2B5-PJ-uVRPPz0UzIW8DT207Yt9JPgmlyfD7Y32YNDZYfYJ8ghid9yAfBU0bx-MVqT_Q9ZpJhegVAAnmdsGxp3OXghbSrqnuTnKWMpAn_UW1b006gfrHdlOBsDD5a06g1Oe98fofIVgMJM7BxfS2VamsQU6Im3Ms9r5g3_vyY0pbKNeCC_lSyLcS5661iYNYvzhv3P8gIeG5g2qqJohgXFzVFjjT7k36Nebqz01LG78iMNRMBkNJ0cYYW1HHxAXou_3a62Qt3ILcJmmjYhie-Hbvdl1BQJr-ldXsrlccTTBznqGf5s0qlafR-EGZFbVjTmtcTXmOsNMtCdIG6qu_cRv_FLHSPZdI3zqJatVSXn9BjO2a2pSBqXlvqgudpTWT0QZrq1FQRVX_1sea9mVFKR0R9otXDvMY1NeHzMYBiHDdv7in2Mc1DiBkI-v8HsuO6BJGroYE2rIwY8C6kt0uUMGqiE0oGk3g2QleC-IcQ3lWfdZ0MKinXIcfV0l_Snwv3xyj9sqs6",
       "visualType": "tissue",
       "brand": "모나리자",
       "regDate": "2026.12.",
@@ -1746,7 +1600,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKuRNxWm",
+      "coupangUrl": "https://link.coupang.com/a/jzDlvsdRpk",
       "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4403979267",
       "malls": [
         {
@@ -1757,7 +1611,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 509,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKuRNxWm"
+          "url": "https://link.coupang.com/a/jzDlvsdRpk"
         },
         {
           "id": "gmarket",
@@ -1811,7 +1665,7 @@
       "specs": "식품 · 로켓배송 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
       "searchTags": "석수 무라벨 500ml 100개 물 생수 먹는샘물 석수 무라벨생수 500ml",
       "category": "food",
-      "image": "https://ads-partners.coupang.com/image1/7KL2A7hcn9xY2He77Dy4wQ7TaAr5OeK136GsHlt5VzrluM0idtCNBhs9HvbZzzcZYim2_g04D4DQJSOK4PGWQ2U0DSGA87AwHCVvIqmDSi6I3PJ9HIYk4NWch1aNLbsBsyFjfCv7d9FIf_08d4FH6q-8VBppgKP3Ul-r69h0oQQqXQ7xIIcxbkIknXU2rEd4Viak4eswq87Scmi2wuY8-Gx-bd3SWTa0gkyhyckiHhq9uC67tM9PHy-BSJYMLkaO2oU4YDULCFhdjuUBRpajzutOerEEEBRB6MVNaXXXqA03OT9No71xRt_1pgnfQw2DTbqMv7SWUyYosnfMWzmwxRFWySGKHccQmTIglelJa1SxFpvlwqsVaA50KgUxzZZBbc6I0zRnQ4vbzy94nU8AqXx7G3YbKKNJ1yIY4GCJ8kyWuTCiIDRdja-vho_N7iaMQny7bhdG2v3Ux-qBMt3zRVOU-frVo6GwE7l0c93MU1BxLS3lHd7U2n5IIk0W0pWPbeCXhEG8d4jlKjFPtRZUWH-y3idSab1o1wH9O8SzxRPDJ4sYlIh8Tbg6hxUWSdzSKpRg",
+      "image": "https://ads-partners.coupang.com/image1/5zhlNzWQrNOZO9-p5-NTXCwk75xnQmlOehRqq73Wd5wTRjQItcY89XHkWnSAPTmLxIiZQwskm2QofmOxPLP4gTmau3RRMIYzUXokXJeRPOrrwa9sJsOFxaQg1lREi-Yxw-I-r5zYDcCJcVed1Khj1IiYMFfK6VvmcGEDLh_FKsAm4NRXq5SerIz41OnGlhQGybAzTtkmmCU0OqNkuxtn9838ZeskGmU5M2V1FS2yXrebnZgOivbsDUKWRk0X0mX_gNTEtG45ku0lRdfRdWFkZbZy9Bcfmlg2XK_unldTBQv1zWs1FBy15ROCF3wi_-bSAsTO6FKaNP_NOm3fzwM_eIxyfT1y4UKF-UvZUx3nOdn3Q43DZ92fpyLW3U2OdXP84253iuXdRvoSENdr2ETOrXOWF_lBVOOfytN9LspA27xGASlcF1soTjD-WYtKKz0NF_ge_8JDduB-zi48xkDROEAGgbUutuojvDvdhaO6hcy9yap8oGMjSKEwHJG_blBWqYLIuCi3EVEENcmH3vzX40mP3yUEmhJLd3m55pwBqApE4CI2iu0NtIYAVNN9SaApcHT-5g==",
       "visualType": "water",
       "brand": "평창수",
       "regDate": "2026.12.",
@@ -1822,7 +1676,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKyVelHg",
+      "coupangUrl": "https://link.coupang.com/a/jzDlvuRNKK",
       "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4912670398",
       "malls": [
         {
@@ -1833,7 +1687,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 647,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKyVelHg"
+          "url": "https://link.coupang.com/a/jzDlvuRNKK"
         },
         {
           "id": "gmarket",
@@ -1928,7 +1782,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 42150,
-      "coupangUrl": "https://link.coupang.com/a/jzcKy0axEG",
+      "coupangUrl": "https://link.coupang.com/a/jzDlyi866S",
       "naverUrl": "https://brand.naver.com/apple/search?q=EarPods+USB-C",
       "malls": [
         {
@@ -1939,7 +1793,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 1260,
           "benefit": "가전디지털 베스트 1위",
-          "url": "https://link.coupang.com/a/jzcKy0axEG"
+          "url": "https://link.coupang.com/a/jzDlyi866S"
         },
         {
           "id": "naver",
@@ -1987,6 +1841,112 @@
       }
     },
     {
+      "id": "cp-5408677138",
+      "productId": "5408677138",
+      "title": "석수 무라벨 생수, 2L, 24개",
+      "specs": "식품 · 로켓배송 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
+      "searchTags": "제주삼다수 그린 2L 24개 물 생수 먹는샘물 삼다수 무라벨생수 음료",
+      "category": "food",
+      "image": "https://ads-partners.coupang.com/image1/pfF061spJEd3NPsepTUjlsXLk8RoU6d8q1CM2HILIeb_A2g4kzrVyZ3dHr6GHPmptd47nHOS6hjiPhgVZ3UzETe-FPinSS5B1NgK7XtG7vw2oZxb8XnjmuMm5NUH9J68UIY_qTvIEsOh3x_gc6f8Zf6PVQVx4aUuahzU6DCNC4koVo0YlAPk6UfsYh5xi2MjV28f9hD3Du3O1zVXZvuVfis2xnJpM02dakMEvFVCE0bsRgStD0jTcbpcoRGh60w51nk3VVioFDMOeAtUqzQjYSGabs3sCOgT50qf7X05FvGv0Y4EHsFfLrtOp0PFgWb29gYOgyrx_PJ6TK8qUa11T99UNn-2qWkqc76bFrTid4QWtYFBqZgm6xE-L2uS62sg2ahIi1GmeDmFO1ztNEcWVTaKfmLvj59ydwGNBu8UwTgtCi7IM83jwCa5cjiOF47d1UoFAgIbnSLtnexx3v20tyDtvWpfW8yGDSYkhlVBMxcMx4ltJzqJQIPJWIR-9kg5ytZkx1oM6f0=",
+      "visualType": "water",
+      "brand": "석수",
+      "regDate": "2026.12.",
+      "coupangPrice": 13520,
+      "naverPrice": 15710,
+      "competitorMall": "11번가",
+      "isRocket": true,
+      "isFreeShipping": true,
+      "rating": 4.9,
+      "reviewCount": 0,
+      "coupangUrl": "https://link.coupang.com/a/jzDlyvL6Oa",
+      "naverUrl": "https://www.11st.co.kr/products/7484847247",
+      "malls": [
+        {
+          "id": "coupang",
+          "name": "쿠팡",
+          "price": 13520,
+          "shipping": 0,
+          "shippingText": "로켓무료배송",
+          "cardDiscount": 541,
+          "benefit": "쿠팡파트너스 공식특가",
+          "url": "https://link.coupang.com/a/jzDlyvL6Oa"
+        },
+        {
+          "id": "11st",
+          "name": "11번가",
+          "price": 15710,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 471,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.11st.co.kr/products/7484847247"
+        },
+        {
+          "id": "naver",
+          "name": "네이버쇼핑",
+          "price": 15710,
+          "shipping": 0,
+          "shippingText": "쇼핑몰별 상이",
+          "cardDiscount": 0,
+          "benefit": "네이버 통합검색 확인",
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%84%9D%EC%88%98%20%EB%AC%B4%EB%9D%BC%EB%B2%A8%20%EC%83%9D%EC%88%98%202L%2024%EA%B0%9C"
+        },
+        {
+          "id": "lotteon",
+          "name": "LOTTE ON",
+          "price": 16650,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 500,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.lotteon.com/p/product/LO2716177098"
+        },
+        {
+          "id": "auction",
+          "name": "옥션",
+          "price": 17100,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 513,
+          "benefit": "오픈마켓 실시간가",
+          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F444036658"
+        },
+        {
+          "id": "gmarket",
+          "name": "G마켓",
+          "price": 22880,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 686,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://item.gmarket.co.kr/Item?goodscode=4917553384"
+        }
+      ],
+      "trend": {
+        "1m": [
+          15710,
+          14980,
+          14250,
+          13885,
+          13520
+        ],
+        "3m": [
+          16338,
+          15710,
+          14980,
+          14250,
+          13520
+        ],
+        "6m": [
+          16810,
+          16181,
+          15710,
+          14250,
+          13520
+        ]
+      }
+    },
+    {
       "id": "cp-9725928327",
       "productId": "9725928327",
       "title": "제주삼다수 그린 무라벨 생수 2L × 24개",
@@ -2004,7 +1964,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 193100,
-      "coupangUrl": "https://link.coupang.com/a/jzcKy2n7q8",
+      "coupangUrl": "https://link.coupang.com/a/jzDlyzOh7k",
       "naverUrl": "https://brand.naver.com/samdasoo/search?q=%EA%B7%B8%EB%A6%B0+2L+24",
       "malls": [
         {
@@ -2015,7 +1975,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 1190,
           "benefit": "3주 평균대비 6% 저렴",
-          "url": "https://link.coupang.com/a/jzcKy2n7q8"
+          "url": "https://link.coupang.com/a/jzDlyzOh7k"
         },
         {
           "id": "naver",
@@ -2063,122 +2023,6 @@
       }
     },
     {
-      "id": "cp-5408677138",
-      "productId": "5408677138",
-      "title": "석수 무라벨, 500ml, 60개",
-      "specs": "식품 · 로켓배송 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
-      "searchTags": "석수 무라벨 500ml 100개 물 생수 먹는샘물 석수 무라벨생수 500ml",
-      "category": "food",
-      "image": "https://ads-partners.coupang.com/image1/O_m7a_xKvvaTRPPqOy45DX3ZzYqEavFdY9VkbsYLqi1biziFzjXzUsr4CGhsU3RwJ6deRk9Y2qAdX5_mdZDzZgFx7PyAZahX1hJt4IYko_nD3kt45mLWZY_G8WEQY3UMNPu05nvycJbTFO9tdh8hUvrp7SBh3DSFOKvjXuzgMhsdKTVd_IBze0TzWay65uUHk2wc2RWtSTOcZAJwJA1645a2xo3RL-hP4nqESUymEL5Q5xIGro318CRDdqDaSNXFDZ3K9DVQW-7fQ_F-aq4B7YT8Iz0lsTwHk9MNqca6p90bOg5bXaseV5-58EXn3ulUShowqfWujxDjWV37zCzIBAk29jht2Xn3An1Xk8WAAHByuIaDtrCbpjv5kt_V_LR858EihuOzNLUIaCOV_Ty3pz7JhCDaf4qKVf_9-mCnt1qEE2kpPQQx1NrDIhRxWbt2pedKF-ojLP9kfJeaYNeE357AAiFhRu9HT8udVDzUXXbS4oFAw7-yFQ-gK_jfyT2lMwl_WxZI3H3vEt3lG5jok92hqZBs8gMbYhCrUQe-TYr-re7Y8KxmryVopNaNSjv0i7TGP0RH1aFUJNGnuZkHHvKoX6yJGNWB-aZ0EA==",
-      "visualType": "water",
-      "brand": "석수",
-      "regDate": "2026.12.",
-      "coupangPrice": 12000,
-      "naverPrice": 14020,
-      "competitorMall": "11번가",
-      "isRocket": true,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKzcpDae",
-      "naverUrl": "https://www.11st.co.kr/products/7776808836",
-      "malls": [
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 12000,
-          "shipping": 0,
-          "shippingText": "로켓무료배송",
-          "cardDiscount": 480,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKzcpDae"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 14020,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 421,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/7776808836"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 14020,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%84%9D%EC%88%98%20%EB%AC%B4%EB%9D%BC%EB%B2%A8%20500ml%2060%EA%B0%9C"
-        },
-        {
-          "id": "lotteon",
-          "name": "LOTTE ON",
-          "price": 15200,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 456,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.lotteon.com/p/product/LO2538856110"
-        },
-        {
-          "id": "ssg",
-          "name": "신세계몰",
-          "price": 15530,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 466,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000831845390"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 15570,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 467,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F443566038"
-        },
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 16110,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 483,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4797575943"
-        }
-      ],
-      "trend": {
-        "1m": [
-          14020,
-          13347,
-          12673,
-          12336,
-          12000
-        ],
-        "3m": [
-          14581,
-          14020,
-          13347,
-          12673,
-          12000
-        ],
-        "6m": [
-          15001,
-          14441,
-          14020,
-          12673,
-          12000
-        ]
-      }
-    },
-    {
       "id": "cp-306646191",
       "productId": "306646191",
       "title": "크리넥스 순수 소프트 쿠션 화장지 3겹 30m × 30롤 × 2팩 (총 60롤)",
@@ -2196,7 +2040,7 @@
       "isFreeShipping": true,
       "rating": 5.0,
       "reviewCount": 55975,
-      "coupangUrl": "https://link.coupang.com/a/jzcKzjmfKK",
+      "coupangUrl": "https://link.coupang.com/a/jzDlyHpE8O",
       "naverUrl": "https://www.lotteon.com/p/product/LO2531451989",
       "malls": [
         {
@@ -2207,7 +2051,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 1845,
           "benefit": "10m당 205원·와우적립",
-          "url": "https://link.coupang.com/a/jzcKzjmfKK"
+          "url": "https://link.coupang.com/a/jzDlyHpE8O"
         },
         {
           "id": "lotteon",
@@ -2275,129 +2119,13 @@
       }
     },
     {
-      "id": "cp-9006494889",
-      "productId": "9006494889",
-      "title": "지클릭커 사일런스 M RGB 풀윤활 무소음 방수 무선 블루투스 키보드, 레트로 카푸치노 RC1, WK50 108키, 제조사축",
-      "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
-      "searchTags": "로지텍 무선 키보드 K380 키보드 블루투스키보드 무선키보드 로지텍",
-      "category": "digital",
-      "image": "https://ads-partners.coupang.com/image1/UkEWQxEjNkMm13W-UvgDhbQlgxhsabxu8TF0GZb21p2u4GHoCZ5oi6PCMhe4e2Fftkr8sDpK9Hky7k9KRgT_fBF818oXzDjdB3wFwNdADlJz8ri_0_7zb0V9ZnAc6Gcajc9_Zdt_6ZQ4UQxll80geQ3VMEcnH476IDdB1hDyDhFtunTQFy3Hv5cCkcxsdakhrce_NLLlRUOGnMftYfcSYp-Ie0U4PTMO3brAnB3A1xB9xQPVAVpFsbUSUDtcmlTq4Hm4_SdA7UuxC4Hs_eyuzX3nY7H8pwZyoVLudJ769OcBZCNqk5oqvokc7n4qKZs10HCG1G7oXXySV9YVNotmBCGJz8YPMbw1q4OaG8PtWW5OhrzqS_A8sSewCuN7uQlYuydasltC5qU6kYJ10h4yI60tVDexuV0ttjg8-OiBG4qlk8NUVKTmGuibl3wnI7Mh2Qkf7BypvHZeCwmB5SiNftOO4j7r2aVNIPy9k4GHx7QIcUSAvNz4AKgjYnwj6KVu-HSUl0iEpQ==",
-      "visualType": "laptop",
-      "brand": "지클릭커",
-      "regDate": "2026.12.",
-      "coupangPrice": 28900,
-      "naverPrice": 29800,
-      "competitorMall": "옥션",
-      "isRocket": true,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKzoz2Qe",
-      "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F715743954",
-      "malls": [
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 28900,
-          "shipping": 0,
-          "shippingText": "로켓무료배송",
-          "cardDiscount": 1156,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKzoz2Qe"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 29800,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 894,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F715743954"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 29800,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%A7%80%ED%81%B4%EB%A6%AD%EC%BB%A4%20%EC%82%AC%EC%9D%BC%EB%9F%B0%EC%8A%A4%20M%20RGB%20%ED%92%80%EC%9C%A4%ED%99%9C%20%EB%AC%B4%EC%86%8C%EC%9D%8C"
-        },
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 31130,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 934,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4816510545"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 39120,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1174,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/9520596715"
-        },
-        {
-          "id": "ssg",
-          "name": "SSG.COM",
-          "price": 38220,
-          "shipping": 2500,
-          "shippingText": "배송비 2,500원",
-          "cardDiscount": 1147,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000846269552"
-        },
-        {
-          "id": "lotteon",
-          "name": "LOTTE ON",
-          "price": 43110,
-          "shipping": 3000,
-          "shippingText": "배송비 3,000원",
-          "cardDiscount": 1293,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.lotteon.com/p/product/LO2817834672"
-        }
-      ],
-      "trend": {
-        "1m": [
-          31212,
-          30441,
-          29671,
-          29286,
-          28900
-        ],
-        "3m": [
-          32460,
-          31212,
-          30441,
-          29671,
-          28900
-        ],
-        "6m": [
-          33397,
-          32148,
-          31212,
-          29671,
-          28900
-        ]
-      }
-    },
-    {
       "id": "cp-9875974032",
       "productId": "9875974032",
       "title": "농심 신라면 120g 40봉 한박스, 40개",
       "specs": "식품 · 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
       "searchTags": "농심 신라면 120g 라면 봉지라면 신라면 농심 컵라면 면",
       "category": "food",
-      "image": "https://ads-partners.coupang.com/image1/gSMBF4iY7yYGxlZQgSHTCPFqZ0iJb9IHcVBFufgn-XEG9LYwfPfeGnd-v6IV4FfNzmFZsznIYbEidpQp694smnsQNJQIYb3DdAxekKEGwNzmPEye_jCCR1frYGJj5tcgrNm--ebjFjziy1lE9YfGtvqTzubhPwwj_ugG5G_sHXL-xRWTroaDQHC-SJHJ-PLj2KNfi2GquEaxyg7WpQWp9LB9xsxtzMLAGqsgYpLToNekBjV6lKbYhg8T9kf0AcBUL3qq_ocrIWzSt9aLHVX_BJlNk8VbXinNRBKRd4TAaB9D2EprMcW07Ja_644xjP6lssSmWjHg4rUMEjSc9gIkw2agDSp0JUMRPbRpt58oUxMseqjl5l2RzZXBs0Igahr8NLrZGMeBbQwaXvPLgR3vHry-kGFhLJShGCA22iWznVi3QdEbcuOmKekAj8Cwycmr7T2AsA68AaEGAvo0wtk91haLN0Jg4tQNPBej15SGKXB2EgIGHg6vRz5VaO15oIsZaCcg5h3OPmj9owlwBwLF_VRln1Hgfq_0yHSseV36YO5H55yxO8T2ulH9zfg72Z_YT5jx-7xJ1SsE",
+      "image": "https://ads-partners.coupang.com/image1/9JSmVkLBsf2Nl6Qa9PW0HcihNzyJx5IsMj4yWkJklLV6g_80AYMvmtxPo021Qi7-AtMua3pesfimJaVMMqH01CslqOf_mM9dq-hlUf3oN7lo1DXslMVYgiwnHgfao8haa3656qgRdpKPSLct2amBH6voxa4jxeOzSdq7LB0ALnUGrC9GhOKwbAF0e2b2mMZkQLLuQ8aSLWq6Ia8v_orkk8y-OAmfwRZzCcLAse7_uZ6hmjUz_ArvjCDLtABLn8JxUHNXaGoh_1CRjiqvHVRL053xkEeU6H1fHPihUhJQw5_KczIJXumw1UlA67JFwOrkpOvPrVt6ueYn9wVsf0_ZT8FLjglR5N0FaEt4Q_I52_fs0jBghnH06k0wRkQ7Jo4qCBdnhBgHRhymcQ-b3Qtne_nxUnNmr-CQOBoeXZUnUV_YwJPDBrGU6ZWbDbIBlG8G_5BfWIbAd6uX1MkyUb8C1f8iRSIcXu-r677ouwYR7auPgIATVXwmxyC94bHEA_T4RL8nSeAmpq2ZPg6Jwdo_avSepgZRnzSNZH3RA8X1_qR68zP792q22Ut6quEFAHXRO9c8PD_gAY578A==",
       "visualType": "coffee",
       "brand": "농심",
       "regDate": "2026.12.",
@@ -2408,7 +2136,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKzs4pFc",
+      "coupangUrl": "https://link.coupang.com/a/jzDlyM9rem",
       "naverUrl": "https://www.11st.co.kr/products/7944845941",
       "malls": [
         {
@@ -2419,7 +2147,7 @@
           "shippingText": "무료배송",
           "cardDiscount": 1460,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKzs4pFc"
+          "url": "https://link.coupang.com/a/jzDlyM9rem"
         },
         {
           "id": "11st",
@@ -2487,291 +2215,13 @@
       }
     },
     {
-      "id": "cp-202332993",
-      "productId": "202332993",
-      "title": "크리넥스 더 클린터치, 36개입, 1개",
-      "specs": "생활용품 · 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
-      "searchTags": "크리넥스 순수 소프트 화장지 30롤 휴지 화장지 두루마리 롤화장지 롤티슈 크리넥스 티슈",
-      "category": "living",
-      "image": "https://ads-partners.coupang.com/image1/rGVXzUovCPsIVf98rJenFL_bnoSLs56Rfl3ZATyGCG62dTc63qXPlCY1FsRi2Z_V2pWqJyaPuEKiK3vMoAYltgQklEduvU7FzSPpzZDNGz6R6nJFtXIut2MJy3m_KkfmNznZFFfCvWFSjWLZUVoazhUdh_Ql9oyQgOINIWZvpP562kJ3oDoLgyq2epFKGxuSvnDHpNJmd84uqLavPWtrbEQfZgStUCoh88PLumc509LhDd3r-y7vL9_WVakahp1lxCUSIZ3VWp4Rt9rzYP5LSKV6eFmOQTZM2PPjLCzrqvoUM95i07oeyNzG5etJKQZDC9lTv-Yrqfuv4sNhg16IwSLH9Dg4wtPUmvQR_IX_rsDusnfIQo6eEMEYwwrTK_CLsM6ysPU__dJ1lK3cizmkBDyitE18QoMQj4jDegsWm-Dlv_y2MJpYCseaPKyazbruoBEeXYvaPCKP5assnXe9n5NRx8GLQLoGXv2xzElP81utcOk-C5XjEkQ90yxVmjhi7mtvE_HmnczBca7efrOk3z6xW89vsMEWniMaWrLbzrJVidBHzXFgCl8VBXXApWNl92BZ88r5hwDMr1vGukC78ewTF0o=",
-      "visualType": "tissue",
-      "brand": "크리넥스",
-      "regDate": "2026.12.",
-      "coupangPrice": 24880,
-      "naverPrice": 25390,
-      "competitorMall": "11번가",
-      "isRocket": false,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKzyPWrk",
-      "naverUrl": "https://www.11st.co.kr/products/8859962147",
-      "malls": [
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 24880,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 995,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKzyPWrk"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 25390,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 762,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/8859962147"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 25390,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%ED%81%AC%EB%A6%AC%EB%84%A5%EC%8A%A4%20%EB%8D%94%20%ED%81%B4%EB%A6%B0%ED%84%B0%EC%B9%98%2036%EA%B0%9C%201%EA%B0%9C"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 32990,
-          "shipping": 3000,
-          "shippingText": "배송비 3,000원",
-          "cardDiscount": 990,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=E572962824"
-        },
-        {
-          "id": "ssg",
-          "name": "신세계몰",
-          "price": 38000,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1140,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.ssg.com/item/itemView.ssg?itemId=1007730391"
-        },
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 35800,
-          "shipping": 3000,
-          "shippingText": "배송비 3,000원",
-          "cardDiscount": 1074,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4206516002"
-        }
-      ],
-      "trend": {
-        "1m": [
-          26870,
-          26207,
-          25543,
-          25212,
-          24880
-        ],
-        "3m": [
-          27945,
-          26870,
-          26207,
-          25543,
-          24880
-        ],
-        "6m": [
-          28751,
-          27676,
-          26870,
-          25543,
-          24880
-        ]
-      }
-    },
-    {
-      "id": "cp-6309872788",
-      "productId": "6309872788",
-      "title": "쿠쿠 전기압력밥솥 6인용 CRP-R0655FB, CRP-R0655FB, 블랙",
-      "specs": "주방용품 · 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
-      "searchTags": "쿠쿠 전기밥솥 6인용 밥솥 전기밥솥 압력밥솥 쿠쿠 주방가전",
-      "category": "home",
-      "image": "https://ads-partners.coupang.com/image1/4_3Qw-EWz-Xd24rD42Oa76PI4Hv17F0lRU6gGAgRb8Y5DeD7VD9Obnvvm__OQXzKnzl8QQ3csbh3osFU2nRg9ZkLIsovje2Lw0b5lwAxeKvY2ok7rKxZSzL_XPKw6FXRTbXVKI93oM5Abl5dDzPAjKnVCHOkiHvZc6xjy5lhnf5OvFuAqmabQOeco-LweGNZvnd-ANyBiIi_JtUz-vr8uaPBt2HD5Eak-rfeCId2b3cfGrnxnjrM7qXeRBENCXRCSq71JLuQ6ZZBKgvJ30kHUHz4rR1eNO9pXu5dlgo4f1jIrhGZvue-cjMg7CLMDM-sawhEOL5WwAu2jQ4hqm2CmADNQbBclONQHpC8gDn899ISJn-gzMifoexCjcRbEcWh2KKbxQTzMn8v_C7B8990n9ptxaghMDug8NmWfi0B26vv3BuASoxyL-0Y79rs1yHHtQ1_Qvj_H6wSEEBouNXpzrQAjCPBl-gl7TF-dOKzCJUbSKZvR5TlZ1IUxSZqxVN7evSPFWIQ1QFBUoJnttlITlpzBcbUHQ==",
-      "visualType": "coffee",
-      "brand": "쿠쿠",
-      "regDate": "2026.12.",
-      "coupangPrice": 192000,
-      "naverPrice": 192360,
-      "competitorMall": "옥션",
-      "isRocket": false,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKzEtz7Q",
-      "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=C590553288",
-      "malls": [
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 192000,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 7680,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKzEtz7Q"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 182360,
-          "shipping": 10000,
-          "shippingText": "배송비 10,000원",
-          "cardDiscount": 5471,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=C590553288"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 192360,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%BF%A0%EC%BF%A0%20%EC%A0%84%EA%B8%B0%EC%95%95%EB%A0%A5%EB%B0%A5%EC%86%A5%206%EC%9D%B8%EC%9A%A9%20CRP-R0655FB"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 206620,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 6199,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/4922072482"
-        }
-      ],
-      "trend": {
-        "1m": [
-          207360,
-          202240,
-          197120,
-          194560,
-          192000
-        ],
-        "3m": [
-          215654,
-          207360,
-          202240,
-          197120,
-          192000
-        ],
-        "6m": [
-          221875,
-          213581,
-          207360,
-          197120,
-          192000
-        ]
-      }
-    },
-    {
-      "id": "cp-7689270513",
-      "productId": "7689270513",
-      "title": "탐사 샘물",
-      "specs": "식품 · 로켓배송 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
-      "searchTags": "제주삼다수 그린 2L 24개 물 생수 먹는샘물 삼다수 무라벨생수 음료",
-      "category": "food",
-      "image": "https://ads-partners.coupang.com/image1/bbFN-uypKucZyE-8bcNTuVTdQ85_MJQPji_tcOrYwxLq5lGpkeXS5rYqkU71OXPHGoPPCC2eBJgx3lZ69nJlaoKBWomBpN5pSOc51JqNgsSfHhFWIJ6jF-HFJIsRpa-zV-6iFxiJzibgzs_DD9HLKuwv0kh9OdPqJ4vu4pohX4A3lifJ5Fl56FJIj0844beGYs_mONhxKQPxu4hx9BiSMeinxo8r7EP3kAvl6bi5bbjsHYBRs_aHS5Xa4N_-smYGLi6c6YX_v2EfVaplV-XS5O0-OxKawx-j91ql6Rr75fRoOZu_x7_i3jqoybNRhiKO_xFO2hSS2JpFxcgHqWpFj8MRlF450zmsj-_MGBV7eoYdUWXORqGebsUPW55DPBJrG9Ob8cacmvMikgq1uMPTFkyTSYwj1GAlVFF_m4kfxBDfbYuXB-boVZjJpUQ58zRwkmd-7g4l7pkpMG-biTRcURKEGRTR62i_HmIjWlL0pPycQHYL6yghBC--ZDTSHEb_PohEGEEbUc4nr8UpKWbAg1uBKdCpBVqQALJ9y1zK_UAw88toagVE7sGkwQoFqHxZZ3ODzoUwnME9",
-      "visualType": "water",
-      "brand": "탐사",
-      "regDate": "2026.12.",
-      "coupangPrice": 11490,
-      "naverPrice": 11660,
-      "competitorMall": "11번가",
-      "isRocket": true,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKzGG9Ui",
-      "naverUrl": "https://www.11st.co.kr/products/8026410615",
-      "malls": [
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 11490,
-          "shipping": 0,
-          "shippingText": "로켓무료배송",
-          "cardDiscount": 460,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKzGG9Ui"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 11660,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 350,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/8026410615"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 11660,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%ED%83%90%EC%82%AC%20%EC%83%98%EB%AC%BC"
-        },
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 19460,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 584,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4327942508"
-        }
-      ],
-      "trend": {
-        "1m": [
-          12409,
-          12103,
-          11796,
-          11643,
-          11490
-        ],
-        "3m": [
-          12905,
-          12409,
-          12103,
-          11796,
-          11490
-        ],
-        "6m": [
-          13278,
-          12781,
-          12409,
-          11796,
-          11490
-        ]
-      }
-    },
-    {
       "id": "cp-9402977165",
       "productId": "9402977165",
       "title": "로지텍코리아 M171 무선 마우스, 그레이, M171",
       "specs": "가전디지털 · 무료배송 · 타 오픈마켓(LOTTE ON 등) 실시간 가격비교",
       "searchTags": "로지텍 M171 무선마우스 마우스 무선마우스 블루투스마우스 로지텍 컴퓨터",
       "category": "digital",
-      "image": "https://ads-partners.coupang.com/image1/Cb4s11vnR6QivrTwCXU-Cv-Wg50IR8m4PHYE-72iig4nKAwmOXJuwBotIJRPFogAum5au08hEe2FyuEKksVcD2ryELiJ6ZrOyVaxvSWULcKeVy0wOq7uby2gSN4LfQ0ZfJvN8DjNldBRYDocmK4yBFld4LVEu4x5vPMFPo-sED_5JerZBPLI75eEf44Z0p_2SVhcGleO3PCmRdqrbWOXx0VG8U3Jtl3cGFHiUItjtcklGHKtBneBFVfhjfKYAp0pxQ_Lug0_Z90-zAWxJrEYUM7XFYbI0Jf2od43DTO6k8mAvfyFM5zk84BN1wgbdz4XCk9XrwYXZY9HYGHmcboYLzJdTSQ5v5q8oC12QxJaXGdMoJYKO3G6_xkADlXXvQNZCKaRawpZkUHFslDdaYOIzDcUBUgnnFm5kR7vEYm6G7kzRmhQ1tvZLNC5EDM-MbEgZoo0MvscePYrxJwjpsLl5UfQUQ6YOMIDGAbTNMTcr2AhE3t-sYWc1dfo2txHaguYiAPLFUpOXH08E-ncRyPFUaChofpteVnnFCPFER_2yijjHZjIBBMs-5hdxk8LqhBXU-PqDm0K5Lbz1mA=",
+      "image": "https://ads-partners.coupang.com/image1/Yz7PXI6Mhba74WQMY0fIFbBr2NhxS0NdQIiQq4AbyPrZMNlHZiyptLKl1rx1kK832rMHaJgcLFFrY-3JdyLomdhymiN4PIgb5JvIC7x8K-LwNd1dSjacEIy_TPUzzTeegqwgZJodApUqFvmwx8PlmwroT1KjXgovT5a5Chusxdlemzd7Wv5_3N0Rl9d_HIsY1okUWjKszWR3DuK4Qbd2F4N2qp3tYru89h0boAB0YZoTP1NL644mUOtkSLaXOJeT_OmwCYE9lnOwMu3pA0jG-c6hGyAcnZ-8VKA1RVA6DuaghpGWMjJ9p7F9W4-NGx6ZpzyB8JEgAmUb0s7QVNxnpsAH871cr9mHhNigDbj3XePAqAyW0Iaw1X1jtCOXP6UdMvz1tS1_41zWzTfMXkhBcYnmBal0fDpCAVvOspNga2uMGfU7LiHnlzzy15W6ZFthWXwbXCrwajNzWG3___IryS-Uz4AEdt0vtXay4JnkmPhD6Y19_YPOIPcirRPphiRG7KSQcVZEXr-IP-cgVTqWDO4letqNphP0Oy7RTSglWqZcozAhgOudj8LuVXWvxYfmie969DVPfA1l",
       "visualType": "laptop",
       "brand": "로지텍코리아",
       "regDate": "2026.12.",
@@ -2782,7 +2232,7 @@
       "isFreeShipping": false,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKzLkiaa",
+      "coupangUrl": "https://link.coupang.com/a/jzDlyYSxJQ",
       "naverUrl": "https://www.lotteon.com/p/product/LO2631892036",
       "malls": [
         {
@@ -2793,7 +2243,7 @@
           "shippingText": "무료배송",
           "cardDiscount": 668,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKzLkiaa"
+          "url": "https://link.coupang.com/a/jzDlyYSxJQ"
         },
         {
           "id": "lotteon",
@@ -2881,129 +2331,13 @@
       }
     },
     {
-      "id": "cp-7496138686",
-      "productId": "7496138686",
-      "title": "돌체구스토 지니오S 캡슐 커피머신 스타벅스 앳홈 팩, 1161, 쉐어모카",
-      "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
-      "searchTags": "네스프레소 버츄오 팝 커피 커피머신 캡슐커피머신 네스프레소 에스프레소",
-      "category": "home",
-      "image": "https://ads-partners.coupang.com/image1/xzodD1lXxUxeYInKx6dr6cQ8SrKXaqlLrKseKZfbFpIvL0wnPGIflEdQkJ1rv1yAtZlNoLYBH7Q2i2SIhEt9vcJa2gzil7UKWkK4-UeXhxqZ9kjcXO30tggQstwBkKnqUUQgJkG7BoF-plXo2Jv1FLvUHf7ZAlQBB2vnKAUuN7Ooa8VvwVdtfVA3edh7g06wEkfwU949KcngGFmxGi__aFqw-mweXp0OW-I5zKZixynxRceRnaj2IKdkPg-TN9LWHQEt-Yl-cwPSWfe5v0rt--kCHN1HpIjxCDjR4Y2pE94C2YeX_7cNH3R-sQ-URJrM8lVPMa2Rg-0_CxC-Qo2x1yl2xPROYnrOI1pjfvpfY7XxHiUF-_wFGR7KD0gPdX3R3fRCqIiFpSFbNjsFGxcZcqprnrb-DFC5DUjfo2up9O0ngb0pm9-YSt9Rnk8aeFI5_lznRi2UJSn8prOPpiS2rHK5G0iGaEiRDJ_Vea_QaxoojImL95HFlGJqvVZnjaiFnZFtN7b2fks=",
-      "visualType": "coffee",
-      "brand": "돌체구스토",
-      "regDate": "2026.12.",
-      "coupangPrice": 117720,
-      "naverPrice": 117720,
-      "competitorMall": "11번가",
-      "isRocket": true,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKzQ8weq",
-      "naverUrl": "https://www.11st.co.kr/products/4325622797",
-      "malls": [
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 117720,
-          "shipping": 0,
-          "shippingText": "로켓무료배송",
-          "cardDiscount": 4709,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKzQ8weq"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 117720,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 3532,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/4325622797"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 117720,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EB%8F%8C%EC%B2%B4%EA%B5%AC%EC%8A%A4%ED%86%A0%20%EC%A7%80%EB%8B%88%EC%98%A4S%20%EC%BA%A1%EC%8A%90%20%EC%BB%A4%ED%94%BC%EB%A8%B8%EC%8B%A0%20%EC%8A%A4%ED%83%80%EB%B2%85%EC%8A%A4%20%EC%95%B3%ED%99%88"
-        },
-        {
-          "id": "ssg",
-          "name": "신세계몰",
-          "price": 130780,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 3923,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000852184006"
-        },
-        {
-          "id": "ssg",
-          "name": "SSG.COM",
-          "price": 130780,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 3923,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000852184006"
-        },
-        {
-          "id": "lotteon",
-          "name": "LOTTE ON",
-          "price": 134830,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 4045,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.lotteon.com/p/product/LO2735644553"
-        },
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 136220,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 4087,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4795952680"
-        }
-      ],
-      "trend": {
-        "1m": [
-          127138,
-          123999,
-          120859,
-          119290,
-          117720
-        ],
-        "3m": [
-          132224,
-          127138,
-          123999,
-          120859,
-          117720
-        ],
-        "6m": [
-          136038,
-          130952,
-          127138,
-          120859,
-          117720
-        ]
-      }
-    },
-    {
       "id": "cp-6701373782",
       "productId": "6701373782",
       "title": "키친아트 허브 유리 티포트 1.8L, KAEP-1190NK",
       "specs": "주방용품 · 로켓배송 무료배송 · 타 오픈마켓(LOTTE ON 등) 실시간 가격비교",
       "searchTags": "필립스 전기포트 전기포트 커피포트 전기주전자 주전자",
       "category": "home",
-      "image": "https://ads-partners.coupang.com/image1/Cp_95NKZ-UxRsiL3CiH_59LXMSAzAmCtdvuYaNRhS-huscDENo6p25iehTvDl1HPshETYOqZyfZszLmTVNkHf-kqWbY7wF0L0QqvqgvSv-HWg_qVKq9KqS1fy4m4b2WgzPcECCkwQikvnoGww4DyMvcjBf9lLQi3Qt0GP-yDhq9ClMcxjqaLpzqowhXLP6oQhAu9sZEsNd8phTLfQea18sVXDc3PuWejV6zraVZZzC2A9WUFSoFCz4S4wjcmjUjkmVdzrVPYD855ONJmRPSK-iFPlvDGnUoAacgm9X52Ml2Ra-j7Jo7CWjqJNEAg0Hk0xRYo59xggZqKPP4TpJs4r_6E4IMQx6rzSJxlAcS916bUsSt2QWnei6_KBiPyl0vXc6G_qSeP2yAAmeWk1ZHKNUQ6JtbdPtsl1tTRb5ZOazvSbWEazvaAfeg7I5LyOKkpmPG_CE_i3VkUC_Mo-QatGa3TOnOQYZDQQEl3U5DXwhjgE2b8VmwyRAiU9WNwnPQdSz4WZCkds1U=",
+      "image": "https://ads-partners.coupang.com/image1/Bx2brlrQNPAdIBXbB2jKmPR2kl6RKoNJ7pPpq1saWTgfJGc4VQAjxCLG8F_X6rPpmhGBbsM7ZpTln_6UHwAsDtuYqizvBV6FQSAxaiFm17T1IgsWMYY6IeMm_iD7GfCpv-dj6axbb7IrZ7Ys4PQe-Owk9TDnDl6DuoXaiZV7Shywgdz57y1bhAZPd_wGUYStjHxLU7sn0xNtc-wNELEkyaR21h5BrGqS_eQKB-rDnLsOJIBDcU7wxAic9ArX5FjLlvwmtontNqiaz70fq05IlUuFWfL1R8rYK8F2u5v4jHjNeV6DHsAqGndSSorpf8nAXsksxTcY9XNxI0OX7umqi0wxdFj8Lj3nnzjbYALpWpRRatJe2LiQq1y-U5dFhDTDLs1fl5vudP2TH1zHZo48-8wAUvIKZb_XXORdeOMNKIU2O_8upZhP2Ygp8i6OB1gAj4XTpvHRAdgDUea-MlDVtLhNTpkLW4a7xQHaYNFbgixW-mtNiFMYnpM6QqnIiG4_JtEhciiHeQ==",
       "visualType": "coffee",
       "brand": "키친아트",
       "regDate": "2026.12.",
@@ -3014,7 +2348,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKzWDUrY",
+      "coupangUrl": "https://link.coupang.com/a/jzDly5oVdQ",
       "naverUrl": "https://www.lotteon.com/p/product/LO2720176445",
       "malls": [
         {
@@ -3045,7 +2379,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 876,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKzWDUrY"
+          "url": "https://link.coupang.com/a/jzDly5oVdQ"
         },
         {
           "id": "11st",
@@ -3089,7 +2423,7 @@
       "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(이마트몰 등) 실시간 가격비교",
       "searchTags": "Apple EarPods USB-C 이어폰 유선이어폰 이어팟 애플 c타입이어폰",
       "category": "digital",
-      "image": "https://ads-partners.coupang.com/image1/_aK0x7bsZ5eMOUlz_Y2MMXWZl5orgQ4XkmIQRnp4d_OBGhYtKzrNHUnR1mP2T2hrfJEinJBoB1PSe8huD4cg-YrB3UJTWOerYk2RvUPuBEI74QBTR6rTNY6D9YQ6zK47vgyx9ba_9kb31HV-iozZEB5r0olCcW4isSN0M8ALRYWNlGdHLxM_LOxEllx0ZuXhp165CGe4jzV9l19bfY-WW6vNunC8chnqRj93-SCDN-dPeOVxkTOKafbtWCaTDYf1zZrVpfz73ACgWHOWOh6Zm1xjAaq_jZhgvBgMQIzRQEZGBddS4VAm3xN8vXoifJWjhL84f3lRhEnWpQ3I9512_Pg3WIELOecvZgzpsxN4fLQZcEnJH7cjPXNLwQXUtEVpUd-MeVNaOvhCEAt_MJivb4ShsaWvotQgsZUdnbgLXbQnYyan-hqaXZTFTdhJqKZpL6VX9sj-77qpsFFfVsBJW1PYtfmT16t_b2YdpXJAIgBcsvlhA-kKX8CR4GenYSjJRqwO3bDHuKNuIO0lmmRop7ufl2o7r8G0JoEKuc1hUhruiF0sNUBDswtFOA==",
+      "image": "https://ads-partners.coupang.com/image1/Sq4TnLLouL8q4BXdSgJNJ3yBIzlZ1B1B9K1vZgT2PTL1tt-NOcvJm1K1RZnpb8JUDbqI4xL-hIIS5_BcpxCL6Wh_H--Rtps_fFXPnl_ozPsPbRM0TJdSSCgZMX0JGUdFZJA5B9h99bUFaCzP-sWJ2Dxqyc8iWEWRLPlv4ke2ZdUiVFijasNKWSV7svVvq0nA1i8oeQXUkA2OXilFb5_-ut0o2un6G7j2rbsuO_5gu_ZjzEHjPKqGzAzyuP1Tq42qR8dpe6kQQhnGfFIOjUyZESCOk4VdM8N4mEgXXdChqV566iOfs_WRGsk8fY__OyS18Z_Yjjl_gkRfGM6YhrXZxNsmMlD57Jze3RNtsmQKKWwf5zqnb-0bywgCx4WyqDKgv_wuawntj37Jb_GI42WzToaZu7ROsvNRP2cdV9RH-xHVMuyUQM78EXRONotWdvzlszobvWNgSb808mYPA5gIF0cE5PMYy0DPjEJzkOD_klekBu_3gdhfIOS8kelv6hnuREsvBDK_10gjYEZXYkJ5lU_s7-y88WqhtPdekbI4PIbC0ERjn-EHPGQcT6o=",
       "visualType": "earbuds",
       "brand": "신지모루",
       "regDate": "2026.12.",
@@ -3100,7 +2434,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKz08hgW",
+      "coupangUrl": "https://link.coupang.com/a/jzDlzbhlhQ",
       "naverUrl": "https://www.ssg.com/item/itemView.ssg?itemId=1000045523345",
       "malls": [
         {
@@ -3131,7 +2465,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 200,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKz08hgW"
+          "url": "https://link.coupang.com/a/jzDlzbhlhQ"
         }
       ],
       "trend": {
@@ -3159,26 +2493,450 @@
       }
     },
     {
-      "id": "cp-8331679262",
-      "productId": "8331679262",
-      "title": "케라시스 퍼퓸 샴푸 바이올렛 로즈",
-      "specs": "뷰티 · 로켓배송 무료배송 · 타 오픈마켓(LOTTE ON 등) 실시간 가격비교",
+      "id": "cp-7334289195",
+      "productId": "7334289195",
+      "title": "네스프레소 버츄오 콜롬비아 머그 캡슐커피 10개입 8개, 12.5g, 10개입, 8개",
+      "specs": "주방용품 · 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
+      "searchTags": "네스프레소 버츄오 팝 커피 커피머신 캡슐커피머신 네스프레소 에스프레소",
+      "category": "home",
+      "image": "https://ads-partners.coupang.com/image1/ZDaSLxwKq7IaL489ZKTenZrTZUBHgGuJV7hgoQjL5JfxdfQL_yJDX67o73x-Zea9cni2Nit2cJFy5jhaqFsTRJzITjlmjWOUrMr9KJHGlEVBc__kuKOnVAMDokRHgU8slZFCHzXWAWBZSu3g4Y16oZCrCvWmThgb1G1dNxwiMlqYjqE9VBSySDUs21HxKhBLe8Wb4ZI1Ck5Ww6LsK8hPmaZBN2DI9HkPztFxUtY9r3iLF1USCpu4Q6cb8BcxORjO7xwClMipBAwyNmVLBiS0jAjUlrmFB9di-kYQpCGiu9gHQjd5k7Hz0fcyLp11c4l5ZE-OrOlQKcNubbvqlJTHv-3DvXaAU4DklJ6XQRezMRPMOc2BlEQbrq4JxiAZUDGALTmPqSY3qmEBXlwFKcaQG5enzeNW7siQEJAroMq-QDL3PGbDR1ixVdNmy66EAZZEvvV8v0aX3KEFwlBgUcLimRNLSosME74VTGnuuftHMEK9sMDDPMvKUtQ1dO-cbqXWNz1FTHJiMmNprMahGpQPLcVWpcE7fpk=",
+      "visualType": "coffee",
+      "brand": "네스프레소",
+      "regDate": "2026.12.",
+      "coupangPrice": 114530,
+      "naverPrice": 113180,
+      "competitorMall": "옥션",
+      "isRocket": false,
+      "isFreeShipping": true,
+      "rating": 4.9,
+      "reviewCount": 0,
+      "coupangUrl": "https://link.coupang.com/a/jzDlzhB4j6",
+      "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=E483219653",
+      "malls": [
+        {
+          "id": "auction",
+          "name": "옥션",
+          "price": 113180,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 3395,
+          "benefit": "오픈마켓 실시간가",
+          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=E483219653"
+        },
+        {
+          "id": "naver",
+          "name": "네이버쇼핑",
+          "price": 113180,
+          "shipping": 0,
+          "shippingText": "쇼핑몰별 상이",
+          "cardDiscount": 0,
+          "benefit": "네이버 통합검색 확인",
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EB%84%A4%EC%8A%A4%ED%94%84%EB%A0%88%EC%86%8C%20%EB%B2%84%EC%B8%84%EC%98%A4%20%EC%BD%9C%EB%A1%AC%EB%B9%84%EC%95%84%20%EB%A8%B8%EA%B7%B8%20%EC%BA%A1%EC%8A%90%EC%BB%A4%ED%94%BC%2010%EA%B0%9C%EC%9E%85"
+        },
+        {
+          "id": "gmarket",
+          "name": "G마켓",
+          "price": 113190,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 3396,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://item.gmarket.co.kr/Item?goodscode=3877132127"
+        },
+        {
+          "id": "coupang",
+          "name": "쿠팡",
+          "price": 114530,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 4581,
+          "benefit": "쿠팡파트너스 공식특가",
+          "url": "https://link.coupang.com/a/jzDlzhB4j6"
+        }
+      ],
+      "trend": {
+        "1m": [
+          123692,
+          120638,
+          117584,
+          116057,
+          114530
+        ],
+        "3m": [
+          128640,
+          123692,
+          120638,
+          117584,
+          114530
+        ],
+        "6m": [
+          132350,
+          127403,
+          123692,
+          117584,
+          114530
+        ]
+      }
+    },
+    {
+      "id": "cp-9240379138",
+      "productId": "9240379138",
+      "title": "케라시스 데일리 두피 케어 샴푸",
+      "specs": "뷰티 · 로켓배송 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
       "searchTags": "케라시스 샴푸 샴푸 헤어케어 린스 트리트먼트",
       "category": "living",
-      "image": "https://ads-partners.coupang.com/image1/1bRlsPA1njvb1ITU1TEmdpCfZ0ielwkqAo1iRV7CgOQwUaMBQh4winzAeX7mO7ZosJWzsNsVLpNQ7lqZtb6Kpx6CDJmeaukaWs3KIcbXDm6INjLJCg3oPlNdVyGmQuFQQFrVUcHA8ruf1HIJ049hMWlf3SUkgjxnTPIRcjZRtBQjicG5XfR66DUZxZKXgd9fl7iryhjO1XNln65P9qVLZxYFMR73qk-4xtlGk50t6XA88Ih_h6FrjikypJogLhSlj31A_UgU3YuP9qNDNYbUNx7bNPPjOn5XSI-o6TLQPGNya07-C4ApOhshZvgnJ-vIZkAij6k1_E2hzBbSGq1o4dXy89vCZWRhozYujhAj_doqPc6YC8GPcQ7UID9XiolcJU-P-g4yCvNwU8wCOzty8Q9J7eikBRVYoO2hM0M_eYlEagjaoep-taogVlP4EWSo45tmUZzPgujwqr28dzRHBds9W63b4VKqM1RQhw_IzBeU4cjmfbFp47_MinwiforJJb4aYrit09D_-HTnObl4wACg",
+      "image": "https://ads-partners.coupang.com/image1/pVDTWSARvaXi0ABkpZXrNhuImwL9UnNne97bf5riD0KdpAWqIsfRUx-YmX3mLefassFsIY8ib9cEQLR9VuMFINOmzdYzmlBE7d29-iDksVlE2ZUc5yBk_VOWX-c1XEu9pEZN8CYRVEKQBvvUav7R_QPf00SoEyBlL9cuX-wGpATKrbQ26Mp88UkHfR2HsYGKXNGAGOKnHGiy8eGx3F8d9vIcF0Netms17RD2D4SaKF_7MToaMJYySs5n5zRu7sIRsWWV_exZyC1-8VSoGk7VXNrxBWnhV6NlGblqIgSxPfvHePcQB1Ddl3cDQBQLyHoVjmDBM7HkdqGaBzyNLkb1gQS5xl1BobbvfNusSyLrOK4XmvBY-lnGAql_zfPXOSYJwtURgZzUJulLTf26vuQQ_3q4d7CcbtVQ8WPozSDfjKqaNycyFUTTGruCWR1ds7-yw2lJlLDaU04qx3aPaD8SjaBgDtwxNg1yhBK59muGDaQnbhE7xCHpcCrKc-TGKJIvSn-KsjGdlkwv2XdZ4QpdPiIP",
       "visualType": "hair",
       "brand": "케라시스",
       "regDate": "2026.12.",
-      "coupangPrice": 15210,
-      "naverPrice": 13440,
-      "competitorMall": "LOTTE ON",
+      "coupangPrice": 12700,
+      "naverPrice": 10640,
+      "competitorMall": "옥션",
       "isRocket": true,
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKz6kBMW",
-      "naverUrl": "https://www.lotteon.com/p/product/LO2834155516",
+      "coupangUrl": "https://link.coupang.com/a/jzDlzop2Wa",
+      "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F468333850",
       "malls": [
+        {
+          "id": "auction",
+          "name": "옥션",
+          "price": 7640,
+          "shipping": 3000,
+          "shippingText": "배송비 3,000원",
+          "cardDiscount": 229,
+          "benefit": "오픈마켓 실시간가",
+          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F468333850"
+        },
+        {
+          "id": "naver",
+          "name": "네이버쇼핑",
+          "price": 10640,
+          "shipping": 0,
+          "shippingText": "쇼핑몰별 상이",
+          "cardDiscount": 0,
+          "benefit": "네이버 통합검색 확인",
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%BC%80%EB%9D%BC%EC%8B%9C%EC%8A%A4%20%EB%8D%B0%EC%9D%BC%EB%A6%AC%20%EB%91%90%ED%94%BC%20%EC%BC%80%EC%96%B4%20%EC%83%B4%ED%91%B8"
+        },
+        {
+          "id": "11st",
+          "name": "11번가",
+          "price": 8490,
+          "shipping": 3000,
+          "shippingText": "배송비 3,000원",
+          "cardDiscount": 255,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.11st.co.kr/products/9841181050"
+        },
+        {
+          "id": "coupang",
+          "name": "쿠팡",
+          "price": 12700,
+          "shipping": 0,
+          "shippingText": "로켓무료배송",
+          "cardDiscount": 508,
+          "benefit": "쿠팡파트너스 공식특가",
+          "url": "https://link.coupang.com/a/jzDlzop2Wa"
+        },
+        {
+          "id": "gmarket",
+          "name": "G마켓",
+          "price": 15610,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 468,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://item.gmarket.co.kr/Item?goodscode=4935241249"
+        },
+        {
+          "id": "lotteon",
+          "name": "LOTTE ON",
+          "price": 16630,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 499,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.lotteon.com/p/product/LO2839431503"
+        },
+        {
+          "id": "ssg",
+          "name": "이마트몰",
+          "price": 17550,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 526,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.ssg.com/item/itemView.ssg?itemId=3000815777855"
+        }
+      ],
+      "trend": {
+        "1m": [
+          13716,
+          13377,
+          13039,
+          12870,
+          12700
+        ],
+        "3m": [
+          14265,
+          13716,
+          13377,
+          13039,
+          12700
+        ],
+        "6m": [
+          14676,
+          14127,
+          13716,
+          13039,
+          12700
+        ]
+      }
+    },
+    {
+      "id": "cp-6445744019",
+      "productId": "6445744019",
+      "title": "리스테린 쿨민트 구강청결제",
+      "specs": "생활용품 · 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
+      "searchTags": "리스테린 구강청결제 가글 치약 구강청결제 리스테린 양치",
+      "category": "living",
+      "image": "https://ads-partners.coupang.com/image1/tx-NFRn9nlZsZFD_t0rXoYy-9XkXFtw9iV4hLKLNn2k1z8BZ1co8IjFjkWDbv4sF5c5zBsxa4Leb3g4prMiCTax2QMNspj0qYv1nz3NYrsEkCTRcv-I99FrGMGa72q8fCUfqCJDhCVG1x9YOLS1TPPna96bcClC_6clKyyrNbESqiBvfBfG70L4QAWX9IE45ZFN1U5uzYzp9wtmpUmmN258OpOQOGq43VDplJRQIioMdRR_jPR-pxCJHJ0CmMYmx50K2ABAbxYCtFfS0-TGQGtKPWIwuvFeYM-Z9MBf67_PwtunSJwZKaaGODzMLAMWzIhj01YyvOc5AZ-oZ0p29IQjElwJDsSsMD0V0BdTCycsPo51k-bKG-Jf42y6EQHVWQeGlYh3KS3X15scb7Hj1KFZ7SHmZMhtAWHSul0Q2kr7J88Xc30MzxDQz25Wr5_Aad4AwiIUsrk0QYXDPFvqOWQcCcChICxWT6Lu73-kSjW7EdnsHwW2hy5HRzeFmkbCV2BlCN2vfw-M0WCoc3JH8PT9hsJya00OQirH4C9OOFJ-hdA==",
+      "visualType": "tissue",
+      "brand": "리스테린",
+      "regDate": "2026.12.",
+      "coupangPrice": 10990,
+      "naverPrice": 8340,
+      "competitorMall": "11번가",
+      "isRocket": false,
+      "isFreeShipping": true,
+      "rating": 4.9,
+      "reviewCount": 0,
+      "coupangUrl": "https://link.coupang.com/a/jzDlzxDQ4G",
+      "naverUrl": "https://www.11st.co.kr/products/9804491892",
+      "malls": [
+        {
+          "id": "11st",
+          "name": "11번가",
+          "price": 8340,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 250,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.11st.co.kr/products/9804491892"
+        },
+        {
+          "id": "naver",
+          "name": "네이버쇼핑",
+          "price": 8340,
+          "shipping": 0,
+          "shippingText": "쇼핑몰별 상이",
+          "cardDiscount": 0,
+          "benefit": "네이버 통합검색 확인",
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EB%A6%AC%EC%8A%A4%ED%85%8C%EB%A6%B0%20%EC%BF%A8%EB%AF%BC%ED%8A%B8%20%EA%B5%AC%EA%B0%95%EC%B2%AD%EA%B2%B0%EC%A0%9C"
+        },
+        {
+          "id": "coupang",
+          "name": "쿠팡",
+          "price": 10990,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 440,
+          "benefit": "쿠팡파트너스 공식특가",
+          "url": "https://link.coupang.com/a/jzDlzxDQ4G"
+        },
+        {
+          "id": "auction",
+          "name": "옥션",
+          "price": 9090,
+          "shipping": 3000,
+          "shippingText": "배송비 3,000원",
+          "cardDiscount": 273,
+          "benefit": "오픈마켓 실시간가",
+          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F737681149"
+        },
+        {
+          "id": "gmarket",
+          "name": "G마켓",
+          "price": 12340,
+          "shipping": 3000,
+          "shippingText": "배송비 3,000원",
+          "cardDiscount": 370,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://item.gmarket.co.kr/Item?goodscode=4826655136"
+        },
+        {
+          "id": "ssg",
+          "name": "신세계몰",
+          "price": 19671,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 590,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000789986352"
+        }
+      ],
+      "trend": {
+        "1m": [
+          11869,
+          11576,
+          11283,
+          11136,
+          10990
+        ],
+        "3m": [
+          12344,
+          11869,
+          11576,
+          11283,
+          10990
+        ],
+        "6m": [
+          12700,
+          12225,
+          11869,
+          11283,
+          10990
+        ]
+      }
+    },
+    {
+      "id": "cp-7134558328",
+      "productId": "7134558328",
+      "title": "크리넥스 안심 3겹 키친타올",
+      "specs": "생활용품 · 로켓배송 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
+      "searchTags": "크리넥스 키친타올 휴지 키친타올 키친타월 주방휴지 타올",
+      "category": "living",
+      "image": "https://ads-partners.coupang.com/image1/woL0fGHrjZt1ZXhuwra9jrP5mFp5Yec-NLp0wt0ri2c8bQ-UvNDr64-oYHLtVMMWyYbeWvc_uUI0CbV3xthsMzjLFtCOpxDJYA3SCg9qEKP7LxRmhO5Xj1js4V70IebtjCpMlgzM_zH4frfk5Nl0dzqYEMs2SumZsdPjo7_uM9WY356WoiGgfNiRphi-M7Q4ialvNCUGgDchfLrrqw5iM_2JlLCzNZt0zyVt6Of8CoK17mHO5jyPeFp9tYOZpR51rAK9yxYR9o1_w6MBguxSUeQ9pJ3MKEaR-ITxPYiAGapy4XQhi8QsEcB1lPY09iLg046rXKNWrSKmdKW8bydinilB5Bm8rBmEG2zAFtj1JygdvywnIpRIeAO79b02ERQfPTdt423hzYkImhyImZpjeDUXgnkbH3xbwNkGgKOiFoR538BdWfWdLalcvA9teym7SFMZsjJUkL293nu9twDYSGNO_YIU94_QwA3v_yKdYC6E09JIakqn_DxabhAwCLY7ascl6HzV4mxdCGtKLowsthISHfPE6BcMfrDtWvcw9VIAmMcaseSpfOyFjvB2hPTA0xVFA-LC1snix3xT",
+      "visualType": "tissue",
+      "brand": "크리넥스",
+      "regDate": "2026.12.",
+      "coupangPrice": 11860,
+      "naverPrice": 8900,
+      "competitorMall": "11번가",
+      "isRocket": true,
+      "isFreeShipping": true,
+      "rating": 4.9,
+      "reviewCount": 0,
+      "coupangUrl": "https://link.coupang.com/a/jzDlzA6P7I",
+      "naverUrl": "https://www.11st.co.kr/products/2827969053",
+      "malls": [
+        {
+          "id": "11st",
+          "name": "11번가",
+          "price": 5900,
+          "shipping": 3000,
+          "shippingText": "배송비 3,000원",
+          "cardDiscount": 177,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.11st.co.kr/products/2827969053"
+        },
+        {
+          "id": "naver",
+          "name": "네이버쇼핑",
+          "price": 8900,
+          "shipping": 0,
+          "shippingText": "쇼핑몰별 상이",
+          "cardDiscount": 0,
+          "benefit": "네이버 통합검색 확인",
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%ED%81%AC%EB%A6%AC%EB%84%A5%EC%8A%A4%20%EC%95%88%EC%8B%AC%203%EA%B2%B9%20%ED%82%A4%EC%B9%9C%ED%83%80%EC%98%AC"
+        },
+        {
+          "id": "auction",
+          "name": "옥션",
+          "price": 9800,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 294,
+          "benefit": "오픈마켓 실시간가",
+          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=E229847648"
+        },
+        {
+          "id": "coupang",
+          "name": "쿠팡",
+          "price": 11860,
+          "shipping": 0,
+          "shippingText": "로켓무료배송",
+          "cardDiscount": 474,
+          "benefit": "쿠팡파트너스 공식특가",
+          "url": "https://link.coupang.com/a/jzDlzA6P7I"
+        },
+        {
+          "id": "gmarket",
+          "name": "G마켓",
+          "price": 13540,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 406,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://item.gmarket.co.kr/Item?goodscode=4871436671"
+        }
+      ],
+      "trend": {
+        "1m": [
+          12809,
+          12493,
+          12176,
+          12018,
+          11860
+        ],
+        "3m": [
+          13321,
+          12809,
+          12493,
+          12176,
+          11860
+        ],
+        "6m": [
+          13706,
+          13193,
+          12809,
+          12176,
+          11860
+        ]
+      }
+    },
+    {
+      "id": "cp-8331679262",
+      "productId": "8331679262",
+      "title": "케라시스 퍼퓸 샴푸 바이올렛 로즈",
+      "specs": "뷰티 · 로켓배송 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
+      "searchTags": "케라시스 샴푸 샴푸 헤어케어 린스 트리트먼트",
+      "category": "living",
+      "image": "https://ads-partners.coupang.com/image1/TCLTbf_CtBcpejwzTILQN6o-_x40JE8BV0to-rfiW97JuC2YEvrqI2HSdz-My0gzSWL5J2_gjGSsxv5aq0LnLBmq_pKRj9RwfL6cV4otPkOuVXlAV-t07oag4prlGZtAe3tibVof5TxBZFE_8F2V82hsdyn3VUg-MPHDmBy9gUGZYrDK8nLKOSl-E4-zcouEAGFvKYyORtdfwI1HfaTnntQjy6WGtH-EOKatfVFnlOOhLd9Gpv7PdT-GdE2aeNvdGHac4BF2t7udaIgsOe9ZqFnIyx5i_dKrToZ9lGrxZKVGKgHCdEqZvymvxXxv4V5mZWrYSZyBNMlt_Ti2Olrs2YjJTqA2iNb8qt7g4Bfxz5dQcY4fhFE6dzrVqUHD1SnPwfw-uvYJPZ7FdpQBPzF_Z8Pau1VYKns7pnjKYhXfzBFFsz95CsL6SjAxye3bZXNIFFjr_kJ5VS89cP-NJb82Uw6mI8BMgAESHemIqxOw2x9qkGleCeQzl-hJGgkq4sSubzjRR2ULcs3nTRKdClcs2Ryf",
+      "visualType": "hair",
+      "brand": "케라시스",
+      "regDate": "2026.12.",
+      "coupangPrice": 15210,
+      "naverPrice": 10820,
+      "competitorMall": "11번가",
+      "isRocket": true,
+      "isFreeShipping": true,
+      "rating": 4.9,
+      "reviewCount": 0,
+      "coupangUrl": "https://link.coupang.com/a/jzDlzHraEu",
+      "naverUrl": "https://www.11st.co.kr/products/9306062718",
+      "malls": [
+        {
+          "id": "11st",
+          "name": "11번가",
+          "price": 10820,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 325,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.11st.co.kr/products/9306062718"
+        },
+        {
+          "id": "naver",
+          "name": "네이버쇼핑",
+          "price": 10820,
+          "shipping": 0,
+          "shippingText": "쇼핑몰별 상이",
+          "cardDiscount": 0,
+          "benefit": "네이버 통합검색 확인",
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%BC%80%EB%9D%BC%EC%8B%9C%EC%8A%A4%20%ED%8D%BC%ED%93%B8%20%EC%83%B4%ED%91%B8%20%EB%B0%94%EC%9D%B4%EC%98%AC%EB%A0%9B%20%EB%A1%9C%EC%A6%88"
+        },
         {
           "id": "lotteon",
           "name": "LOTTE ON",
@@ -3190,16 +2948,6 @@
           "url": "https://www.lotteon.com/p/product/LO2834155516"
         },
         {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 13440,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%BC%80%EB%9D%BC%EC%8B%9C%EC%8A%A4%20%ED%8D%BC%ED%93%B8%20%EC%83%B4%ED%91%B8%20%EB%B0%94%EC%9D%B4%EC%98%AC%EB%A0%9B%20%EB%A1%9C%EC%A6%88"
-        },
-        {
           "id": "coupang",
           "name": "쿠팡",
           "price": 15210,
@@ -3207,17 +2955,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 608,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKz6kBMW"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 18280,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 548,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/9535964284"
+          "url": "https://link.coupang.com/a/jzDlzHraEu"
         },
         {
           "id": "auction",
@@ -3265,406 +3003,118 @@
       }
     },
     {
-      "id": "cp-8291072955",
-      "productId": "8291072955",
-      "title": "크리넥스 안심 키친타올 200매",
-      "specs": "생활용품 · 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
-      "searchTags": "크리넥스 키친타올 휴지 키친타올 키친타월 주방휴지 타올",
-      "category": "living",
-      "image": "https://ads-partners.coupang.com/image1/GxS3hhPrjor1X3mXGyMXl5sKAQLgbkKwsMP7Nnh50XrrK9JuaU62_GGgSRKfLJUKrF7V8UrUjlO9BAVTpZxbLziZMreGy6ACxoa8qhmDg0I-mPvZeG1YQJgrUcsMfDyAVEVVgl_MC5FEWSihR81yqlp9xLTOUfAbPIt8as3ewYRIjykHpM6wYvij9zElnPPlLJhzVRDcal73htq_g8FtozZFyzb4GtyAqXu8hrS2jGAZGKmgsJyw8Wsq9vdZCs2npAZWpXFQWzWz07PZisvNhOpiKXtM2PW_ew2j3-Usu0IUKmDSXWZGCnuQVM40gJsuc_fuwHf8g9Uwr9fsQ1D8R2xmoAk6UpT-KhROh9bygIkix33MD4iXHhLrHEXzIgE8WMzDxAEPpIdvvUV2aQd6kRHxiHnc33Ouj3R6vLRR6mX77xfb2NA0jW9TpMhorWyVDcqsgjaplKPpbhSo0Ob6RyWd3Ekq3WZF2udILZV8mXsGYu-mgdLZW5F2d7SB0E0U8Znr73uBeBaXEtgNlGh6b-IwhmF8Kl16f_LFdjUz9vDly9E_AWOpOCHfG-NZ4KwsQNLm8TZo3HqLGMUu5X3ZNZsF1CqhlLucJrDr4uZglg==",
-      "visualType": "tissue",
-      "brand": "크리넥스",
+      "id": "cp-8987680287",
+      "productId": "8987680287",
+      "title": "차단제 선크림, 2개, 50ml",
+      "specs": "뷰티 · 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
+      "searchTags": "라운드랩 자작나무 수분 선크림 선크림 썬크림 자외선차단제 화장품 뷰티 스킨케어",
+      "category": "beauty",
+      "image": "https://ads-partners.coupang.com/image1/BmdOLySTOJNJve73Bvh6MNRpwhYFALtbfgNXoH2F0d2PpKymdk7_RbpjJqMq_FRrAqwNDLJQo5pM5o-NpqJfp-zlId_9vRA1AfClG3H5selqAVrgAif88u0XPZWY58bIi-s4WkUsev5zCadlXxoeZRi54As4iyCYs2XEB4HB-J7h_vFC1FcLOiJLn_zQHyL1ji0nijF382kxLhElI3kAeWDt3zxSF4CpND5VPxf2D2nHADgdiQMIFsTjqWI5h31KLrQDO_rqqKAFekgIkopIIXJ5MpGgbSz9ClP-j4hR1sxeRy3No6npWO1Vj3v15xgqBRaVp4Xi6oKLxVYCFIXmYoXksphbqzCfHNvoIYI_HukXHNRKLg--0vszpen9Jh9JzjDiruNhC7Bflcwz1MeUXYRn3e5Zoyo5izKbZc8inYiayplKVSjTp3htZKTr-uh8soj2dlEqjDw-L7wxVc4NfvcC5h6zqk9m7lMxDvm41hXlc8DsaethjwS8mwZgrnEW25wXQbE3Jn_tCad9xAFebRm138rxWi-D4khpWM5mj8wIAykm7reWYi_AIy8O_Tbqlqw3-CgyboKwWKHpSPS9dCcgSMUUbopg_AdFZfDk_ClWtgCyhrWFohpy6LPf0HIxJMzNEqQy",
+      "visualType": "hair",
+      "brand": "차단제",
       "regDate": "2026.12.",
-      "coupangPrice": 13900,
-      "naverPrice": 11930,
-      "competitorMall": "G마켓",
-      "isRocket": false,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKz9R2OG",
-      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4927904487",
-      "malls": [
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 8930,
-          "shipping": 3000,
-          "shippingText": "배송비 3,000원",
-          "cardDiscount": 268,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4927904487"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 11930,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%ED%81%AC%EB%A6%AC%EB%84%A5%EC%8A%A4%20%EC%95%88%EC%8B%AC%20%ED%82%A4%EC%B9%9C%ED%83%80%EC%98%AC%20200%EB%A7%A4"
-        },
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 13900,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 556,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKz9R2OG"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 15900,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 477,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/9554813509"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 17580,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 527,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F589913576"
-        }
-      ],
-      "trend": {
-        "1m": [
-          15012,
-          14641,
-          14271,
-          14086,
-          13900
-        ],
-        "3m": [
-          15612,
-          15012,
-          14641,
-          14271,
-          13900
-        ],
-        "6m": [
-          16063,
-          15462,
-          15012,
-          14271,
-          13900
-        ]
-      }
-    },
-    {
-      "id": "cp-5441190",
-      "productId": "5441190",
-      "title": "리스테린 토탈케어 플러스 구강청결제",
-      "specs": "생활용품 · 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
-      "searchTags": "리스테린 구강청결제 가글 치약 구강청결제 리스테린 양치",
-      "category": "living",
-      "image": "https://ads-partners.coupang.com/image1/detqpXbgIyRXKdNedaRVvssjThwA6SnFpfr4sKOqbtIc3xeIong3I6D5r51TLtN3PkFf7ACHkJL7Rcv86XYu9nEOz_KoWCBgqS3cK9En27ft2p5fDUmf6xh4QXmTXMbSXTq-ZJys_nvzPUV-ELbNQ-v9bx242jJf2RSlqcH1srO-luHKGo1A_nW63255wY0yKPMiahdT75bAPSNJ9dm1ANae_-4MN5O71WdG5SwEyaHTDNbkRfvu3tuQCeES2BdN4TIsANoVH1wfht7Tc_3ex9_G1o10G6t4yIL83CkSozuqtNKxk4vFdvMs9ooRIz7nTdhCGn0ZnVKmakpJ9YmLBccO-P6C5jNSeYRuPT12hWzDy6jSX2OiF8yxZV5xHs0BHCbK8sZsJiIpaGeYuxCjbGmppx75-cLwLL1eeI1yF37xNbwAbRdTT3VgfOwhkSmnxQf7zLuqjGLbx7WRUG1rvWlNszTfXBnZ_LUWwGsOXSgMNnB44wwH3U7FLvhFwwnZWR-gzyHEgrV7oC1znHSJIlj7pXB9f6eZvu8yeDNh7HCvdMTjN31A9VstRVGrpqlhEtI9C7KmA339fiILc4RjSgZn1c4ppx4K2xzYjGo=",
-      "visualType": "tissue",
-      "brand": "리스테린",
-      "regDate": "2026.12.",
-      "coupangPrice": 15610,
-      "naverPrice": 12570,
+      "coupangPrice": 25890,
+      "naverPrice": 19280,
       "competitorMall": "11번가",
       "isRocket": false,
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKAfYYc8",
-      "naverUrl": "https://www.11st.co.kr/products/9665244568",
+      "coupangUrl": "https://link.coupang.com/a/jzDlzMKosm",
+      "naverUrl": "https://www.11st.co.kr/products/9328087255",
       "malls": [
         {
           "id": "11st",
           "name": "11번가",
-          "price": 9570,
-          "shipping": 3000,
-          "shippingText": "배송비 3,000원",
-          "cardDiscount": 287,
+          "price": 19280,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 578,
           "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/9665244568"
+          "url": "https://www.11st.co.kr/products/9328087255"
         },
         {
           "id": "naver",
           "name": "네이버쇼핑",
-          "price": 12570,
+          "price": 19280,
           "shipping": 0,
           "shippingText": "쇼핑몰별 상이",
           "cardDiscount": 0,
           "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EB%A6%AC%EC%8A%A4%ED%85%8C%EB%A6%B0%20%ED%86%A0%ED%83%88%EC%BC%80%EC%96%B4%20%ED%94%8C%EB%9F%AC%EC%8A%A4%20%EA%B5%AC%EA%B0%95%EC%B2%AD%EA%B2%B0%EC%A0%9C"
-        },
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 12080,
-          "shipping": 3000,
-          "shippingText": "배송비 3,000원",
-          "cardDiscount": 362,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4912061404"
-        },
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 15610,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 624,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKAfYYc8"
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%B0%A8%EB%8B%A8%EC%A0%9C%20%EC%84%A0%ED%81%AC%EB%A6%BC%202%EA%B0%9C%2050ml"
         },
         {
           "id": "ssg",
           "name": "신세계몰",
-          "price": 26580,
+          "price": 19770,
           "shipping": 0,
           "shippingText": "무료배송",
-          "cardDiscount": 797,
+          "cardDiscount": 593,
           "benefit": "오픈마켓 실시간가",
-          "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000861598813"
+          "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000738900549"
         },
         {
           "id": "ssg",
           "name": "이마트몰",
-          "price": 26580,
+          "price": 19770,
           "shipping": 0,
           "shippingText": "무료배송",
-          "cardDiscount": 797,
+          "cardDiscount": 593,
           "benefit": "오픈마켓 실시간가",
-          "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000861594922"
-        },
-        {
-          "id": "ssg",
-          "name": "SSG.COM",
-          "price": 26630,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 799,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000883507394"
-        }
-      ],
-      "trend": {
-        "1m": [
-          16859,
-          16443,
-          16026,
-          15818,
-          15610
-        ],
-        "3m": [
-          17533,
-          16859,
-          16443,
-          16026,
-          15610
-        ],
-        "6m": [
-          18039,
-          17365,
-          16859,
-          16026,
-          15610
-        ]
-      }
-    },
-    {
-      "id": "cp-9852756418",
-      "productId": "9852756418",
-      "title": "삼다수 그린 2L 24개입",
-      "specs": "식품 · 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
-      "searchTags": "제주삼다수 그린 2L 24개 물 생수 먹는샘물 삼다수 무라벨생수 음료",
-      "category": "food",
-      "image": "https://ads-partners.coupang.com/image1/8yW8xa4Vt9gJ8IrF873RsTcziK1auNLkSxs5UpeuDfs6TgIrZWJ-A58-8t6L7fxcCa0j1t-h6go-XK4xnEezDRlY7qNT6WhrmCLD6Cw3GbSHyXxGC0YNFdtf_ozg6HcCrYGqi0m1fOENKoyIgyW2cOwuWbaFngQpkIfDM8XWZlRSJOc38utQyKIkEa0NlY398a1zwKuhS3huD4iM9dsYum4A_jyAA445mYXtR2C8OCcZJ-MiUcWxGrifi8MWqr6rpGtUG4Xa2AmLkCM_vxpTlNPonzzg9VWJx7SnjxCDDkr9h-Y7p_06ka7UtLyP2eeOUyxkK8PW1giWapGxEtI4VziyEtkuWDLtLz6EFggdADb9sRpjnoCOQz8b1SPfMdUvRh7jIWxNdSt_pDwtV0jqXkgyHlIb10tzwwZ4oPvlY812KEztqvoVv2wZXlM4d5C-xPI_Xbi_s4x4ngyaBfTOzIOBcHjEfS_tTRi4VI6zTpxj5laad2oP5O-AAJ8JgBZlNsuyUjhsnjr3YuLqYnoEbmvD7m2rWBoVbhqtN-xjcA==",
-      "visualType": "water",
-      "brand": "삼다수",
-      "regDate": "2026.12.",
-      "coupangPrice": 31900,
-      "naverPrice": 28160,
-      "competitorMall": "G마켓",
-      "isRocket": false,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKAmbN9M",
-      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4886232798",
-      "malls": [
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 28160,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 845,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4886232798"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 28160,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%82%BC%EB%8B%A4%EC%88%98%20%EA%B7%B8%EB%A6%B0%202L%2024%EA%B0%9C%EC%9E%85"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 28220,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 847,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/9701731074"
+          "url": "https://www.ssg.com/item/itemView.ssg?itemId=1000738900549"
         },
         {
           "id": "coupang",
           "name": "쿠팡",
-          "price": 31900,
+          "price": 25890,
           "shipping": 0,
           "shippingText": "무료배송",
-          "cardDiscount": 1276,
+          "cardDiscount": 1036,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKAmbN9M"
+          "url": "https://link.coupang.com/a/jzDlzMKosm"
         },
         {
           "id": "auction",
           "name": "옥션",
-          "price": 32000,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 960,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F694601335"
-        },
-        {
-          "id": "ssg",
-          "name": "신세계몰",
-          "price": 33610,
+          "price": 28660,
           "shipping": 3000,
           "shippingText": "배송비 3,000원",
-          "cardDiscount": 1008,
+          "cardDiscount": 860,
           "benefit": "오픈마켓 실시간가",
-          "url": "https://www.ssg.com/item/itemView.ssg?itemId=1009453032"
+          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F611407226"
+        },
+        {
+          "id": "lotteon",
+          "name": "LOTTE ON",
+          "price": 30730,
+          "shipping": 3000,
+          "shippingText": "배송비 3,000원",
+          "cardDiscount": 922,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.lotteon.com/p/product/LO2728946583"
         }
       ],
       "trend": {
         "1m": [
-          34452,
-          33601,
-          32751,
-          32326,
-          31900
+          27961,
+          27271,
+          26580,
+          26235,
+          25890
         ],
         "3m": [
-          35830,
-          34452,
-          33601,
-          32751,
-          31900
+          29079,
+          27961,
+          27271,
+          26580,
+          25890
         ],
         "6m": [
-          36864,
-          35486,
-          34452,
-          32751,
-          31900
-        ]
-      }
-    },
-    {
-      "id": "cp-8200388334",
-      "productId": "8200388334",
-      "title": "크리넥스 클래식 소프트 천연펄프 미용티슈 2겹",
-      "specs": "생활용품 · 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
-      "searchTags": "크리넥스 각티슈 미용티슈 휴지 각티슈 미용티슈 갑티슈 티슈 화장지",
-      "category": "living",
-      "image": "https://ads-partners.coupang.com/image1/SKLVrjxbUXxpd1HcSItI3UUgV848VacER3PEjq9Z21unz_ldpFa1EBUqf10cv2YKwMzrjku0A1BgEFt6mVWKfc_Q1dmxWYpzqE_hKcZrJnPh94mRqbV0eAlnm3dx278cn_71Z-AfKiGVmQX4psyRglnD1r4SU8T-0sAaqkOBN-OS4oxV-E3Gi3RVUyB3U341SqpubrO6yHssi_9A0u14SB5DGKrHK_P5kyPMJRvunTSFLLIRxuPX4NsaJNRsWTKELyohCCgf-z2CgL1VTCze0zMuFHNTibir63uOqpfC_3vZOw7WvVfJQtOK336oHxgBVnTupbBV7bDezcxNGZQrGO-7RtULxaT_1k-TnOVicvPzGTQiClKf8GKFkpLjYCNQYLYDViTbin50qnNyMzB-qdAWtUYmanh-DgqAvoCDU1jGWoRmR4zb7MH85aghgSc-r8-1CoQYN2eO_4okYaMgE4P1nIUuEPf55u8T3oDpRFlWDkb9XTsNJGX7APy6dFxO8tNxmwlIbZx1dsQRiiPbAaBgSFpS_6hfEcxRIVItOSmsJc3xJIBFTdDNRVFPKfmEie3NgqU0vucv3z_eqWk=",
-      "visualType": "tissue",
-      "brand": "크리넥스",
-      "regDate": "2026.12.",
-      "coupangPrice": 19240,
-      "naverPrice": 14280,
-      "competitorMall": "G마켓",
-      "isRocket": false,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKAtey9k",
-      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4387214788",
-      "malls": [
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 11280,
-          "shipping": 3000,
-          "shippingText": "배송비 3,000원",
-          "cardDiscount": 338,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4387214788"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 14280,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%ED%81%AC%EB%A6%AC%EB%84%A5%EC%8A%A4%20%ED%81%B4%EB%9E%98%EC%8B%9D%20%EC%86%8C%ED%94%84%ED%8A%B8%20%EC%B2%9C%EC%97%B0%ED%8E%84%ED%94%84%20%EB%AF%B8%EC%9A%A9%ED%8B%B0%EC%8A%88%202%EA%B2%B9"
-        },
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 19240,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 770,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKAtey9k"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 23200,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 696,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/9466650721"
-        }
-      ],
-      "trend": {
-        "1m": [
-          20779,
-          20266,
-          19753,
-          19496,
-          19240
-        ],
-        "3m": [
-          21610,
-          20779,
-          20266,
-          19753,
-          19240
-        ],
-        "6m": [
-          22234,
-          21402,
-          20779,
-          19753,
-          19240
+          29918,
+          28800,
+          27961,
+          26580,
+          25890
         ]
       }
     },
@@ -3675,7 +3125,7 @@
       "specs": "가전디지털 · 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
       "searchTags": "로지텍 G102 게이밍 마우스 마우스 게이밍마우스 유선마우스 로지텍",
       "category": "digital",
-      "image": "https://ads-partners.coupang.com/image1/3pxDK3uspkLMxJkz3spFRW2T_vjXwQ1-IfmVW0IXWt2fxg0ze-wHLCSfVfPjRIKzKrKku1dHnekQC7FMzMJumTz5mF1jpKfn-XRe2eLkpApPznPOh8iqHd_5LMX0I1_CED-LYAfAWmsq4vful1BAkaXxDrezex5Fnsc1LTZDmFeJMPgi0HVHlNmBMvBX0_e8QPhVdjgxuC2TJxgJPiiUkmxH43DUSkC8OzOrXPUNJGpyL8kNOiKW2JSoNkoOk07UdFhyVh_6rcHD18PwzdTCMMqPfBLE_6m1oJXCtJBW5frU1ZL-KIEaQhMx_dCS9EvnE7_J3BtYqXAu8jVzAy5sFMxjRUwQBYbFq7mdb-CxqfZ1hVMTGnh8We8opvSmBIgp3dqhuKvjGaZkGmgyNKzq-I7VFHT8T4GwCFWrPyWCMZ3uXb1jxkRt7uqP8BK9daB3JvkLmWwEG4USlXMxXvXqzz0EHXX4H6xvbV7isDTLWGTrARz37u0omGw2hOE81WxnhXnZ4GNEPcyKagJvs_5RbXFOp_wzpgo-bhL6cY5-YnQA402tNWBlEQromS3q89Wy9kYlOzsJMXrKMUZyx4r-VHTbQA==",
+      "image": "https://ads-partners.coupang.com/image1/pBUh3D2Ojmiuw_0SpL8HMuWhBwXucloPpBouk41vqygVZ5KGQPSoCPPCbPmCeRqLHR9n5TNd8St4Y5LFE3L9olHelawQ5DXEUZJtXtb9Ufn2lWfmojeKGEG0wt9RhcDb_KWJYy2uI0MsXW35K2twWdT7FYKxzwxvw_0cBe2BhnH9y83r8DmR8vyiqfiAul8YgZdGPJ6fAcBqnbP1niiDI5UsglODoDzzMZO5-XoZJHRWUYL6tPtGjK3zu-JztSuIRE8aA_1S9OYLQ31rpEzz7EVeHNXxCmA5qVN0NtbT_BI6X0A_picud9UeR5KA1YYq4MCfOuKNxrAyzRD1sVfFwIYHzEB4zufy3PTe-qvf-bdhUBVd41BZe6gkmK_JTzf91fx-FN2iQa5r81MuTlshASdKpmQLxq1Fdc3FsInezn7s69ztWzfqfpPth9tEFz9BY9yOcChxH8gOi2O7tJUzh7F_J98y_X7vGyk7osybTAEqmWhPVcshR7y2vuWjNJw23nSssx5v3gSqiEsR5MZG3J_3qJ56UeRVZQ==",
       "visualType": "laptop",
       "brand": "로지텍G",
       "regDate": "2026.12.",
@@ -3686,7 +3136,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKAx9ixg",
+      "coupangUrl": "https://link.coupang.com/a/jzDlzTDVfg",
       "naverUrl": "https://www.11st.co.kr/products/9762707788",
       "malls": [
         {
@@ -3737,7 +3187,7 @@
           "shippingText": "무료배송",
           "cardDiscount": 1316,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKAx9ixg"
+          "url": "https://link.coupang.com/a/jzDlzTDVfg"
         },
         {
           "id": "lotteon",
@@ -3775,13 +3225,89 @@
       }
     },
     {
+      "id": "cp-9060953923",
+      "productId": "9060953923",
+      "title": "봉지라면 혼합 20봉(신라면5봉+짜파게티5봉+너구리5봉+불닭볶음면5봉), 20개",
+      "specs": "식품 · 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
+      "searchTags": "농심 신라면 120g 라면 봉지라면 신라면 농심 컵라면 면",
+      "category": "food",
+      "image": "https://ads-partners.coupang.com/image1/hce9AAJCCbrHgskmhZ5C6Ex85xgnfl5toFwDzAqgG-VdAQzdQA8QjASwCu7Knjz7XFJ7W2Gonvl7Eup-HhI9qy3ciW4MXexEfgudqi3g52KGwXFP6QwVuRsbvgBHbS7uTW-MAZnLo_mCFcYfx9yoWHsSMlrPLV3KYNMRMz9pDrjasS_07GUCSdTw0XQK03xJX-I47S2FMQB_NmNUjY9L2BgeqezlOq7G_ve5CEQ_gLfKidM0MtqV_hk1YnEyOIASnQ0uJmvqMKbNR011troRYU-RjFS2R5c6FTMajem4eiq2D1NJOsSvQPgPY-MKcDSveQaK1Lq5bZYfX78EfbKEIVHbj6NpvoD80g5fCbMcOYIRKwkCOgalCdTM8FOeVSjACGNeqQbNmsKfS393CRDqBgmP5b3Ey3J-6VCkMtwMfaxtoZCACeQpe2Hcm0HJ7ySFx3N96R6jX3OuWjrBiQdHf9VCHtt0JEh91IFGfPurKfEX40RI01iK3IyyipzO8NhBmFtH3-gkpshLSoOwMTZBg55IsT_pXuV8",
+      "visualType": "coffee",
+      "brand": "봉지라면",
+      "regDate": "2026.12.",
+      "coupangPrice": 26900,
+      "naverPrice": 18310,
+      "competitorMall": "G마켓",
+      "isRocket": false,
+      "isFreeShipping": true,
+      "rating": 4.9,
+      "reviewCount": 0,
+      "coupangUrl": "https://link.coupang.com/a/jzDlzYnWM0",
+      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4324243714",
+      "malls": [
+        {
+          "id": "gmarket",
+          "name": "G마켓",
+          "price": 18310,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 549,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://item.gmarket.co.kr/Item?goodscode=4324243714"
+        },
+        {
+          "id": "naver",
+          "name": "네이버쇼핑",
+          "price": 18310,
+          "shipping": 0,
+          "shippingText": "쇼핑몰별 상이",
+          "cardDiscount": 0,
+          "benefit": "네이버 통합검색 확인",
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EB%B4%89%EC%A7%80%EB%9D%BC%EB%A9%B4%20%ED%98%BC%ED%95%A9%2020%EB%B4%89%2020%EA%B0%9C"
+        },
+        {
+          "id": "coupang",
+          "name": "쿠팡",
+          "price": 26900,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 1076,
+          "benefit": "쿠팡파트너스 공식특가",
+          "url": "https://link.coupang.com/a/jzDlzYnWM0"
+        }
+      ],
+      "trend": {
+        "1m": [
+          29052,
+          28335,
+          27617,
+          27258,
+          26900
+        ],
+        "3m": [
+          30214,
+          29052,
+          28335,
+          27617,
+          26900
+        ],
+        "6m": [
+          31086,
+          29924,
+          29052,
+          27617,
+          26900
+        ]
+      }
+    },
+    {
       "id": "cp-8609013279",
       "productId": "8609013279",
-      "title": "크리넥스 미용티슈 디럭스미니 230매 X 6개입 3개",
+      "title": "크리넥스 미용티슈 디럭스미니 230매 X 6개입 3개, 6개입, 3개",
       "specs": "생활용품 · 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
       "searchTags": "크리넥스 각티슈 미용티슈 휴지 각티슈 미용티슈 갑티슈 티슈 화장지",
       "category": "living",
-      "image": "https://ads-partners.coupang.com/image1/Z6M9Fa4rKOFysiC6ZxZGI7u6UteXl37N5_9rmIyenE9jxJx2Tl_M42yhlsj5k8pyD5u99Iba_b2nCH78Y_57eoB3dALezWOztfbZjrQRaAA0ZjIrL-8cIJkpA_BhhN5K5Sc0jTw051rEHe2q8yFn4LIXT8h8u7wXuseZNoB-kp1rw86EPXpBuBt9B_0jZLyVO_z4qWEqFM_Z_WRmQIvHKDGDZY632OZlcbP89idF7FIMYd3v188jxwYqUMR98gTp3bTpOb2tsLzZ205GS1jjsYg1nrU18VQEGwWg3rObsceBpURu64P2uGC64yotMZ9ec5Ewxt0QSVLCbyziYXDGXea8Lw4Sj75Y-gGpvuzZn4ONggObLURTFS6c8WrYhUgILjUApYO90eR9yo3gv6u3ALoP4nz9XWUNXcodH0Bx0RJCn8DmnTl6-E8Q-loo6Hoy8To_m5IzkdMQ9W0xCaXw0sQXP1UULP77i9vgvDbgBwBOrSZktao53S0KF1lZhSC_5TJL6kYSzpTlKxxPLLB1CSYkevQeu3bskH23vOgRswRPMm_AFG3ywmCJ7MVMIn1IsWTgKuhc7o1dQ_QgkY2pcl_TAtOjyKwJKKPbGNTemA==",
+      "image": "https://ads-partners.coupang.com/image1/_q600lmJxnb_TuiU_rAH3_J2FKHIpHcQNWzAl6fS553ZEfzhQbLt4-TODspGxIkCRxyuXNPFGTMpwCZqd6i4WbmDknA5NzOHaEz7RQ2DAptcwoQARV532Bihcm_CtOYJKJBpRGEQf_nbXFo5GkUPvog9GCDbk1xGBVeO62cpyV_X0iVgTqI1cXBTHRmMbYOht_hf9_YFnYVE6OwycXaem3qhVndbqmxyzC6K5KByazI8pfw6vK0wa5z4jgfBG9hn4kt3XPH2b7q5e8WleeP2zDFuCGycsTECRBkJ9l_J3hWU1PS6Fau0hal268HSZS5xoj7rnhBZ8W9vTUJ1-f_rorHnz8kiD3cm9Pme9qDnM6m4GgLcWstw9ULtpaD2_07_wXTWAlDgjVL_peDIy4f6hwwr3yVmhI2EL9TXzuPKQuehTx14XoyiLzY2qBYMCINdQvJB7wX5snsMP6UKsdzFd6zvhoKeKzAx7eU4Huk6QSBZNAIn_k9R5-0xdTuSrAhGacHcPPUKaD2KX88WkPlVhwupEs6ZEiNx",
       "visualType": "tissue",
       "brand": "크리넥스",
       "regDate": "2026.12.",
@@ -3792,7 +3318,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKF0pBpk",
+      "coupangUrl": "https://link.coupang.com/a/jzDlz6qgBE",
       "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=C780690839",
       "malls": [
         {
@@ -3828,12 +3354,12 @@
         {
           "id": "11st",
           "name": "11번가",
-          "price": 33260,
+          "price": 33610,
           "shipping": 3000,
           "shippingText": "배송비 3,000원",
-          "cardDiscount": 998,
+          "cardDiscount": 1008,
           "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/9626160013"
+          "url": "https://www.11st.co.kr/products/9326980170"
         },
         {
           "id": "coupang",
@@ -3843,7 +3369,7 @@
           "shippingText": "무료배송",
           "cardDiscount": 1476,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKF0pBpk"
+          "url": "https://link.coupang.com/a/jzDlz6qgBE"
         }
       ],
       "trend": {
@@ -3871,109 +3397,13 @@
       }
     },
     {
-      "id": "cp-9060953923",
-      "productId": "9060953923",
-      "title": "봉지라면 혼합 20봉(신라면5봉+짜파게티5봉+너구리5봉+불닭볶음면5봉), 20개",
-      "specs": "식품 · 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
-      "searchTags": "농심 신라면 120g 라면 봉지라면 신라면 농심 컵라면 면",
-      "category": "food",
-      "image": "https://ads-partners.coupang.com/image1/ApyVgZZsuIDYMJyJAgNwdHAPwVRv_jYzomVX14ZOZoAj-9kHmRZfTR2sohMREsMBz-mtZ80sXlvZcrLeKYrogGphf3hDprS9fK7RslbpOhs4Awr0KoCfw7LNnijsnvIINJfJB9gsiFwFyxWr99x-4HH4T3BaSAM-1uRhAJwHu9jLYgw-1s03T3IGTXBE9EZdSNZxNWPPH8OGDnZ-0szGCezq4PDRSOCAb9ysd3-wyDyytwwdkwz-C76TGQ6h5VRatYFxMTpvuyXK2sNSZ6Y5gh-_uFnDxQzyhaGjdgcpZMuG9rDwOXDmCsWmw57C8vcnYFrI-8ijWssD-q3GlJoN7lnT1EgEzd63isESQAnOtr3kKb1P1z8vK08fblB5htNTH6etZdwhDL4p3hXjkyGDxtbEGoa8CYfBZvXjQCu2tBMwPYkCu_IXAyhDoZ4shvcm1OiqE-ieZG2ze_9RgdRxQsm7hZI8EEgruMW92CXRj6F90ocwP8xvkFUqTWCAzqCmEIg95fWlE_3ZQBLFCT6odPWXs9XAgq4=",
-      "visualType": "coffee",
-      "brand": "봉지라면",
-      "regDate": "2026.12.",
-      "coupangPrice": 26900,
-      "naverPrice": 17640,
-      "competitorMall": "G마켓",
-      "isRocket": false,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKF5kkNg",
-      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4324243479",
-      "malls": [
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 17640,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 529,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4324243479"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 17640,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 529,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=E902033575"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 17640,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EB%B4%89%EC%A7%80%EB%9D%BC%EB%A9%B4%20%ED%98%BC%ED%95%A9%2020%EB%B4%89%2020%EA%B0%9C"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 18620,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 559,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/8016089372"
-        },
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 26900,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1076,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKF5kkNg"
-        }
-      ],
-      "trend": {
-        "1m": [
-          29052,
-          28335,
-          27617,
-          27258,
-          26900
-        ],
-        "3m": [
-          30214,
-          29052,
-          28335,
-          27617,
-          26900
-        ],
-        "6m": [
-          31086,
-          29924,
-          29052,
-          27617,
-          26900
-        ]
-      }
-    },
-    {
       "id": "cp-9875860978",
       "productId": "9875860978",
       "title": "제주 삼다수 무라벨 2L x 6개입 4박스 (총24개) 그린",
       "specs": "식품 · 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
       "searchTags": "제주삼다수 그린 2L 24개 물 생수 먹는샘물 삼다수 무라벨생수 음료",
       "category": "food",
-      "image": "https://ads-partners.coupang.com/image1/G-OYDFnaFmRZ23FoGxz9dRgHZ_UD0rrSVUDTFkgNzaSRzpZYgOJeMndNfIIN-m7518h6fKUIr-B44ahD-jubPW_e-8qDQMKdGzkguKvhr4kArQyO9VtRLQHWKJOoj-rCVxBQvbwLN3gwCAdimKt2qQhfhXeNujs53fDXXQ4fymKbRrRrMsY1HT26EBSuO--Icgrwrk3_LEvFB6feH3mrsuYip3V9L_Ecr83wFvN5HOZ4Ke9-_ro1xAmQwsY8hOUCOvcA-8CGt6n5i2pJggb36pF_0YDl_YW97UE6JEJvJEb56fpgTOn_J5JA_kj6cP5jNgdWXvff3Mc3aXQTcIF0ylCXkAxMmxHhsUcLpI9paEM-IXsKq33-nLnWL-hBOhlnHopkJTOx3wPeP6y4nCDwLYWWaee1Kqe1Tx3XaCRkC7vXQHclQ9XS9fT79Mp806nkfxexJ3TyukCVxU5EgprdHhUoCCbhluJSUpa-1KTgUyl9nr50lP64AbTtDGwh6_qoTwm95U43JIG6k9ibJ3VQhpLWXXYi33yYGKKDVdPkjOXk",
+      "image": "https://ads-partners.coupang.com/image1/B5g4LEHSRloAdtHWB8EmD74sXTsCmacEiFr-AjuT-MiiWNEgXtUNfSeRsvEFbexIx0mpP_Q4P0P0zWt5Ra2CwdEF_QmxXFN2wNiXF5BJFtRQAXtqp8PibPGoqMULBEYKtlbPi8kiCDJedikdVnzVKpVsnVK65OPeT65rUp2_CnB8vfimHhR6h-HrVBgVFlxdJiddMfDy2dZlRLZ6g96Z8hF5R9Qdk9nfCSz-gv1oUy1qXzt3KSewpQNEfkTtpu6x-qXC5kwscyHrK5exWGBfkdDk7-gvxGLJ-dgxxb9ChEh7vZnI9liJJW9A2jBWV1ukY5F97arYN4dB-8n1JIPWalcPUGwym-_WqHz706Mbdh92dAeKkvR1QaDQcV6-poi-T_QHfFzlXvxYPVjNbltcOV2C3gxmsVUqluTPuCheCM6cUpaXaPfa8TGJ5xNXprrfIrNKM2VvdWbR5VRFLEUmuomxeK0m0fPEHi1Cc_ZKi0_dmypGctzyIMJTAheuLnPOHb8FEa5R_PdbNTLcFqV8j66TGngUIQl8gLWC2cPTpF3JY_E=",
       "visualType": "water",
       "brand": "제주",
       "regDate": "2026.12.",
@@ -3984,7 +3414,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKGbp9ZA",
+      "coupangUrl": "https://link.coupang.com/a/jzDlAcNGV2",
       "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F729917725",
       "malls": [
         {
@@ -4015,7 +3445,7 @@
           "shippingText": "무료배송",
           "cardDiscount": 1080,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKGbp9ZA"
+          "url": "https://link.coupang.com/a/jzDlAcNGV2"
         }
       ],
       "trend": {
@@ -4043,195 +3473,13 @@
       }
     },
     {
-      "id": "cp-8987680287",
-      "productId": "8987680287",
-      "title": "라운드랩 자작나무 수분 선크림 50ml (SPF50+), 3개, 50ml",
-      "specs": "뷰티 · 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
-      "searchTags": "라운드랩 자작나무 수분 선크림 선크림 썬크림 자외선차단제 화장품 뷰티 스킨케어",
-      "category": "beauty",
-      "image": "https://ads-partners.coupang.com/image1/DH9NRY_vJwK1jTdIDGmAuydQWn0JHRezRUUdsXuJkUVWOjaFFQ7zl6jHPiF8woMMo1wVSuNHvP-uPjtZXc5sTG3ESyXtCY-bOOT0ZX9qo8Njl6fFWg7vdi5EGnK37cXDRCoQmB1IfBxkNjYzzZvKnjSWU2RrTZuDQe7w2sp0uKJsdGnJhMoCBesoTml7elW-em7RkVom1OPk1buJbY6n7ISOcqDtcRAEIqujMQNKCZ2E3Ztc24N5GodGG3awGyfC98is4wA99dauNYcUlD-YLNCs5JWH-5LfThNKseTDVWjieaZ_u6N6GUYitwuUs2EqM2D6iUt5gzH9qfJTauHNuCO1WwUHmr3G2DzTAqvN74c5_EOaoKvpFJZ37vqDIDH9a61WMrbD3A0DrDheBwcP_dB2rVbJvMufiuLY0QP4jgj8POLi8xUs2Ff2p-jgia3cPJm1OMaPL1AQGi_kBHBmaxUOxAflvrxk4lrKclLj4k9HgWmvlqKe9lwyz0EvHo7YuxllIFae3PTckOA1vbEMRsrZwB7ClDyBoIS6CkST5gbjcEO_C88Jb-FKZLB_Lnzju14KfeI0fKibWcngD63H-afhmHjY7sRBrmGDqW6eS2lCktKPf6XR17rZZhjgGDjdzIqrHL6d",
-      "visualType": "hair",
-      "brand": "라운드랩",
-      "regDate": "2026.12.",
-      "coupangPrice": 38840,
-      "naverPrice": 29220,
-      "competitorMall": "옥션",
-      "isRocket": false,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKGgmlW0",
-      "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F747592008",
-      "malls": [
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 29220,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 877,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F747592008"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 29220,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EB%9D%BC%EC%9A%B4%EB%93%9C%EB%9E%A9%20%EC%9E%90%EC%9E%91%EB%82%98%EB%AC%B4%20%EC%88%98%EB%B6%84%20%EC%84%A0%ED%81%AC%EB%A6%BC%2050ml%203%EA%B0%9C"
-        },
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 38840,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1554,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKGgmlW0"
-        }
-      ],
-      "trend": {
-        "1m": [
-          41947,
-          40911,
-          39876,
-          39358,
-          38840
-        ],
-        "3m": [
-          43625,
-          41947,
-          40911,
-          39876,
-          38840
-        ],
-        "6m": [
-          44883,
-          43205,
-          41947,
-          39876,
-          38840
-        ]
-      }
-    },
-    {
-      "id": "cp-9877704417",
-      "productId": "9877704417",
-      "title": "깨끗한나라 프리미엄 30m 와이드 순수",
-      "specs": "생활용품 · 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
-      "searchTags": "깨끗한나라 순수 3겹 화장지 30롤 휴지 화장지 두루마리 롤화장지 깨끗한나라 티슈",
-      "category": "living",
-      "image": "https://ads-partners.coupang.com/image1/CVNrKC3MXYNpJSBZCeARAOF9L5hE_iQ2CGPIjcr3bHJq4EWrm_Bq5y9mO7XpSxTEhYMMgCK4M-jXm3Bu9LyW-oAm6PUjfWrkchHpjjkPiz7gsbzKNZGuNESSqhKuIQYlsmLvQhb0enkf1Z7EUfdbvETYQPbCILTe70gILzgqc5Yrj16g5ri82VAWsDjH0zr7bX-2F46QB_orsUoh7ZoNSBogVYf_BO7TkG39N46D--IYOIpcDmdtcZfpG6jN6jdlz5uV618667tO0Xk-gZpSYnN38JaA_fYL4J5q_umBvaWhYTRL0EjK-hNLjc2CEh4nkiDj4_KdUncyx_dszE9HHWzgzxlaPSAgiQrnNNiGp9ovZw75T4hJrbR8PQ-j-ZgtW6tRPTRiE913bH2uURV6vEOuR_Nm5SHYJHOlEkvdgyH4rV8DYXph4Ava6ae_IO_cYtg0tvVwaKTZtQ9foNnx9N1JrirS4kFu1UKDQqXdjSwV45iyC6NNnH2JLWNsJXktRANu5bRybWcRqulyh7XQCJ5pimuR7AlZUWeWkVMU4607YTE=",
-      "visualType": "tissue",
-      "brand": "깨끗한나라",
-      "regDate": "2026.12.",
-      "coupangPrice": 45900,
-      "naverPrice": 32900,
-      "competitorMall": "G마켓",
-      "isRocket": false,
-      "isFreeShipping": true,
-      "rating": 4.9,
-      "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKGkhwvQ",
-      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4924958374",
-      "malls": [
-        {
-          "id": "gmarket",
-          "name": "G마켓",
-          "price": 32900,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 987,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://item.gmarket.co.kr/Item?goodscode=4924958374"
-        },
-        {
-          "id": "naver",
-          "name": "네이버쇼핑",
-          "price": 32900,
-          "shipping": 0,
-          "shippingText": "쇼핑몰별 상이",
-          "cardDiscount": 0,
-          "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EA%B9%A8%EB%81%97%ED%95%9C%EB%82%98%EB%9D%BC%20%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84%2030m%20%EC%99%80%EC%9D%B4%EB%93%9C%20%EC%88%9C%EC%88%98"
-        },
-        {
-          "id": "auction",
-          "name": "옥션",
-          "price": 35000,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1050,
-          "benefit": "오픈마켓 실시간가",
-          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F733557272"
-        },
-        {
-          "id": "coupang",
-          "name": "쿠팡",
-          "price": 45900,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1836,
-          "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKGkhwvQ"
-        },
-        {
-          "id": "11st",
-          "name": "11번가",
-          "price": 50290,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1509,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/9632253130"
-        },
-        {
-          "id": "lotteon",
-          "name": "LOTTE ON",
-          "price": 57200,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 1716,
-          "benefit": "오픈마켓 실시간가",
-          "url": "https://www.lotteon.com/p/product/LO2729123748"
-        }
-      ],
-      "trend": {
-        "1m": [
-          49572,
-          48348,
-          47124,
-          46512,
-          45900
-        ],
-        "3m": [
-          51555,
-          49572,
-          48348,
-          47124,
-          45900
-        ],
-        "6m": [
-          53042,
-          51059,
-          49572,
-          47124,
-          45900
-        ]
-      }
-    },
-    {
       "id": "cp-9019055318",
       "productId": "9019055318",
       "title": "삼성전자 갤럭시 버즈3 FE 블루투스 이어폰",
       "specs": "가전디지털 · 로켓배송 무료배송 · 타 오픈마켓(옥션 등) 실시간 가격비교",
       "searchTags": "삼성 갤럭시 버즈3 이어폰 블루투스이어폰 무선이어폰 갤럭시버즈 삼성 버즈",
       "category": "digital",
-      "image": "https://ads-partners.coupang.com/image1/10H9aQ0XqxSfDebf18HdqC3O_nyrXXDSXw3L2GL-ZNqF2_nQk5mXr-7ZbflbrxAUvRv0KR-zMXAE_LrSEL-mes21NJ-Hq5j7igL70fPkcWZ6i3YlRXgd97iHQ-WNmpMMgM2xk3xi4Ej20034ZMn6d7P2psnoxeP32HMxVMNWVQ5XbnREDrIYfaemevrYM0ij5s6Al1KaENk7Enp9-NewyH9UKsBu31N82P1tD7UHysMQ_UU5IUHOxFD0kzmGrhSDq8HzISO-G-AT0i2JGC4e3iZdt8YmVwOnw1ounYTgRJI7v4bQY7OKwHgH8p0mW8AnSxkW89rQxQpORzXDSQOWPW054YW9EjVsAkfv__Wsj_fBQLy_MFLnDYXqXNJJYa7CuUMu0sW5FA_0ReRcwrnU9yKtOnNu8EAJt3K31bu3SxoW8fzqvRk4XA70tUJI1inaGPXovjXO4rP66PTzm2Ih1e9E--A8rTMeDzurZNbaGyNCrBPPKW9ss4KVzd61k6v9G76U7-u3JCNAmUA4bbxwbiFj",
+      "image": "https://ads-partners.coupang.com/image1/YqkB0Vnm_SIzdtJFYvdzl_vn4GWjytvKBZdQJlW-si2KksjzWok0HxfuvKHaziTzAVnZCacf2s-xMbJ9IUnewOc2ya8eIXJ8KDn8me9pLSMaidlQKHt5Ghlpbck0zwz5mvhdhF_juZrJFY14k-O88y56RSEEhomrMNGqi7TToPkKHTMtMZVAZmzwbGSCB1acwb0ybiPW0P9qOCU70Bw61_3AHyFWctZAaxtHU131byOCPlC4KGYcq7CfRcAgf0dKvNUXH6_vU3I7wbT05yWWOb0QhPy-MKaKDNzsZ1j2_18r3D1RsXlRPhDxrPSkbOcoM1nPcnHXn-7fCE9VBWbwSU8mMWg7x8eFL_UUGSLJePlBTnlrUJQOu2iwgLtPnkO9WMv5KOdBNxN3OFXAddziQ0GLC6IE_rpBF4yu1_6hVx-sBhPlwUuoZY8m3HKk1hmS5WxM523KYUgnDcX0UYxy7_K-JPydXcVA0c5ftPsyEDvYtFMyySaM0MQfeNv6UG_lM3j3URpP-_MOYu2DnLac4X1S",
       "visualType": "earbuds",
       "brand": "삼성전자",
       "regDate": "2026.12.",
@@ -4242,7 +3490,7 @@
       "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKGnc3Zk",
+      "coupangUrl": "https://link.coupang.com/a/jzDlAgyg68",
       "naverUrl": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F454408058",
       "malls": [
         {
@@ -4303,7 +3551,7 @@
           "shippingText": "로켓무료배송",
           "cardDiscount": 5438,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKGnc3Zk"
+          "url": "https://link.coupang.com/a/jzDlAgyg68"
         },
         {
           "id": "ssg",
@@ -4341,78 +3589,98 @@
       }
     },
     {
-      "id": "cp-9447026502",
-      "productId": "9447026502",
-      "title": "쿠쿠 6인용 전기압력밥솥 CRP-PK0610BGB, 그레이스 브라운, CRP-PK0610BGB",
-      "specs": "가전디지털 · 무료배송 · 타 오픈마켓(11번가 등) 실시간 가격비교",
-      "searchTags": "쿠쿠 전기밥솥 6인용 밥솥 전기밥솥 압력밥솥 쿠쿠 주방가전",
-      "category": "home",
-      "image": "https://ads-partners.coupang.com/image1/GAA7N9nhfJOJRmwQGK49N5hr2gRZU2ISuNMRw_pXO-H4Ym8nyz1QB94g2zdJXojGZwfbnjYSGOX68mmjiStILCudiDd4QXHurXHAGYR2f3qhD8yQxduTx3eH4xVzHt4-thezeoiyNjD_B3ou-rf7zeRBJ7pDQho8t-xyI096uNqsOGm1mDGKEJT5z-F7UYYfpAgMHXfX8MQHH7sm69iYwd0Ykf-JJuMF9PQQe5g43-iCpcaTkFVP6RI8vduIQUqhIO_1y991U4PKxkG2DKCiMc0K-T55rASabQIOp6SQ7cMaTeTjKQaa2lyf9aWw2y3AfoV-NNCXdoNnCZpm2T_0gJZ_vhcCm1NttkIQW9V_5gwn0Ajy1yHedrlhhMVwNkpemA10snIEqR2_ySaNSob_KqRaqTpe6z2k6A_rLUVsdRV1ZKZDdPrvvjNZgf9VOo82bleuNa4LVNQtvKSSeRp6Fq6kaeXp9L2LcY--G818Uk2FfU5Joe50MfigkeBJxx1KCUXaTJbN3TknXLMTfuseIlcduTEZHg==",
+      "id": "cp-8932131418",
+      "productId": "8932131418",
+      "title": "종근당건강 락토핏 생유산균 플러스 프로바이오틱스 2g x 200포, 400g, 4개",
+      "specs": "식품 · 무료배송 · 타 오픈마켓(G마켓 등) 실시간 가격비교",
+      "searchTags": "종근당건강 락토핏 골드 유산균 비타민 영양제 건강식품 락토핏 프로바이오틱스",
+      "category": "food",
+      "image": "https://ads-partners.coupang.com/image1/RH-hODNUymitC3g0RMejM2xrFxuKFclN-rnK2Mndcj8vf5KQamSNetZHZLOsmktLfUNAc-3tzF-Tlu1z60Vd8BZi5Cm1RHy2WJBi--i_xFNE75yEa0lyLRosFY5HtpuA_24wWu4aBSrcNXHqpttjfqHHUFlmXi9zpOB94gUxRlTgBTO3J4K-mOScFwSh2SJDYJANT9HGsSMySXf8J0W_XzIftayKQHMsxHE4O6CmOJ36LOQVBqtiIJW-cZkIUAsTcmuDS3JD0p4eg3Nl7btioXkJuO8NvqXSl3gNMedtM4lcNK1bxE27HMPbxqcisbCXq4Na2Fx_blp1pEDPX3W98yfOcfvG1PAtzXXcTBOoAFe2SElxaqg7T7C6uonEaSzgw82GqFBm63VegdqHwPLzI6LtUaxmXfKOdrnMEm9IFQZFhWnoxCt1GrJMUdpYBFB6ukh5HovKDKyQqAkx4XZGUoUpMqMxp7rcMWsi1v_rP22laHLCJCfh38faFGfH76qHov0xYKM-PnlL3ODsTRoUxCnOeAZ6z3FI",
       "visualType": "coffee",
-      "brand": "쿠쿠",
+      "brand": "종근당건강",
       "regDate": "2026.12.",
-      "coupangPrice": 197400,
-      "naverPrice": 132060,
-      "competitorMall": "11번가",
+      "coupangPrice": 167980,
+      "naverPrice": 111500,
+      "competitorMall": "G마켓",
       "isRocket": false,
-      "isFreeShipping": false,
+      "isFreeShipping": true,
       "rating": 4.9,
       "reviewCount": 0,
-      "coupangUrl": "https://link.coupang.com/a/jzcKGrSTxk",
-      "naverUrl": "https://www.11st.co.kr/products/3462999465",
+      "coupangUrl": "https://link.coupang.com/a/jzDlAmSZ9o",
+      "naverUrl": "https://item.gmarket.co.kr/Item?goodscode=4906161919",
       "malls": [
         {
-          "id": "11st",
-          "name": "11번가",
-          "price": 132060,
-          "shipping": 0,
-          "shippingText": "무료배송",
-          "cardDiscount": 3962,
+          "id": "gmarket",
+          "name": "G마켓",
+          "price": 108000,
+          "shipping": 3500,
+          "shippingText": "배송비 3,500원",
+          "cardDiscount": 3240,
           "benefit": "오픈마켓 실시간가",
-          "url": "https://www.11st.co.kr/products/3462999465"
+          "url": "https://item.gmarket.co.kr/Item?goodscode=4906161919"
         },
         {
           "id": "naver",
           "name": "네이버쇼핑",
-          "price": 132060,
+          "price": 111500,
           "shipping": 0,
           "shippingText": "쇼핑몰별 상이",
           "cardDiscount": 0,
           "benefit": "네이버 통합검색 확인",
-          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%BF%A0%EC%BF%A0%206%EC%9D%B8%EC%9A%A9%20%EC%A0%84%EA%B8%B0%EC%95%95%EB%A0%A5%EB%B0%A5%EC%86%A5%20CRP-PK0610BGB"
+          "url": "https://search.naver.com/search.naver?where=nexearch&query=%EC%A2%85%EA%B7%BC%EB%8B%B9%EA%B1%B4%EA%B0%95%20%EB%9D%BD%ED%86%A0%ED%95%8F%20%EC%83%9D%EC%9C%A0%EC%82%B0%EA%B7%A0%20%ED%94%8C%EB%9F%AC%EC%8A%A4%20%ED%94%84%EB%A1%9C%EB%B0%94%EC%9D%B4%EC%98%A4%ED%8B%B1%EC%8A%A4%202g"
+        },
+        {
+          "id": "lotteon",
+          "name": "LOTTE ON",
+          "price": 140000,
+          "shipping": 3500,
+          "shippingText": "배송비 3,500원",
+          "cardDiscount": 4200,
+          "benefit": "오픈마켓 실시간가",
+          "url": "https://www.lotteon.com/p/product/LO2816519065"
+        },
+        {
+          "id": "auction",
+          "name": "옥션",
+          "price": 144000,
+          "shipping": 0,
+          "shippingText": "무료배송",
+          "cardDiscount": 4320,
+          "benefit": "오픈마켓 실시간가",
+          "url": "http://itempage3.auction.co.kr/DetailView.aspx?ItemNo=F714095869"
         },
         {
           "id": "coupang",
           "name": "쿠팡",
-          "price": 197400,
+          "price": 167980,
           "shipping": 0,
           "shippingText": "무료배송",
-          "cardDiscount": 7896,
+          "cardDiscount": 6719,
           "benefit": "쿠팡파트너스 공식특가",
-          "url": "https://link.coupang.com/a/jzcKGrSTxk"
+          "url": "https://link.coupang.com/a/jzDlAmSZ9o"
         }
       ],
       "trend": {
         "1m": [
-          213192,
-          207928,
-          202664,
-          200032,
-          197400
+          181418,
+          176939,
+          172459,
+          170220,
+          167980
         ],
         "3m": [
-          221720,
-          213192,
-          207928,
-          202664,
-          197400
+          188675,
+          181418,
+          176939,
+          172459,
+          167980
         ],
         "6m": [
-          228115,
-          219588,
-          213192,
-          202664,
-          197400
+          194117,
+          186861,
+          181418,
+          172459,
+          167980
         ]
       }
     }
