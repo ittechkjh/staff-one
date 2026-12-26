@@ -1,1179 +1,772 @@
 /**
- * 쿠팡다나와 (CoupangVS) - 다나와 스타일 3단 정밀 가격비교 & 실시간 API 엔진
+ * BTC QUANT PRO - Interactive Terminal UI & Chart Controller
  */
 
 (function () {
-  const STORAGE_CUSTOM_KEY = 'coupangvs_custom_deals_v1';
-  const STORAGE_RT_KEY = 'coupangvs_realtime_cfg_v1';
-  const STORAGE_WISH_KEY = 'coupangvs_wish_ids_v1';
-
-  const CATEGORIES = [
-    { id: 'all', name: '전체' },
-    { id: 'digital', name: '가전·디지털' },
-    { id: 'living', name: '생활·생필품' },
-    { id: 'food', name: '식품·생수' },
-    { id: 'home', name: '홈·주방' },
-    { id: 'beauty', name: '뷰티' }
-  ];
-
   const state = {
-    mode: 'live',
-    defaultPartnerId: 'AF1949001',
-    rawItems: [],
-    liveItems: [],
-    selectedId: null,
-    includeShipping: false,
-    includeCardDiscount: false,
-    trendPeriod: '1m',
-    isLoadingLive: false,
-    rtConnected: false,
-    rtConfiguredKeys: false,
-    category: 'all',
-    query: '',
-    onlyCoupangCheaper: true,
-    sortBy: 'savings_desc'
+    interval: '1d',
+    overlays: {
+      targets: true,
+      ema: true,
+      bb: false,
+      fib: false
+    },
+    selectedFractalIdx: 0,
+    marketData: null,
+    analysis: null,
+    chart: null,
+    resizeObserver: null
   };
 
-  window.showToast = function (msg) {
+  function showToast(msg) {
     const el = document.getElementById('app-toast');
     if (!el) return;
     el.textContent = msg;
     el.classList.add('show');
-    clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
-  };
-
-  function getRtConfig() {
-    try {
-      const raw = localStorage.getItem(STORAGE_RT_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        // Clear old auto-filled 127.0.0.1:8787 when running on github.io
-        if (location.hostname !== '127.0.0.1' && location.hostname !== 'localhost' && parsed.endpoint === 'http://127.0.0.1:8787') {
-          parsed.endpoint = '';
-        }
-        return parsed;
-      }
-    } catch (e) {}
-    return {
-      partnerId: '',
-      endpoint: '',
-      cpAk: '',
-      cpSk: '',
-      nvId: '',
-      nvSk: ''
-    };
+    clearTimeout(window.__btcToastTimer);
+    window.__btcToastTimer = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
-  function toCoupangPartnersLink(rawUrl, partnerId) {
-    const pid = (partnerId || '').trim().toUpperCase();
-    if (!rawUrl) return '';
-    if (!pid) return rawUrl;
+  function fmtUsd(val, decimals = 0) {
+    if (val === null || val === undefined || isNaN(val)) return '--';
+    return '$' + Number(val).toLocaleString('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+  }
 
-    // Already a link.coupang.com URL with lptag -> replace lptag with user's partnerId
-    if (rawUrl.includes('link.coupang.com/re/AFFSDP')) {
-      return rawUrl.replace(/lptag=[A-Za-z0-9]+/, `lptag=${encodeURIComponent(pid)}`);
+  function fmtKrw(val) {
+    if (!val || isNaN(val)) return '--';
+    return Math.round(val).toLocaleString('ko-KR') + '원';
+  }
+
+  function usdToKrw(usd) {
+    const rate = state.marketData?.derivatives?.usdtKrw || 1380;
+    const kimpMult = 1 + ((state.marketData?.derivatives?.kimchiPremium || 0) / 100);
+    return usd * rate * kimpMult;
+  }
+
+  function renderHeader() {
+    const { ticker, derivatives, fetchedAt } = state.marketData;
+    const usdEl = document.getElementById('hdr-btc-usd');
+    const chgEl = document.getElementById('hdr-btc-chg');
+    const krwEl = document.getElementById('hdr-btc-krw');
+    const kimpEl = document.getElementById('hdr-kimp');
+    const fundEl = document.getElementById('hdr-funding');
+    const btcdEl = document.getElementById('hdr-btcd');
+    const syncEl = document.getElementById('hdr-sync-time');
+
+    if (usdEl) usdEl.textContent = fmtUsd(ticker.lastPrice, 1);
+    if (chgEl) {
+      const pct = ticker.priceChangePercent;
+      chgEl.textContent = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+      chgEl.className = `font-mono-num text-xs font-extrabold ${pct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
     }
-
-    // Standard Coupang product detail URL: https://www.coupang.com/vp/products/{pageKey}?itemId={itemId}
-    const m = rawUrl.match(/coupang\.com\/vp\/products\/(\d+)/);
-    if (m) {
-      const pageKey = m[1];
-      const itemMatch = rawUrl.match(/[?&]itemId=(\d+)/);
-      const itemParam = itemMatch ? `&itemId=${itemMatch[1]}` : '';
-      return `https://link.coupang.com/re/AFFSDP?lptag=${encodeURIComponent(pid)}&pageKey=${pageKey}${itemParam}`;
+    if (krwEl) krwEl.textContent = derivatives.krwPrice ? fmtKrw(derivatives.krwPrice) : fmtKrw(usdToKrw(ticker.lastPrice));
+    if (kimpEl) {
+      const k = derivatives.kimchiPremium;
+      kimpEl.textContent = `김프 ${k >= 0 ? '+' : ''}${k.toFixed(2)}%`;
+      kimpEl.className = `font-mono-num text-[11px] font-bold ${k > 4 ? 'text-rose-400' : k < 0 ? 'text-emerald-400' : 'text-cyan-400'}`;
     }
-
-    return rawUrl;
-  }
-
-  function saveRtConfig(cfg) {
-    localStorage.setItem(STORAGE_RT_KEY, JSON.stringify(cfg));
-  }
-
-  function buildRtHeaders(cfg) {
-    const h = {};
-    if (cfg.cpAk) h['X-Coupang-Access-Key'] = cfg.cpAk;
-    if (cfg.cpSk) h['X-Coupang-Secret-Key'] = cfg.cpSk;
-    if (cfg.nvId) h['X-Naver-Client-Id'] = cfg.nvId;
-    if (cfg.nvSk) h['X-Naver-Client-Secret'] = cfg.nvSk;
-    return h;
-  }
-
-  function getCustomItems() {
-    try {
-      const raw = localStorage.getItem(STORAGE_CUSTOM_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch (e) {
-      return [];
+    if (fundEl) {
+      const fp = derivatives.fundingRate * 100;
+      fundEl.textContent = `펀딩 ${fp >= 0 ? '+' : ''}${fp.toFixed(4)}%`;
+      fundEl.className = fp > 0.03 ? 'text-rose-400' : fp <= 0 ? 'text-emerald-400' : 'text-slate-200';
+    }
+    if (btcdEl) {
+      btcdEl.textContent = derivatives.btcDominance ? `BTC.D ${derivatives.btcDominance.toFixed(1)}%` : '';
+    }
+    if (syncEl && fetchedAt) {
+      const hh = String(fetchedAt.getHours()).padStart(2, '0');
+      const mm = String(fetchedAt.getMinutes()).padStart(2, '0');
+      const ss = String(fetchedAt.getSeconds()).padStart(2, '0');
+      syncEl.textContent = `${hh}:${mm}:${ss}`;
     }
   }
 
-  function saveCustomItems(list) {
-    localStorage.setItem(STORAGE_CUSTOM_KEY, JSON.stringify(list));
-  }
+  function renderHeroAndTargets() {
+    const a = state.analysis;
+    if (!a) return;
 
-  function getWishIds() {
-    try {
-      const raw = localStorage.getItem(STORAGE_WISH_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch (e) {
-      return [];
-    }
-  }
+    const tfLabels = { '1h': '1H 단타/스캘핑', '4h': '4H 단기 스윙', '1d': '1D 일봉 스윙', '1w': '1W 주봉 거시' };
+    const tfBadge = document.getElementById('hero-tf-badge');
+    if (tfBadge) tfBadge.textContent = `기준봉: ${tfLabels[state.interval] || state.interval.toUpperCase()}`;
 
-  function toggleWishId(id) {
-    const list = getWishIds();
-    const idx = list.indexOf(id);
-    if (idx >= 0) {
-      list.splice(idx, 1);
-      window.showToast('관심상품에서 해제되었습니다.');
-    } else {
-      list.push(id);
-      window.showToast('관심상품에 추가되었습니다.');
-    }
-    localStorage.setItem(STORAGE_WISH_KEY, JSON.stringify(list));
-    renderDanawaBoard();
-  }
-
-  function getVisualSvg(visualType, brand) {
-    const map = {
-      earbuds: ['#f8fafc', '#1d64f2', '<rect x="34" y="30" width="52" height="44" rx="16" fill="#fff" stroke="#1d64f2" stroke-width="3"/><line x1="34" y1="47" x2="86" y2="47" stroke="#1d64f2" stroke-width="2"/><circle cx="60" cy="60" r="3" fill="#1d64f2"/>'],
-      laptop: ['#f8fafc', '#111827', '<rect x="24" y="25" width="72" height="44" rx="5" fill="#fff" stroke="#111827" stroke-width="3"/><path d="M16 71h88l-5 6H21l-5-6z" fill="#111827"/>'],
-      tissue: ['#f8fafc', '#059669', '<ellipse cx="60" cy="34" rx="22" ry="8" fill="#fff" stroke="#059669" stroke-width="3"/><path d="M38 34v34c0 5 10 8 22 8s22-3 22-8V34" fill="#fff" stroke="#059669" stroke-width="3"/>'],
-      coffee: ['#f8fafc', '#d97706', '<rect x="38" y="22" width="44" height="54" rx="8" fill="#fff" stroke="#d97706" stroke-width="3"/><rect x="48" y="54" width="24" height="16" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>'],
-      water: ['#f8fafc', '#0891b2', '<rect x="45" y="22" width="30" height="54" rx="7" fill="#fff" stroke="#0891b2" stroke-width="3"/><rect x="53" y="16" width="14" height="6" rx="2" fill="#0891b2"/><line x1="46" y1="44" x2="74" y2="44" stroke="#0891b2" stroke-width="2"/>'],
-      hair: ['#f8fafc', '#e11d48', '<rect x="53" y="20" width="14" height="58" rx="7" fill="#fff" stroke="#e11d48" stroke-width="3"/><circle cx="60" cy="34" r="3" fill="#e11d48"/>'],
-      robot: ['#f8fafc', '#2563eb', '<circle cx="60" cy="50" r="26" fill="#fff" stroke="#2563eb" stroke-width="3"/><circle cx="60" cy="40" r="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>']
-    };
-    const [bg, stroke, art] = map[visualType] || map.earbuds;
-    const safeBrand = (brand || '').slice(0, 12);
-    return `
-      <svg viewBox="0 0 120 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-        <rect width="120" height="100" fill="${bg}"/>
-        ${art}
-        <text x="60" y="93" text-anchor="middle" fill="${stroke}" font-size="9" font-weight="800" opacity="0.8">${safeBrand}</text>
-      </svg>
-    `;
-  }
-
-  function getMallWordmarkHtml(mallId, mallName) {
-    const labels = {
-      coupang: `<span class="mall-wordmark wm-coupang">coupang</span>`,
-      naver: `<span class="mall-wordmark wm-naver">NAVER</span>`,
-      '11st': `<span class="mall-wordmark wm-11st">11번가</span>`,
-      gmarket: `<span class="mall-wordmark wm-gmarket">Gmarket</span>`,
-      auction: `<span class="mall-wordmark wm-auction">AUCTION.</span>`,
-      ssg: `<span class="mall-wordmark wm-ssg">SSG.COM</span>`,
-      lotteon: `<span class="mall-wordmark wm-lotteon">LOTTE ON</span>`
-    };
-    return labels[mallId] || `<span class="mall-wordmark text-[#374151]">${mallName}</span>`;
-  }
-
-  function resolveMallDirectUrl(mallId, existingUrl, item) {
-    const q = encodeURIComponent((item.title || '').replace(/[^\w\s가-힣a-zA-Z0-9]/g, ' ').trim());
-    const hasBlockedNaverSearch = existingUrl && (
-      existingUrl.includes('search.shopping.naver.com') ||
-      existingUrl.includes('msearch.shopping.naver.com')
-    );
-
-    if (mallId === 'coupang') {
-      const cfg = getRtConfig();
-      const activePartnerId = cfg.partnerId || state.defaultPartnerId || '';
-      const baseCpUrl = existingUrl || item.coupangUrl || `https://www.coupang.com/np/search?q=${q}`;
-      return toCoupangPartnersLink(baseCpUrl, activePartnerId);
+    // Circular Gauge
+    const circumference = 2 * Math.PI * 48; // 301.59
+    const ring = document.getElementById('quant-gauge-ring');
+    const scoreEl = document.getElementById('quant-score-num');
+    if (scoreEl) scoreEl.textContent = a.scores.composite;
+    if (ring) {
+      const offset = circumference * (1 - a.scores.composite / 100);
+      ring.style.strokeDashoffset = offset.toFixed(1);
+      ring.style.stroke = a.scores.composite >= 56 ? '#10b981' : a.scores.composite <= 44 ? '#f43f5e' : '#f59e0b';
     }
 
-    if (existingUrl && !hasBlockedNaverSearch) {
-      return existingUrl;
+    const vBadge = document.getElementById('verdict-badge');
+    const vSub = document.getElementById('verdict-subtitle');
+    if (vBadge) {
+      vBadge.textContent = a.verdict.title;
+      vBadge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold mb-2 ${a.verdict.badgeClass}`;
     }
+    if (vSub) vSub.textContent = a.verdict.subtitle;
 
-    const mallUrlMap = {
-      naver: `https://search.naver.com/search.naver?where=nexearch&query=${q}`,
-      '11st': `https://search.11st.co.kr/pc/total-search?kwd=${q}`,
-      gmarket: `https://www.gmarket.co.kr/n/search?keyword=${q}`,
-      auction: `https://www.auction.co.kr/n/search?keyword=${q}`,
-      ssg: `https://www.ssg.com/search.ssg?query=${q}`,
-      lotteon: `https://www.lotteon.com/csearch/search/search?render=search&platform=pc&q=${q}`
+    // 3 Pillars
+    document.getElementById('pillar-tech-val').textContent = `${a.scores.tech}점`;
+    document.getElementById('pillar-tech-bar').style.width = `${a.scores.tech}%`;
+    document.getElementById('pillar-onchain-val').textContent = `${a.scores.onchain}점`;
+    document.getElementById('pillar-onchain-bar').style.width = `${a.scores.onchain}%`;
+    document.getElementById('pillar-fractal-val').textContent = `${a.scores.fractal}점`;
+    document.getElementById('pillar-fractal-bar').style.width = `${a.scores.fractal}%`;
+
+    // Risk / Reward Ratio
+    const rrEl = document.getElementById('rr-ratio-text');
+    if (rrEl) rrEl.textContent = `1 : ${a.levels.rrRatio.toFixed(2)} (2차 1:${a.levels.rrRatio2.toFixed(1)})`;
+    const atrEl = document.getElementById('atr-info-text');
+    if (atrEl) atrEl.textContent = `현재 ATR(14) 평균 변동폭: ${fmtUsd(a.levels.atr)} (${((a.levels.atr / a.price) * 100).toFixed(2)}%)`;
+
+    // Actionable Entry / Exit Cards
+    const pctDiff = (target) => {
+      const p = ((target - a.price) / a.price) * 100;
+      return `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`;
     };
 
-    return mallUrlMap[mallId] || `https://search.naver.com/search.naver?where=nexearch&query=${q}`;
-  }
-
-  function buildMallOffers(item) {
-    if (Array.isArray(item.malls) && item.malls.length > 0) {
-      return item.malls.map(m => {
-        const shipAdd = state.includeShipping ? (m.shipping || 0) : 0;
-        const cardSub = state.includeCardDiscount ? (m.cardDiscount || 0) : 0;
-        const finalPrice = m.isDirectLinkOnly ? 0 : Math.max(0, (m.price || 0) + shipAdd - cardSub);
-        return {
-          ...m,
-          finalPrice,
-          url: resolveMallDirectUrl(m.id, m.url, item)
-        };
-      }).sort((a, b) => {
-        if (a.isDirectLinkOnly && !b.isDirectLinkOnly) return 1;
-        if (!a.isDirectLinkOnly && b.isDirectLinkOnly) return -1;
-        return a.finalPrice - b.finalPrice;
-      });
-    }
-
-    // Fallback for custom-added items
-    const rows = [
+    const cards = [
       {
-        id: 'coupang',
-        name: '쿠팡',
-        price: Number(item.coupangPrice) || 0,
-        finalPrice: Number(item.coupangPrice) || 0,
-        shipping: 0,
-        shippingText: item.isRocket ? '로켓무료배송' : '무료배송',
-        cardDiscount: 0,
-        benefit: '쿠팡파트너스',
-        url: resolveMallDirectUrl('coupang', item.coupangUrl, item)
+        label: '1차 분할 매수 타점 (Entry 1)',
+        price: a.levels.entry1,
+        reason: a.levels.entry1Reason,
+        accent: 'border-emerald-500/35 bg-emerald-500/5',
+        tagClass: 'text-emerald-400',
+        pill: 'BUY 1'
       },
       {
-        id: 'naver',
-        name: '네이버쇼핑',
-        price: Number(item.naverPrice) || 0,
-        finalPrice: Number(item.naverPrice) || 0,
-        shipping: 0,
-        shippingText: '무료배송',
-        cardDiscount: 0,
-        benefit: '네이버 비교가',
-        url: resolveMallDirectUrl('naver', item.naverUrl, item)
+        label: '2차 강력 매수 타점 (Entry 2)',
+        price: a.levels.entry2,
+        reason: a.levels.entry2Reason,
+        accent: 'border-emerald-400/50 bg-emerald-500/10',
+        tagClass: 'text-emerald-300',
+        pill: 'BUY 2'
+      },
+      {
+        label: '1차 목표 익절가 (TP 1)',
+        price: a.levels.tp1,
+        reason: a.levels.tp1Reason,
+        accent: 'border-cyan-500/35 bg-cyan-500/5',
+        tagClass: 'text-cyan-400',
+        pill: 'SELL 1'
+      },
+      {
+        label: '2차 확장 익절가 (TP 2)',
+        price: a.levels.tp2,
+        reason: a.levels.tp2Reason,
+        accent: 'border-amber-500/35 bg-amber-500/5',
+        tagClass: 'text-amber-400',
+        pill: 'SELL 2'
       }
     ];
-    if (item.otherPrice && item.otherPrice > 0) {
-      rows.push({
-        id: '11st',
-        name: item.otherMall || '11번가',
-        price: Number(item.otherPrice),
-        finalPrice: Number(item.otherPrice),
-        shipping: 0,
-        shippingText: '무료배송',
-        cardDiscount: 0,
-        benefit: '오픈마켓',
-        url: resolveMallDirectUrl('11st', '', item)
-      });
-    }
-    return rows.sort((a, b) => a.finalPrice - b.finalPrice);
-  }
 
-  function enrichItem(item) {
-    const cp = Number(item.coupangPrice) || 0;
-    const nv = Number(item.naverPrice) || 0;
-    const savings = nv - cp;
-    const savingsPct = nv > 0 ? Math.round((savings / nv) * 1000) / 10 : 0;
-    const evaluatedMalls = buildMallOffers(item);
-    const bestMall = evaluatedMalls[0];
-    const cfg = getRtConfig();
-    const activePartnerId = cfg.partnerId || state.defaultPartnerId || '';
-    return {
-      ...item,
-      coupangUrl: toCoupangPartnersLink(item.coupangUrl, activePartnerId),
-      coupangPrice: cp,
-      naverPrice: nv,
-      savings,
-      savingsPct,
-      isCoupangCheaper: savings > 0,
-      evaluatedMalls,
-      bestMall
-    };
-  }
-
-  const SYNONYM_GROUPS = [
-    ['휴지', '화장지', '롤화장지', '두루마리', '롤티슈', '각티슈', '키친타올', '키친타월', '티슈'],
-    ['물티슈', '아기물티슈', '유아물티슈', '베베숲'],
-    ['물', '생수', '먹는샘물', '삼다수', '석수', '탐사수', '무라벨생수'],
-    ['밥', '즉석밥', '햇반', '오뚜기밥', '흰밥'],
-    ['청소기', '로봇청소기', '무선청소기', '진공청소기', '물걸레청소기', '로보락'],
-    ['이어폰', '블루투스이어폰', '무선이어폰', '유선이어폰', '에어팟', '이어팟', 'earpods', '갤럭시버즈', '버즈'],
-    ['마우스', '무선마우스', '게이밍마우스', '블루투스마우스', '로지텍'],
-    ['모니터', '게이밍모니터', '울트라기어', '27인치'],
-    ['외장하드', '외장ssd', 'ssd', 'usb메모리'],
-    ['커피', '커피머신', '캡슐커피', '네스프레소', '커피믹스', '믹스커피', '맥심', '카누', '아메리카노'],
-    ['전자레인지', '전자렌지', '렌지'],
-    ['밥솥', '전기밥솥', '압력밥솥', '전기압력밥솥'],
-    ['전기포트', '커피포트', '전기주전자', '주전자'],
-    ['프라이팬', '후라이팬', '인덕션팬', '냄비', '테팔'],
-    ['라면', '봉지라면', '컵라면', '신라면', '멀티팩'],
-    ['김치', '맛김치', '포기김치', '배추김치', '종가', '종가집'],
-    ['세제', '세탁세제', '액체세제', '빨래세제', '퍼실'],
-    ['섬유유연제', '유연제', '다우니'],
-    ['샴푸', '린스', '트리트먼트', '헤어케어'],
-    ['유산균', '락토핏', '프로바이오틱스', '영양제', '비타민'],
-    ['로션', '바디로션', '수분크림', '보습크림', '세타필'],
-    ['선크림', '썬크림', '자외선차단제', '라운드랩']
-  ];
-
-  function expandQueryToken(tok) {
-    const clean = tok.trim().toLowerCase();
-    if (!clean) return [];
-    const variants = new Set([clean]);
-    for (const grp of SYNONYM_GROUPS) {
-      if (grp.some(w => w.includes(clean) || clean.includes(w))) {
-        grp.forEach(w => variants.add(w));
-      }
-    }
-    return Array.from(variants);
-  }
-
-  function matchesSearchQuery(item, q) {
-    if (!q) return true;
-    const hay = `${item.title} ${item.brand || ''} ${item.specs || ''} ${item.searchTags || ''}`.toLowerCase();
-    const hayCompact = hay.replace(/\s+/g, '');
-    const tokens = q.split(/\s+/).filter(Boolean);
-    return tokens.every(tok => {
-      const variants = expandQueryToken(tok);
-      return variants.some(v => hay.includes(v) || hayCompact.includes(v));
-    });
-  }
-
-  function getFilteredItems() {
-    const custom = getCustomItems();
-    const baseSource = state.liveItems.length > 0 ? state.liveItems : [...custom, ...state.rawItems];
-    const all = baseSource.map(enrichItem);
-    const q = state.query.trim().toLowerCase();
-
-    let filtered = all.filter(item => {
-      if (state.onlyCoupangCheaper && !item.isCoupangCheaper && !item.coupangOnlyLive) return false;
-      // 검색어가 입력된 경우에는 현재 선택된 카테고리 탭에 가려지지 않도록 전체 카테고리에서 검색
-      if (!q && state.liveItems.length === 0 && state.category !== 'all' && item.category !== state.category) return false;
-      if (state.liveItems.length === 0 && q) {
-        return matchesSearchQuery(item, q);
-      }
-      return true;
-    });
-
-    // 검색어를 명시적으로 입력했는데 '쿠팡이 더 싼 상품만' 필터 때문에 0건이면 타몰 우위 비교상품도 함께 표시
-    if (q && filtered.length === 0 && state.onlyCoupangCheaper && state.liveItems.length === 0) {
-      filtered = all.filter(item => matchesSearchQuery(item, q));
-    }
-
-    if (state.sortBy === 'savings_desc') {
-      filtered.sort((a, b) => b.savings - a.savings);
-    } else if (state.sortBy === 'pct_desc') {
-      filtered.sort((a, b) => b.savingsPct - a.savingsPct);
-    } else if (state.sortBy === 'price_asc') {
-      filtered.sort((a, b) => a.coupangPrice - b.coupangPrice);
-    }
-
-    return { all, filtered };
-  }
-
-  function buildDanawaTrendSvg(item) {
-    if (!item.trend || !item.trend[state.trendPeriod]) {
-      return `
-        <div class="h-32 flex flex-col items-center justify-center bg-[#f9fafb] rounded-xl border border-[#e5e7eb] text-center px-3">
-          <span class="text-xs font-bold text-[#374151]">실시간 API 조회 상품</span>
-          <span class="text-[11px] text-[#6b7280] mt-1">현재 쿠팡가 ${item.coupangPrice.toLocaleString()}원 / 네이버 ${item.naverPrice.toLocaleString()}원</span>
-        </div>
-      `;
-    }
-
-    const pts = item.trend[state.trendPeriod];
-    const W = 280;
-    const H = 115;
-    const padL = 16;
-    const padR = 16;
-    const padT = 22;
-    const padB = 22;
-    const minP = Math.min(...pts) * 0.985;
-    const maxP = Math.max(...pts) * 1.015;
-    const range = Math.max(1, maxP - minP);
-
-    const coords = pts.map((v, i) => ({
-      val: v,
-      x: padL + (i / (pts.length - 1)) * (W - padL - padR),
-      y: padT + (H - padT - padB) - ((v - minP) / range) * (H - padT - padB)
-    }));
-
-    // Smooth SVG curve
-    let d = `M ${coords[0].x.toFixed(1)},${coords[0].y.toFixed(1)}`;
-    for (let i = 1; i < coords.length; i++) {
-      const prev = coords[i - 1];
-      const curr = coords[i];
-      const cx = ((prev.x + curr.x) / 2).toFixed(1);
-      d += ` C ${cx},${prev.y.toFixed(1)} ${cx},${curr.y.toFixed(1)} ${curr.x.toFixed(1)},${curr.y.toFixed(1)}`;
-    }
-
-    const peak = coords.reduce((a, b) => (b.val > a.val ? b : a), coords[0]);
-    const last = coords[coords.length - 1];
-    const labels = state.trendPeriod === '1m'
-      ? ['4주전', '3주전', '2주전', '1주전', '현재']
-      : state.trendPeriod === '3m'
-      ? ['3개월전', '2개월전', '1개월전', '2주전', '현재']
-      : ['6개월전', '4개월전', '2개월전', '1개월전', '현재'];
-
-    return `
-      <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto select-none">
-        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#e5e7eb" stroke-width="1"/>
-        <path d="${d}" fill="none" stroke="#1d64f2" stroke-width="2.4" stroke-linecap="round"/>
-        <circle cx="${peak.x.toFixed(1)}" cy="${peak.y.toFixed(1)}" r="3.5" fill="#ef4444"/>
-        <text x="${Math.min(W - 42, Math.max(42, peak.x)).toFixed(1)}" y="${Math.max(12, peak.y - 7).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#ef4444">${peak.val.toLocaleString()}원</text>
-        <circle cx="${last.x.toFixed(1)}" cy="${last.y.toFixed(1)}" r="4.5" fill="#1d64f2" stroke="#ffffff" stroke-width="1.5"/>
-        ${coords.map((c, idx) => (idx === 0 || idx === 2 || idx === coords.length - 1)
-          ? `<text x="${c.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#6b7280">${labels[idx]}</text>`
-          : '').join('')}
-      </svg>
-    `;
-  }
-
-  function renderStatusBadges(filteredCount) {
-    const badge = document.getElementById('data-mode-badge');
-    const headerDot = document.getElementById('header-api-dot');
-    const headerLabel = document.getElementById('header-partner-label');
-    const listCountEl = document.getElementById('list-count-text');
-
-    const cfg = getRtConfig();
-    const activePartnerId = (cfg.partnerId || state.defaultPartnerId || '').trim().toUpperCase();
-    const isLiveMode = state.mode === 'live' || state.liveItems.length > 0 || (state.rtConnected && state.rtConfiguredKeys);
-    const isPartnerConnected = Boolean(activePartnerId || isLiveMode);
-
-    if (headerDot) {
-      headerDot.className = `w-2 h-2 rounded-full ${isPartnerConnected ? 'bg-emerald-500' : 'bg-amber-500'}`;
-    }
-
-    if (headerLabel) {
-      headerLabel.textContent = activePartnerId ? `파트너스 연결됨 (${activePartnerId})` : '쿠팡파트너스 연결';
-    }
-
-    if (badge) {
-      if (state.liveItems.length > 0) {
-        badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold whitespace-nowrap';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span><span>실시간 API 검색: ${state.query}</span>`;
-      } else if (state.mode === 'live' && activePartnerId) {
-        badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold whitespace-nowrap';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>공식 API 연동됨 (${activePartnerId})</span>`;
-      } else if (activePartnerId) {
-        badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold whitespace-nowrap';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>수익링크 적용됨 (${activePartnerId})</span>`;
-      } else if (isLiveMode) {
-        badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold whitespace-nowrap';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>실시간 API 연결됨</span>`;
-      } else {
-        badge.className = 'hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-extrabold whitespace-nowrap';
-        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>파트너스 ID 미설정</span>`;
-      }
-    }
-
-    if (listCountEl) {
-      listCountEl.textContent = `${filteredCount}개`;
-    }
-  }
-
-  function renderDanawaBoard() {
-    const board = document.getElementById('danawa-board');
-    if (!board) return;
-
-    if (state.isLoadingLive) {
-      board.innerHTML = `
-        <div class="py-16 text-center">
-          <div class="w-10 h-10 border-4 border-[#1d64f2] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-          <div class="text-base font-extrabold text-[#111827]">"${state.query}" 실시간 가격비교 중...</div>
-          <p class="text-xs text-[#6b7280] mt-1">쿠팡파트너스 API와 네이버 쇼핑 API를 동시 조회하고 있습니다.</p>
-        </div>
-      `;
-      return;
-    }
-
-    const { all, filtered } = getFilteredItems();
-    const hasQuery = Boolean(state.query.trim());
-
-    if (hasQuery && filtered.length === 0) {
-      const qSafe = state.query.trim().replace(/[<>"']/g, '');
-      const cfg = getRtConfig();
-      const pid = (cfg.partnerId || state.defaultPartnerId || 'AF1949001').trim();
-      const cpSearchUrl = `https://link.coupang.com/re/AFFSRP?lptag=${encodeURIComponent(pid)}&pageKey=${encodeURIComponent(qSafe)}`;
-      const quickTags = ['휴지', '물티슈', '생수', '라면', '즉석밥', '커피', '세제', '샴푸', '청소기', '전자레인지', '이어폰', '마우스', '선크림', '유산균'];
-      board.innerHTML = `
-        <div class="py-10 px-4 text-center max-w-xl mx-auto">
-          <div class="text-lg font-black text-[#111827] mb-1.5">"${qSafe}" 비교 상품 안내</div>
-          <p class="text-xs text-[#6b7280] leading-relaxed mb-5">
-            현재 자동 수집된 비교 목록에 일치하는 상품이 없습니다. 아래 쿠팡 실시간 특가 검색으로 바로 이동하거나 인기 비교 키워드를 선택해 보세요.
-          </p>
-          <div class="flex flex-wrap items-center justify-center gap-2.5 mb-6">
-            <a href="https://www.coupang.com/np/search?q=${encodeURIComponent(qSafe)}" target="_blank" rel="noopener noreferrer"
-              onclick="this.href='${cpSearchUrl}'"
-              class="px-4 py-2.5 rounded-lg bg-[#1d64f2] hover:bg-blue-700 text-white text-xs font-extrabold">
-              쿠팡에서 "${qSafe}" 최저가 바로 검색 →
-            </a>
-            <button type="button" onclick="window.resetFilters()"
-              class="px-4 py-2.5 rounded-lg border border-[#d1d5db] hover:border-[#111827] text-xs font-bold text-[#374151]">
-              전체 비교상품 보기
-            </button>
+    const grid = document.getElementById('entry-exit-grid');
+    if (grid) {
+      grid.innerHTML =
+        cards
+          .map(
+            (c) => `
+          <div class="rounded-xl border ${c.accent} p-3.5 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-extrabold ${c.tagClass}">${c.label}</span>
+              <span class="font-mono-num text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-900/80 text-slate-300">${pctDiff(c.price)}</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="font-mono-num text-lg font-black text-white">${fmtUsd(c.price)}</span>
+              <span class="font-mono-num text-[11px] font-bold text-slate-400">${fmtKrw(usdToKrw(c.price))}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1.5 truncate" title="${c.reason}">근거: ${c.reason}</div>
           </div>
-          <div class="pt-4 border-t border-[#f3f4f6]">
-            <div class="text-[11px] font-extrabold text-[#6b7280] mb-2">인기 최저가 비교 키워드</div>
-            <div class="flex flex-wrap items-center justify-center gap-1.5">
-              ${quickTags.map(t => `
-                <button type="button" onclick="window.quickKeyword('${t}')"
-                  class="px-2.5 py-1 rounded-full bg-[#f3f4f6] hover:bg-[#eff6ff] hover:text-[#1d64f2] text-[11px] font-bold text-[#374151]">
-                  #${t}
-                </button>
-              `).join('')}
+        `
+          )
+          .join('') +
+        `
+          <div class="sm:col-span-2 rounded-xl border border-rose-500/35 bg-rose-500/5 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold text-rose-400">손절 무효화가 (Stop Loss)</span>
+              <span class="text-[11px] text-slate-400 ml-2">근거: ${a.levels.slReason}</span>
+            </div>
+            <div class="flex items-baseline gap-2.5 font-mono-num">
+              <span class="text-base font-black text-rose-400">${fmtUsd(a.levels.stopLoss)}</span>
+              <span class="text-xs font-bold text-slate-400">(${fmtKrw(usdToKrw(a.levels.stopLoss))} · ${pctDiff(a.levels.stopLoss)})</span>
             </div>
           </div>
+        `;
+    }
+  }
+
+  function renderChart() {
+    const container = document.getElementById('tv-chart-container');
+    if (!container || !window.LightweightCharts || !state.marketData || !state.analysis) return;
+
+    if (state.chart) {
+      state.chart.remove();
+      state.chart = null;
+    }
+    if (state.resizeObserver) {
+      state.resizeObserver.disconnect();
+    }
+
+    const chart = window.LightweightCharts.createChart(container, {
+      width: container.clientWidth,
+      height: container.clientHeight,
+      layout: {
+        background: { type: 'solid', color: '#0b0f19' },
+        textColor: '#94a3b8',
+        fontFamily: 'JetBrains Mono, Pretendard, sans-serif'
+      },
+      grid: {
+        vertLines: { color: 'rgba(31, 41, 61, 0.55)' },
+        horzLines: { color: 'rgba(31, 41, 61, 0.55)' }
+      },
+      crosshair: {
+        mode: window.LightweightCharts.CrosshairMode.Normal
+      },
+      rightPriceScale: {
+        borderColor: '#1f293d'
+      },
+      timeScale: {
+        borderColor: '#1f293d',
+        timeVisible: state.interval === '1h' || state.interval === '4h'
+      }
+    });
+
+    state.chart = chart;
+
+    const candleSeries = chart.addCandlestickSeries({
+      upColor: '#10b981',
+      downColor: '#f43f5e',
+      borderVisible: false,
+      wickUpColor: '#10b981',
+      wickDownColor: '#f43f5e'
+    });
+
+    const candles = state.marketData.activeCandles;
+    candleSeries.setData(
+      candles.map((c) => ({
+        time: c.time,
+        open: c.open,
+        high: c.high,
+        low: c.low,
+        close: c.close
+      }))
+    );
+
+    // Volume histogram at bottom 16%
+    const volSeries = chart.addHistogramSeries({
+      priceFormat: { type: 'volume' },
+      priceScaleId: ''
+    });
+    volSeries.priceScale().applyOptions({
+      scaleMargins: { top: 0.84, bottom: 0 }
+    });
+    volSeries.setData(
+      candles.map((c) => ({
+        time: c.time,
+        value: c.volume,
+        color: c.close >= c.open ? 'rgba(16, 185, 129, 0.28)' : 'rgba(244, 63, 94, 0.28)'
+      }))
+    );
+
+    const a = state.analysis;
+
+    // EMA Overlay
+    if (state.overlays.ema) {
+      const addLine = (arr, color, title, width = 1.5) => {
+        const s = chart.addLineSeries({ color, lineWidth: width, title, priceLineVisible: false, lastValueVisible: false });
+        const pts = [];
+        for (let i = 0; i < candles.length; i++) {
+          if (arr[i] !== null) pts.push({ time: candles[i].time, value: arr[i] });
+        }
+        s.setData(pts);
+      };
+      addLine(a.series.ema20, '#f59e0b', 'EMA20', 1.6);
+      addLine(a.series.ema50, '#06b6d4', 'EMA50', 1.6);
+      addLine(a.series.ema200, '#a855f7', 'EMA200', 2);
+    }
+
+    // Bollinger Bands Overlay
+    if (state.overlays.bb) {
+      const addBb = (arr, color) => {
+        const s = chart.addLineSeries({
+          color,
+          lineWidth: 1,
+          lineStyle: window.LightweightCharts.LineStyle.Dashed,
+          priceLineVisible: false,
+          lastValueVisible: false
+        });
+        const pts = [];
+        for (let i = 0; i < candles.length; i++) {
+          if (arr[i] !== null) pts.push({ time: candles[i].time, value: arr[i] });
+        }
+        s.setData(pts);
+      };
+      addBb(a.series.bbUpper, 'rgba(56, 189, 248, 0.7)');
+      addBb(a.series.bbLower, 'rgba(56, 189, 248, 0.7)');
+    }
+
+    // Target Price Lines (Entry 1, Entry 2, SL, TP1, TP2)
+    if (state.overlays.targets) {
+      const lines = [
+        { price: a.levels.tp2, color: '#f59e0b', title: '2차 익절 (TP2)', style: 2 },
+        { price: a.levels.tp1, color: '#06b6d4', title: '1차 익절 (TP1)', style: 2 },
+        { price: a.levels.entry1, color: '#10b981', title: '1차 매수 (Entry1)', style: 0 },
+        { price: a.levels.entry2, color: '#34d399', title: '2차 매수 (Entry2)', style: 2 },
+        { price: a.levels.stopLoss, color: '#f43f5e', title: '손절가 (SL)', style: 1 }
+      ];
+      lines.forEach((l) => {
+        candleSeries.createPriceLine({
+          price: l.price,
+          color: l.color,
+          lineWidth: 1.5,
+          lineStyle: l.style,
+          axisLabelVisible: true,
+          title: l.title
+        });
+      });
+    }
+
+    // Fibonacci Reference Lines
+    if (state.overlays.fib) {
+      [
+        { price: a.fib.levels.r382, title: 'Fib 0.382', color: 'rgba(250, 204, 21, 0.65)' },
+        { price: a.fib.levels.r618, title: 'Fib 0.618', color: 'rgba(251, 146, 60, 0.75)' }
+      ].forEach((f) => {
+        candleSeries.createPriceLine({
+          price: f.price,
+          color: f.color,
+          lineWidth: 1,
+          lineStyle: window.LightweightCharts.LineStyle.Dotted,
+          axisLabelVisible: true,
+          title: f.title
+        });
+      });
+    }
+
+    chart.timeScale().fitContent();
+
+    state.resizeObserver = new ResizeObserver(() => {
+      if (state.chart && container.clientWidth > 0) {
+        state.chart.applyOptions({ width: container.clientWidth, height: container.clientHeight });
+      }
+    });
+    state.resizeObserver.observe(container);
+  }
+
+  function renderTechStrategies() {
+    const grid = document.getElementById('tech-strategies-grid');
+    if (!grid || !state.analysis) return;
+
+    grid.innerHTML = state.analysis.techStrategies
+      .map((s) => {
+        const bCls = s.signal === 'bull' ? 'badge-bull' : s.signal === 'bear' ? 'badge-bear' : 'badge-neutral';
+        return `
+        <div class="terminal-card p-4 flex flex-col justify-between gap-2.5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <h3 class="text-sm font-extrabold text-white">${s.name}</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap ${bCls}">${s.signalText}</span>
+            </div>
+            <div class="font-mono-num text-[11px] font-bold text-cyan-400 mb-2">${s.metric}</div>
+            <p class="text-xs text-slate-300 leading-relaxed">${s.reason}</p>
+          </div>
         </div>
       `;
+      })
+      .join('');
+  }
+
+  function renderOnChainSection() {
+    const a = state.analysis;
+    const { onchain, derivatives } = state.marketData;
+    const hr = a.onchainMetrics.hashRibbons;
+
+    // Hash Ribbons Header
+    const badge = document.getElementById('hash-status-badge');
+    const curVal = document.getElementById('hash-current-val');
+    const detailEl = document.getElementById('hash-detail-text');
+    if (curVal) curVal.textContent = hr.currentEH ? `${hr.currentEH.toFixed(1)} EH/s` : '--';
+    if (detailEl) detailEl.textContent = hr.detail || '';
+    if (badge) {
+      badge.textContent = hr.label;
+      badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${
+        hr.status === 'buy_signal' || hr.status === 'healthy_bull'
+          ? 'badge-bull'
+          : hr.status === 'capitulation'
+          ? 'badge-neutral'
+          : 'badge-neutral'
+      }`;
+    }
+
+    // Hash Ribbons SVG Chart
+    const wrap = document.getElementById('hash-chart-wrap');
+    if (wrap && hr.series.length > 5) {
+      const W = 560;
+      const H = 175;
+      const padL = 42, padR = 12, padT = 16, padB = 24;
+      const allVals = hr.series.flatMap((d) => [d.val, d.ma30 || d.val, d.ma60 || d.val]);
+      const minV = Math.min(...allVals) * 0.96;
+      const maxV = Math.max(...allVals) * 1.04;
+      const range = Math.max(1, maxV - minV);
+
+      const toX = (i) => padL + (i / (hr.series.length - 1)) * (W - padL - padR);
+      const toY = (v) => padT + (H - padT - padB) - ((v - minV) / range) * (H - padT - padB);
+
+      const buildPath = (getter) =>
+        hr.series
+          .map((d, i) => {
+            const v = getter(d);
+            if (v === null || v === undefined) return null;
+            return `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)},${toY(v).toFixed(1)}`;
+          })
+          .filter(Boolean)
+          .join(' ');
+
+      const rawPath = buildPath((d) => d.val);
+      const ma30Path = buildPath((d) => d.ma30);
+      const ma60Path = buildPath((d) => d.ma60);
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-full">
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#1f293d" stroke-dasharray="3 3"/>
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#1f293d"/>
+          <text x="4" y="${padT + 4}" fill="#64748b" font-size="9" font-family="JetBrains Mono">${maxV.toFixed(0)} EH</text>
+          <text x="4" y="${H - padB}" fill="#64748b" font-size="9" font-family="JetBrains Mono">${minV.toFixed(0)} EH</text>
+          <path d="${rawPath}" fill="none" stroke="rgba(148,163,184,0.35)" stroke-width="1.2"/>
+          <path d="${ma60Path}" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="${ma30Path}" fill="none" stroke="#10b981" stroke-width="2.4"/>
+          <g font-size="10" font-weight="700">
+            <rect x="${padL + 6}" y="4" width="10" height="3" fill="#10b981"/>
+            <text x="${padL + 20}" y="9" fill="#cbd5e1">30D MA (${hr.ma30EH.toFixed(0)} EH/s)</text>
+            <rect x="${padL + 145}" y="4" width="10" height="3" fill="#a855f7"/>
+            <text x="${padL + 159}" y="9" fill="#cbd5e1">60D MA (${hr.ma60EH.toFixed(0)} EH/s)</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    // Mayer Multiple
+    const mm = a.onchainMetrics.mayerMultiple;
+    document.getElementById('mayer-val').textContent = `${mm.toFixed(2)}x`;
+    document.getElementById('mayer-desc').textContent = `${a.onchainMetrics.mayerText} (200일선: ${fmtUsd(a.onchainMetrics.ma200D)})`;
+    const mmPct = Math.max(2, Math.min(98, ((mm - 0.5) / (2.5 - 0.5)) * 100));
+    document.getElementById('mayer-pointer').style.left = `${mmPct}%`;
+
+    // Derivatives & Network Grid
+    const diff = onchain.difficulty;
+    const fees = onchain.fees;
+    const fundPct = derivatives.fundingRate * 100;
+    const oiBillions = derivatives.openInterestUsd / 1e9;
+    const fngText = onchain.fng ? `${onchain.fng.value} (${onchain.fng.classification})` : `퀀트 심리 ${a.scores.composite}`;
+
+    const metrics = [
+      {
+        label: '바이낸스 펀딩비 (8H)',
+        val: `${fundPct >= 0 ? '+' : ''}${fundPct.toFixed(4)}%`,
+        sub: fundPct <= 0 ? '숏 우세 (반등 우호)' : fundPct > 0.03 ? '롱 과열 경계' : '정상 중립',
+        cls: fundPct <= 0 ? 'text-emerald-400' : fundPct > 0.03 ? 'text-rose-400' : 'text-white'
+      },
+      {
+        label: '선물 미결제약정 (OI)',
+        val: `$${oiBillions.toFixed(2)}B`,
+        sub: `${Math.round(derivatives.openInterestBtc).toLocaleString()} BTC`,
+        cls: 'text-cyan-400'
+      },
+      {
+        label: '글로벌 롱/숏 계정비',
+        val: `${derivatives.longShortRatio.toFixed(2)}`,
+        sub: `롱 ${derivatives.longAccount.toFixed(1)}% / 숏 ${derivatives.shortAccount.toFixed(1)}%`,
+        cls: derivatives.longShortRatio > 2.2 ? 'text-rose-400' : 'text-slate-100'
+      },
+      {
+        label: '채굴 난이도 예상 조정',
+        val: diff ? `${diff.difficultyChange >= 0 ? '+' : ''}${diff.difficultyChange.toFixed(2)}%` : '--',
+        sub: diff ? `진행률 ${diff.progressPercent.toFixed(1)}%` : 'Mempool 연동',
+        cls: 'text-amber-400'
+      },
+      {
+        label: '온체인 수수료 (Mempool)',
+        val: fees ? `${fees.fastestFee} sat/vB` : '--',
+        sub: fees ? `보통 ${fees.halfHourFee} / 절약 ${fees.economyFee} sat/vB` : '--',
+        cls: 'text-slate-100'
+      },
+      {
+        label: '시장 심리 / 공포탐욕',
+        val: fngText,
+        sub: `BTC 도미넌스 ${derivatives.btcDominance.toFixed(1)}%`,
+        cls: 'text-violet-300'
+      }
+    ];
+
+    const mGrid = document.getElementById('onchain-metrics-grid');
+    if (mGrid) {
+      mGrid.innerHTML = metrics
+        .map(
+          (m) => `
+        <div class="terminal-subcard p-3">
+          <div class="text-[10px] font-bold text-slate-400 mb-0.5">${m.label}</div>
+          <div class="font-mono-num text-sm font-black ${m.cls}">${m.val}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5 truncate">${m.sub}</div>
+        </div>
+      `
+        )
+        .join('');
+    }
+  }
+
+  function renderFractalSection() {
+    const a = state.analysis;
+    const fractals = a.fractals || [];
+    const tabsEl = document.getElementById('fractal-tabs');
+    const wrapEl = document.getElementById('fractal-chart-wrap');
+    const statsEl = document.getElementById('fractal-stats-bar');
+    const pillEl = document.getElementById('fractal-summary-pill');
+
+    if (fractals.length === 0) {
+      if (wrapEl) wrapEl.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-400">주봉 프랙탈 데이터를 불러오는 중입니다.</div>`;
       return;
     }
 
-    const pool = filtered.length > 0 ? filtered : all;
-    if (pool.length === 0) {
-      board.innerHTML = `<div class="py-10 text-center text-sm text-[#6b7280]">표시할 상품이 없습니다.</div>`;
-      return;
+    if (state.selectedFractalIdx >= fractals.length) state.selectedFractalIdx = 0;
+    const active = fractals[state.selectedFractalIdx];
+
+    if (pillEl) {
+      const avg = a.avgFractalRet12;
+      pillEl.innerHTML = `Top 3 프랙탈 이후 12주 평균: <span class="font-mono-num ml-1 ${avg >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${avg >= 0 ? '+' : ''}${avg}%</span>`;
     }
 
-    let selected = pool.find(x => x.id === state.selectedId);
-    if (!selected) {
-      selected = pool[0];
-      state.selectedId = selected.id;
-    }
-
-    const best = selected.bestMall;
-    const isWished = getWishIds().includes(selected.id);
-    const otherProducts = pool.filter(x => x.id !== selected.id).slice(0, 3);
-    const compMallLabel = selected.competitorMall || '타 쇼핑몰';
-
-    const thumbHtml = selected.image
-      ? `<img src="${selected.image}" alt="${selected.title}" class="w-full h-full object-contain p-4 bg-white">`
-      : getVisualSvg(selected.visualType, selected.brand);
-
-    const diagText = selected.coupangOnlyLive
-      ? `쿠팡파트너스 실시간 Open API 조회 상품입니다 (<strong class="text-[#1d64f2]">${selected.coupangPrice.toLocaleString()}원</strong>). 아래 쇼핑몰을 클릭해 타몰 실시간 가격과 비교해 보세요.`
-      : selected.isCoupangCheaper
-      ? `${compMallLabel} 최저가(${selected.naverPrice.toLocaleString()}원) 대비 <strong class="text-[#1d64f2]">${selected.savings.toLocaleString()}원(-${selected.savingsPct}%)</strong> 더 저렴합니다!`
-      : `현재 ${compMallLabel} 최저가(${selected.naverPrice.toLocaleString()}원)가 쿠팡보다 ${Math.abs(selected.savings).toLocaleString()}원 저렴합니다.`;
-
-    board.innerHTML = `
-      <!-- Top Product Title & Utility Icons (Danawa Header) -->
-      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 mb-6 border-b border-[#e5e7eb]">
-        <div>
-          <div class="flex flex-wrap items-center gap-2 mb-1.5">
-            <h1 class="text-xl sm:text-[23px] font-black text-[#111827] tracking-tight leading-snug">${selected.title}</h1>
-            <span class="px-2.5 py-0.5 rounded-full bg-[#00b493] text-white text-[11px] font-extrabold whitespace-nowrap">
-              ${selected.isCoupangCheaper ? '쿠팡 최저가 우위' : '가격비교'}
+    if (tabsEl) {
+      tabsEl.innerHTML = fractals
+        .map(
+          (f, idx) => `
+        <button type="button" data-fidx="${idx}" class="fractal-tab w-full ${idx === state.selectedFractalIdx ? 'active' : ''}">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-extrabold text-white">유사도 ${f.rank}위 · ${f.periodLabel}</span>
+            <span class="font-mono-num text-xs font-black text-cyan-400">${f.similarity}% 일치</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>당시 구간 종가 ${fmtUsd(f.endPrice)}</span>
+            <span class="font-mono-num font-bold ${f.ret12 >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+              이후 12주 ${f.ret12 >= 0 ? '+' : ''}${f.ret12}%
             </span>
           </div>
-          <p class="text-xs text-[#6b7280] leading-relaxed">${selected.specs || `${selected.brand} · 로켓배송 및 오픈마켓 최저가 비교`}</p>
-        </div>
+        </button>
+      `
+        )
+        .join('');
 
-        <div class="flex items-center gap-4 text-xs text-[#6b7280] flex-shrink-0 pt-1">
-          <button type="button" onclick="window.handleToggleWish('${selected.id}')" class="flex flex-col items-center gap-0.5 hover:text-[#e60023]">
-            <i data-lucide="heart" class="w-4 h-4 ${isWished ? 'text-[#e60023] fill-current' : ''}"></i>
-            <span class="text-[11px] font-bold">관심</span>
-          </button>
-          <button type="button" onclick="window.copyCurrentCompare('${selected.id}')" class="flex flex-col items-center gap-0.5 hover:text-[#1d64f2]">
-            <i data-lucide="share-2" class="w-4 h-4"></i>
-            <span class="text-[11px] font-bold">공유</span>
-          </button>
-        </div>
+      tabsEl.querySelectorAll('[data-fidx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedFractalIdx = parseInt(btn.getAttribute('data-fidx'), 10);
+          renderFractalSection();
+        });
+      });
+    }
+
+    // SVG Overlay Chart: 24-week matched past vs current + 12-week projected forward path
+    if (wrapEl) {
+      const W = 680;
+      const H = 250;
+      const padL = 44, padR = 16, padT = 22, padB = 26;
+      const nPast = active.histRel.length; // 24
+      const nFwd = active.fwdRel.length; // 12
+      const totalPts = nPast + nFwd;
+
+      const histFull = [...active.histRel, ...active.fwdRel];
+      const allVals = [...histFull, ...active.curRel];
+      const minV = Math.min(...allVals) * 0.96;
+      const maxV = Math.max(...allVals) * 1.04;
+      const range = Math.max(1, maxV - minV);
+
+      const toX = (i) => padL + (i / (totalPts - 1)) * (W - padL - padR);
+      const toY = (v) => padT + (H - padT - padB) - ((v - minV) / range) * (H - padT - padB);
+
+      const splitX = toX(nPast - 1);
+      const curPath = active.curRel.map((v, i) => `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(' ');
+      const pastMatchPath = active.histRel.map((v, i) => `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)},${toY(v).toFixed(1)}`).join(' ');
+      const fwdPoints = [active.histRel[nPast - 1], ...active.fwdRel];
+      const fwdPath = fwdPoints.map((v, i) => `${i === 0 ? 'M' : 'L'} ${toX(nPast - 1 + i).toFixed(1)},${toY(v).toFixed(1)}`).join(' ');
+      const fwdColor = active.ret12 >= 0 ? '#10b981' : '#f43f5e';
+      const fwdFill = active.ret12 >= 0 ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.12)';
+
+      const baseY = toY(100);
+
+      wrapEl.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-full">
+          <!-- Forward projection zone shading -->
+          <rect x="${splitX.toFixed(1)}" y="${padT}" width="${(W - padR - splitX).toFixed(1)}" height="${H - padT - padB}" fill="${fwdFill}"/>
+          <line x1="${splitX.toFixed(1)}" y1="${padT}" x2="${splitX.toFixed(1)}" y2="${H - padB}" stroke="#475569" stroke-dasharray="4 3"/>
+          <line x1="${padL}" y1="${baseY.toFixed(1)}" x2="${W - padR}" y2="${baseY.toFixed(1)}" stroke="#1f293d" stroke-dasharray="2 2"/>
+
+          <!-- Y-axis relative index labels -->
+          <text x="4" y="${padT + 4}" fill="#64748b" font-size="9" font-family="JetBrains Mono">${maxV.toFixed(0)}</text>
+          <text x="4" y="${baseY + 3}" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">100</text>
+          <text x="4" y="${H - padB}" fill="#64748b" font-size="9" font-family="JetBrains Mono">${minV.toFixed(0)}</text>
+
+          <!-- Curves -->
+          <path d="${pastMatchPath}" fill="none" stroke="#06b6d4" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="${curPath}" fill="none" stroke="#f7931a" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="${fwdPath}" fill="none" stroke="${fwdColor}" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="${splitX.toFixed(1)}" cy="${baseY.toFixed(1)}" r="4.5" fill="#f7931a" stroke="#0b0f19" stroke-width="2"/>
+
+          <!-- Labels -->
+          <text x="${padL}" y="${H - 6}" fill="#64748b" font-size="10">-24주 전</text>
+          <text x="${splitX.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#f7931a" font-size="10" font-weight="800">현재 시점</text>
+          <text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="${fwdColor}" font-size="10" font-weight="800">+12주 이후 경로</text>
+
+          <!-- Legend -->
+          <g font-size="10" font-weight="700">
+            <rect x="${padL}" y="5" width="12" height="3" fill="#f7931a"/>
+            <text x="${padL + 16}" y="10" fill="#f1f5f9">현재 BTC 흐름</text>
+            <rect x="${padL + 110}" y="5" width="12" height="3" fill="#06b6d4"/>
+            <text x="${padL + 126}" y="10" fill="#cbd5e1">과거 프랙탈 (${active.periodLabel})</text>
+            <rect x="${padL + 305}" y="5" width="12" height="3" fill="${fwdColor}"/>
+            <text x="${padL + 321}" y="10" fill="${fwdColor}">프랙탈 이후 실제 전개</text>
+          </g>
+        </svg>
+      `;
+    }
+
+    if (statsEl) {
+      const box = (label, ret) => {
+        const projUsd = a.price * (1 + ret / 100);
+        return `
+          <div class="terminal-subcard p-3">
+            <div class="text-[10px] font-bold text-slate-400">${label} (과거 실제 수익률)</div>
+            <div class="font-mono-num text-base font-black ${ret >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-0.5">
+              ${ret >= 0 ? '+' : ''}${ret}%
+            </div>
+            <div class="font-mono-num text-[10px] text-slate-400 mt-0.5">대입 시 ${fmtUsd(projUsd)}</div>
+          </div>
+        `;
+      };
+      statsEl.innerHTML =
+        box('+4주 (1개월 후)', active.ret4) +
+        box('+8주 (2개월 후)', active.ret8) +
+        box('+12주 (3개월 후)', active.ret12);
+    }
+  }
+
+  function renderCalculator() {
+    const grid = document.getElementById('calc-result-grid');
+    if (!grid || !state.analysis) return;
+
+    const capitalKrw = Math.max(100000, Number(document.getElementById('calc-capital')?.value) || 10000000);
+    const w1 = Number(document.getElementById('calc-split')?.value) || 0.4;
+    const w2 = 1 - w1;
+
+    const lv = state.analysis.levels;
+    const e1Krw = usdToKrw(lv.entry1);
+    const e2Krw = usdToKrw(lv.entry2);
+    const slKrw = usdToKrw(lv.stopLoss);
+    const tp1Krw = usdToKrw(lv.tp1);
+    const tp2Krw = usdToKrw(lv.tp2);
+
+    const amt1 = capitalKrw * w1;
+    const amt2 = capitalKrw * w2;
+    const btcQty = amt1 / e1Krw + amt2 / e2Krw;
+    const avgKrw = capitalKrw / btcQty;
+    const maxLossKrw = btcQty * (slKrw - avgKrw);
+    const tp1ProfitKrw = btcQty * (tp1Krw - avgKrw);
+    const tp2ProfitKrw = btcQty * (tp2Krw - avgKrw);
+
+    grid.innerHTML = `
+      <div class="terminal-subcard p-3.5">
+        <div class="text-[10px] font-bold text-slate-400">분할 진입 평균 단가</div>
+        <div class="font-mono-num text-sm font-black text-white mt-1">${fmtKrw(avgKrw)}</div>
+        <div class="font-mono-num text-[10px] text-slate-400 mt-0.5">예상 수량 ${btcQty.toFixed(5)} BTC</div>
       </div>
-
-      <!-- 3-Column Danawa Main Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        
-        <!-- Left Col (4/12): Product Image & Metadata -->
-        <div class="lg:col-span-4">
-          <div class="aspect-square w-full rounded-xl border border-[#e5e7eb] bg-white overflow-hidden flex items-center justify-center">
-            ${thumbHtml}
-          </div>
-          <div class="mt-3 flex items-center justify-center gap-2 text-[11px] text-[#6b7280]">
-            <span>등록: ${selected.regDate || '2026.'}</span>
-            <span>·</span>
-            <span>제조사: ${selected.brand || '공식'}</span>
-            <span>·</span>
-            <span>비교: 쿠팡×네이버</span>
-          </div>
-        </div>
-
-        <!-- Center Col (5/12): Lowest Price, Diagnostic Box & Shopping Mall Table -->
-        <div class="lg:col-span-5">
-          <!-- Big Lowest Price Row -->
-          <div class="flex items-center justify-between gap-3 mb-4">
-            <span class="text-sm font-extrabold text-[#111827]">최저가</span>
-            <div class="flex items-center gap-3">
-              <span class="text-2xl sm:text-[28px] font-black text-[#1d64f2] tabular-nums tracking-tight">
-                ${best.finalPrice.toLocaleString('ko-KR')}<span class="text-lg font-bold">원</span>
-              </span>
-              <a href="${best.url}" target="_blank" rel="noopener noreferrer"
-                class="px-4 py-2.5 rounded-md bg-[#111827] hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold whitespace-nowrap transition-colors">
-                최저가 구매하기
-              </a>
-            </div>
-          </div>
-
-          <!-- Diagnostic Box -->
-          <div class="p-3.5 rounded-lg border border-[#e5e7eb] bg-[#fcfcfd] mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="text-xs leading-relaxed">
-              <div class="font-extrabold text-[#111827] mb-0.5">[가격 진단] 쿠팡 vs 네이버 실시간 비교</div>
-              <div class="text-[#4b5563]">${diagText}</div>
-            </div>
-            <a href="${selected.coupangUrl}" target="_blank" rel="noopener noreferrer"
-              class="px-3 py-1.5 rounded-full border border-[#1d64f2] text-[#1d64f2] hover:bg-[#eff6ff] text-[11px] font-extrabold whitespace-nowrap self-start sm:self-center">
-              쿠팡 바로가기 →
-            </a>
-          </div>
-
-          <!-- Mall Comparison Table Header with Toggles -->
-          <div class="flex items-center justify-between pb-2.5 border-b border-[#111827]">
-            <h3 class="text-sm font-black text-[#111827]">쇼핑몰별 최저가</h3>
-            <div class="flex items-center gap-3 text-xs font-bold text-[#374151]">
-              <button type="button" id="btn-toggle-shipping" class="inline-flex items-center gap-1.5">
-                <span>배송비 포함</span>
-                <span class="dnw-switch ${state.includeShipping ? 'on' : ''}">
-                  <span class="dnw-switch-text">${state.includeShipping ? 'ON' : 'OFF'}</span>
-                  <span class="dnw-switch-knob"></span>
-                </span>
-              </button>
-              <button type="button" id="btn-toggle-card" class="inline-flex items-center gap-1.5">
-                <span>카드할인</span>
-                <span class="dnw-switch ${state.includeCardDiscount ? 'on' : ''}">
-                  <span class="dnw-switch-text">${state.includeCardDiscount ? 'ON' : 'OFF'}</span>
-                  <span class="dnw-switch-knob"></span>
-                </span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Mall Rows -->
-          <div class="divide-y divide-[#f3f4f6]">
-            ${selected.evaluatedMalls.map((m, idx) => `
-              <a href="${m.url}" target="_blank" rel="noopener noreferrer"
-                class="flex items-center justify-between gap-2 py-3 px-1 hover:bg-[#f8fbff] transition-colors group">
-                <div class="w-24 flex-shrink-0">
-                  ${getMallWordmarkHtml(m.id, m.name)}
-                </div>
-                <div class="flex items-center justify-end gap-1.5 w-28 flex-shrink-0 tabular-nums">
-                  ${m.isDirectLinkOnly
-                    ? `<span class="text-xs font-extrabold text-[#4b5563] group-hover:text-[#1d64f2] group-hover:underline">가격확인 →</span>`
-                    : `${idx === 0 ? `<span class="text-[11px] font-extrabold text-[#1d64f2]">최저가</span>` : ''}
-                       <span class="text-sm font-black ${idx === 0 ? 'text-[#1d64f2]' : 'text-[#111827]'} group-hover:underline">
-                         ${m.finalPrice.toLocaleString('ko-KR')}원
-                       </span>`}
-                </div>
-                <div class="text-[11px] text-[#6b7280] w-20 text-center hidden sm:block whitespace-nowrap">
-                  ${m.shippingText || '무료배송'}
-                </div>
-                <div class="text-[11px] text-[#6b7280] flex-1 text-right truncate">
-                  ${m.benefit || ''}
-                </div>
-              </a>
-            `).join('')}
-          </div>
-        </div>
-
-        <!-- Right Col (3/12): Price Trend Chart, Rating & Related Products -->
-        <div class="lg:col-span-3 space-y-5 lg:border-l lg:border-[#f3f4f6] lg:pl-6">
-          
-          <!-- Price Trend Chart -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="text-sm font-black text-[#111827]">최저가 추이</h3>
-              <span class="text-[11px] text-[#6b7280]">단위: 원</span>
-            </div>
-            ${buildDanawaTrendSvg(selected)}
-            <div class="flex items-center justify-center gap-1.5 mt-2">
-              <button type="button" data-period="1m" class="period-tab ${state.trendPeriod === '1m' ? 'active' : ''}">1개월</button>
-              <button type="button" data-period="3m" class="period-tab ${state.trendPeriod === '3m' ? 'active' : ''}">3개월</button>
-              <button type="button" data-period="6m" class="period-tab ${state.trendPeriod === '6m' ? 'active' : ''}">6개월</button>
-            </div>
-          </div>
-
-          <!-- Rating & Key Highlights -->
-          <div class="pt-4 border-t border-[#f3f4f6]">
-            <div class="flex items-center gap-1.5 mb-2">
-              <span class="text-sm font-black text-[#111827]">상품만족도</span>
-              <span class="text-sm font-black text-[#1d64f2]">${selected.rating || '4.9'}점</span>
-              <span class="text-xs text-[#6b7280]">(${(selected.reviewCount || 0).toLocaleString()})</span>
-            </div>
-            <div class="text-xs text-[#4b5563] space-y-1.5 leading-relaxed">
-              <p class="flex items-center gap-1.5">
-                <span class="text-amber-400">★★★★★</span>
-                <span>${selected.isRocket ? '로켓배송 빠른 도착 지원' : '무료배송 최저가 상품'}</span>
-              </p>
-              <p class="text-[11px] text-[#6b7280]">
-                ${selected.isCoupangCheaper
-                  ? `네이버 최저가 대비 ${selected.savings.toLocaleString()}원 절약 가능`
-                  : '쇼핑몰별 배송비·카드할인 조건을 꼭 비교해 보세요.'}
-              </p>
-            </div>
-          </div>
-
-          <!-- Other Products Switcher -->
-          ${otherProducts.length > 0 ? `
-          <div class="pt-4 border-t border-[#f3f4f6]">
-            <h4 class="text-xs font-black text-[#111827] mb-2.5">다른 비교 추천 상품</h4>
-            <div class="grid grid-cols-3 gap-2">
-              ${otherProducts.map(op => {
-                const opImg = op.image
-                  ? `<img src="${op.image}" alt="${op.title}" class="w-full h-full object-contain p-1">`
-                  : getVisualSvg(op.visualType, op.brand);
-                return `
-                  <button type="button" onclick="window.selectBoardProduct('${op.id}')"
-                    class="text-left group" title="${op.title}">
-                    <div class="aspect-square rounded-lg border border-[#e5e7eb] group-hover:border-[#1d64f2] overflow-hidden bg-white mb-1">
-                      ${opImg}
-                    </div>
-                    <div class="text-[10px] font-bold text-[#374151] truncate">${op.title}</div>
-                    <div class="text-[11px] font-black text-[#1d64f2] tabular-nums">${op.coupangPrice.toLocaleString()}원</div>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>` : ''}
-
-        </div>
-
+      <div class="terminal-subcard p-3.5">
+        <div class="text-[10px] font-bold text-rose-400">손절 시 최대 예상 손실</div>
+        <div class="font-mono-num text-sm font-black text-rose-400 mt-1">${fmtKrw(maxLossKrw)}</div>
+        <div class="font-mono-num text-[10px] text-slate-400 mt-0.5">원금 대비 ${((maxLossKrw / capitalKrw) * 100).toFixed(1)}%</div>
+      </div>
+      <div class="terminal-subcard p-3.5">
+        <div class="text-[10px] font-bold text-cyan-400">1차 익절(TP1) 예상 수익</div>
+        <div class="font-mono-num text-sm font-black text-cyan-400 mt-1">+${fmtKrw(Math.max(0, tp1ProfitKrw))}</div>
+        <div class="font-mono-num text-[10px] text-slate-400 mt-0.5">수익률 +${Math.max(0, (tp1ProfitKrw / capitalKrw) * 100).toFixed(1)}%</div>
+      </div>
+      <div class="terminal-subcard p-3.5">
+        <div class="text-[10px] font-bold text-emerald-400">2차 익절(TP2) 예상 수익</div>
+        <div class="font-mono-num text-sm font-black text-emerald-400 mt-1">+${fmtKrw(Math.max(0, tp2ProfitKrw))}</div>
+        <div class="font-mono-num text-[10px] text-slate-400 mt-0.5">수익률 +${Math.max(0, (tp2ProfitKrw / capitalKrw) * 100).toFixed(1)}%</div>
       </div>
     `;
-
-    // Bind toggles inside board
-    document.getElementById('btn-toggle-shipping')?.addEventListener('click', () => {
-      state.includeShipping = !state.includeShipping;
-      renderDanawaBoard();
-    });
-    document.getElementById('btn-toggle-card')?.addEventListener('click', () => {
-      state.includeCardDiscount = !state.includeCardDiscount;
-      renderDanawaBoard();
-    });
-    board.querySelectorAll('[data-period]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.trendPeriod = btn.getAttribute('data-period');
-        renderDanawaBoard();
-      });
-    });
-
-    if (window.lucide) window.lucide.createIcons();
   }
 
-  function renderDealsList() {
-    const listEl = document.getElementById('deals-list');
-    if (!listEl) return;
-
-    const { filtered } = getFilteredItems();
-    renderStatusBadges(filtered.length);
-
-    if (filtered.length === 0) {
-      const qSafe = (state.query || '').replace(/"/g, '&quot;');
-      listEl.innerHTML = `
-        <div class="bg-white rounded-xl border border-[#e5e7eb] p-8 text-center">
-          <p class="text-sm font-bold text-[#111827] mb-2">"${qSafe || '선택한 조건'}"에 해당하는 상품이 없습니다.</p>
-          <button type="button" onclick="window.resetFilters()" class="px-4 py-2 rounded-lg bg-[#1d64f2] text-white text-xs font-extrabold">
-            전체 상품 보기
-          </button>
-        </div>
-      `;
-      return;
-    }
-
-    listEl.innerHTML = filtered.map(item => {
-      const isSelected = item.id === state.selectedId;
-      const thumbHtml = item.image
-        ? `<img src="${item.image}" alt="${item.title}" class="w-full h-full object-contain p-1.5 bg-white">`
-        : getVisualSvg(item.visualType, item.brand);
-
-      return `
-        <div onclick="window.selectBoardProduct('${item.id}')"
-          class="dnw-list-row p-4 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-4 ${isSelected ? 'selected' : ''}">
-          
-          <div class="flex items-start gap-3.5 min-w-0 flex-1">
-            <div class="w-20 h-20 rounded-lg border border-[#e5e7eb] bg-white overflow-hidden flex-shrink-0">
-              ${thumbHtml}
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                ${item.coupangOnlyLive
-                  ? `<span class="px-2 py-0.5 rounded bg-[#1d64f2] text-white text-[10px] font-black">쿠팡 실시간 API</span>`
-                  : item.isCoupangCheaper
-                  ? `<span class="px-2 py-0.5 rounded bg-[#e60023] text-white text-[10px] font-black tabular-nums">쿠팡이 ${item.savings.toLocaleString()}원 저렴 (-${item.savingsPct}%)</span>`
-                  : `<span class="px-2 py-0.5 rounded bg-slate-600 text-white text-[10px] font-bold">${item.competitorMall || '타몰'} 우위</span>`}
-                ${item.isRocket ? `<span class="px-2 py-0.5 rounded bg-blue-50 text-[#1d64f2] text-[10px] font-extrabold">로켓배송</span>` : ''}
-                ${item.isCustom ? `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-bold">직접등록</span>` : ''}
-              </div>
-              <h3 class="text-sm sm:text-[15px] font-extrabold text-[#111827] leading-snug mb-1">${item.title}</h3>
-              <p class="text-[11px] text-[#6b7280] line-clamp-1">${item.specs || ''}</p>
-            </div>
-          </div>
-
-          <div class="flex items-center justify-between md:justify-end gap-4 sm:gap-6 flex-shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-[#f3f4f6]">
-            <div class="text-left md:text-right tabular-nums">
-              <div class="text-[11px] text-[#6b7280]">
-                ${item.coupangOnlyLive
-                  ? `타몰 바로비교 지원`
-                  : `${item.competitorMall || '타몰 최저'} <span class="line-through">${item.naverPrice.toLocaleString()}원</span>`}
-              </div>
-              <div class="text-base sm:text-lg font-black text-[#1d64f2]">
-                쿠팡 ${item.coupangPrice.toLocaleString()}원
-              </div>
-            </div>
-
-            <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
-              <button type="button" onclick="window.selectBoardProduct('${item.id}')"
-                class="px-3 py-2 rounded-lg border border-[#d1d5db] hover:border-[#1d64f2] text-xs font-bold text-[#374151] whitespace-nowrap">
-                상세비교
-              </button>
-              <a href="${item.coupangUrl}" target="_blank" rel="noopener noreferrer"
-                class="px-3.5 py-2 rounded-lg bg-[#111827] hover:bg-slate-800 text-white text-xs font-extrabold whitespace-nowrap">
-                구매하기
-              </a>
-              ${item.isCustom ? `<button type="button" onclick="window.deleteCustomDeal('${item.id}')" class="p-2 text-slate-400 hover:text-rose-500" title="삭제"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
-            </div>
-          </div>
-
-        </div>
-      `;
-    }).join('');
-
-    if (window.lucide) window.lucide.createIcons();
-  }
-
-  function renderAll() {
-    renderDanawaBoard();
-    renderDealsList();
-  }
-
-  function renderCategories() {
-    const strip = document.getElementById('category-strip');
-    if (!strip) return;
-    strip.innerHTML = CATEGORIES.map(c => `
-      <button type="button" data-cat="${c.id}" class="cat-tab ${c.id === state.category ? 'active' : ''}">
-        ${c.name}
-      </button>
-    `).join('');
-
-    strip.querySelectorAll('[data-cat]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.category = btn.getAttribute('data-cat');
-        renderCategories();
-        renderAll();
-      });
-    });
-  }
-
-  window.selectBoardProduct = function (id) {
-    state.selectedId = id;
-    renderAll();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  window.handleToggleWish = toggleWishId;
-
-  window.copyCurrentCompare = function (id) {
-    const { all } = getFilteredItems();
-    const item = all.find(x => x.id === id);
-    if (!item) return;
-    const text = `[쿠팡다나와 가격비교] ${item.title}\n쿠팡가: ${item.coupangPrice.toLocaleString()}원 vs 네이버 최저가: ${item.naverPrice.toLocaleString()}원\n구매링크: ${item.coupangUrl}`;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => window.showToast('비교 정보가 클립보드에 복사되었습니다!'));
-    }
-  };
-
-  window.resetFilters = function () {
-    state.category = 'all';
-    state.query = '';
-    state.selectedId = null;
-    state.liveItems = [];
-    const inp = document.getElementById('search-input');
-    const mInp = document.getElementById('mobile-search-input');
-    const clearBtn = document.getElementById('btn-clear-search');
-    if (inp) inp.value = '';
-    if (mInp) mInp.value = '';
-    if (clearBtn) clearBtn.classList.add('hidden');
-    renderCategories();
-    renderAll();
-  };
-
-  window.quickKeyword = function (kw) {
-    const inp = document.getElementById('search-input');
-    const mInp = document.getElementById('mobile-search-input');
-    const clearBtn = document.getElementById('btn-clear-search');
-    if (inp) inp.value = kw;
-    if (mInp) mInp.value = kw;
-    if (clearBtn) clearBtn.classList.toggle('hidden', !kw);
-    state.selectedId = null;
-    window.triggerRealtimeSearch(kw);
-  };
-
-  window.deleteCustomDeal = function (id) {
-    const list = getCustomItems().filter(x => x.id !== id);
-    saveCustomItems(list);
-    renderAll();
-    window.showToast('등록한 상품이 삭제되었습니다.');
-  };
-
-  async function checkRtHealth(silent = true) {
-    const cfg = getRtConfig();
-    if (!cfg.endpoint) {
-      state.rtConnected = false;
-      state.rtConfiguredKeys = false;
-      renderAll();
-      return { ok: false, reason: 'API 서버 주소가 비어 있습니다.' };
-    }
-
-    const base = cfg.endpoint.replace(/\/+$/, '');
+  async function refreshAll(silent = false) {
+    const loadingBanner = document.getElementById('loading-banner');
     try {
-      const resp = await fetch(`${base}/api/health`, {
-        headers: buildRtHeaders(cfg)
-      });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const data = await resp.json();
-      state.rtConnected = Boolean(data.ok);
-      state.rtConfiguredKeys = Boolean(data.configured);
-      renderAll();
-      if (!silent) {
-        window.showToast(data.configured ? '실시간 API 서버 및 키 연결 성공!' : '서버 연결됨 (API 키 설정이 필요합니다)');
+      const data = await window.BTCApi.fetchAllMarketData(state.interval);
+      if (!data.activeCandles || data.activeCandles.length < 30) {
+        throw new Error('캔들 데이터를 불러오지 못했습니다.');
       }
-      return data;
-    } catch (err) {
-      state.rtConnected = false;
-      state.rtConfiguredKeys = false;
-      renderAll();
-      return { ok: false, reason: err.message || '서버에 연결할 수 없습니다.' };
-    }
-  }
-
-  window.triggerRealtimeSearch = async function (query) {
-    const q = (query || '').trim();
-    state.query = q;
-
-    if (!q) {
-      state.liveItems = [];
-      renderAll();
-      return;
-    }
-
-    const cfg = getRtConfig();
-    if (!cfg.endpoint) {
-      state.liveItems = [];
-      state.selectedId = null;
-      renderAll();
-      return;
-    }
-
-    const base = cfg.endpoint.replace(/\/+$/, '');
-    state.isLoadingLive = true;
-    renderDanawaBoard();
-
-    try {
-      const resp = await fetch(`${base}/api/compare?q=${encodeURIComponent(q)}`, {
-        headers: buildRtHeaders(cfg)
+      state.marketData = data;
+      state.analysis = window.BTCIndicators.runFullQuantAnalysis({
+        activeCandles: data.activeCandles,
+        dailyCandles: data.dailyCandles,
+        weeklyCandles: data.weeklyCandles,
+        onchain: data.onchain,
+        derivatives: data.derivatives,
+        ticker: data.ticker
       });
-      const data = await resp.json();
-      state.isLoadingLive = false;
 
-      if (!resp.ok || !data.ok) {
-        state.liveItems = [];
-        renderAll();
-        window.showToast(data.error || '실시간 API 조회 실패 (연결 설정을 확인해 주세요)');
-        return;
+      if (loadingBanner) loadingBanner.classList.add('hidden');
+      renderHeader();
+      renderHeroAndTargets();
+      renderChart();
+      renderTechStrategies();
+      renderOnChainSection();
+      renderFractalSection();
+      renderCalculator();
+
+      if (!silent) showToast(`실시간 BTC 데이터 및 타점 분석 갱신 완료 (${state.interval.toUpperCase()})`);
+    } catch (err) {
+      console.error(err);
+      if (loadingBanner) {
+        loadingBanner.innerHTML = `<div class="text-sm font-bold text-rose-400">실시간 API 연결 오류: ${err.message}. 잠시 후 새로고침 버튼을 눌러주세요.</div>`;
       }
-
-      state.liveItems = Array.isArray(data.items) ? data.items : [];
-      state.selectedId = state.liveItems[0]?.id || null;
-      state.rtConnected = true;
-      state.rtConfiguredKeys = true;
-      renderAll();
-      window.showToast(`"${q}" 실시간 비교 ${state.liveItems.length}건 완료!`);
-    } catch (err) {
-      state.isLoadingLive = false;
-      state.liveItems = [];
-      renderAll();
-      window.showToast('실시간 API 서버와 통신할 수 없습니다.');
     }
-  };
-
-  async function loadDealsJson() {
-    try {
-      const resp = await fetch(`data/deals.json?t=${Date.now()}`);
-      if (!resp.ok) throw new Error('Failed to load deals.json');
-      const data = await resp.json();
-      state.mode = data.mode || 'sample';
-      state.defaultPartnerId = (data.partnerId || '').trim();
-      state.rawItems = Array.isArray(data.items) ? data.items : [];
-    } catch (err) {
-      state.rawItems = [];
-      window.showToast('상품 데이터를 불러오지 못했습니다.');
-    }
-    renderAll();
   }
 
   function bindEvents() {
-    const searchInput = document.getElementById('search-input');
-    const searchForm = document.getElementById('search-form');
-    const clearBtn = document.getElementById('btn-clear-search');
+    document.getElementById('btn-refresh')?.addEventListener('click', () => refreshAll(false));
 
-    let timer;
-    searchInput?.addEventListener('input', (e) => {
-      state.query = e.target.value;
-      state.selectedId = null;
-      clearBtn?.classList.toggle('hidden', !state.query);
-      if (!state.query.trim()) {
-        state.liveItems = [];
-      }
-      clearTimeout(timer);
-      timer = setTimeout(renderAll, 180);
+    document.querySelectorAll('#tf-selector [data-tf]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tf = btn.getAttribute('data-tf');
+        if (tf === state.interval) return;
+        state.interval = tf;
+        document.querySelectorAll('#tf-selector [data-tf]').forEach((b) => b.classList.toggle('active', b === btn));
+        refreshAll(false);
+      });
     });
 
-    clearBtn?.addEventListener('click', () => {
-      if (searchInput) searchInput.value = '';
-      state.query = '';
-      state.liveItems = [];
-      clearBtn.classList.add('hidden');
-      renderAll();
+    document.querySelectorAll('#overlay-controls [data-overlay]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-overlay');
+        state.overlays[key] = !state.overlays[key];
+        btn.classList.toggle('active', state.overlays[key]);
+        renderChart();
+      });
     });
 
-    searchForm?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      window.triggerRealtimeSearch(searchInput?.value || '');
-    });
-
-    document.getElementById('toggle-cheaper-only')?.addEventListener('change', (e) => {
-      state.onlyCoupangCheaper = e.target.checked;
-      renderAll();
-    });
-
-    document.getElementById('sort-select')?.addEventListener('change', (e) => {
-      state.sortBy = e.target.value;
-      renderAll();
-    });
-
-    // Add Deal Modal
-    const addModal = document.getElementById('add-deal-modal');
-    document.getElementById('btn-open-add-deal')?.addEventListener('click', () => addModal?.classList.remove('hidden'));
-    document.getElementById('btn-close-add-deal')?.addEventListener('click', () => addModal?.classList.add('hidden'));
-    addModal?.addEventListener('click', (e) => {
-      if (e.target === addModal) addModal.classList.add('hidden');
-    });
-
-    document.getElementById('add-deal-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const title = document.getElementById('add-title').value.trim();
-      const cpPrice = parseInt(document.getElementById('add-cp-price').value, 10) || 0;
-      const nvPrice = parseInt(document.getElementById('add-nv-price').value, 10) || 0;
-      const otPrice = parseInt(document.getElementById('add-ot-price').value, 10) || 0;
-      const cpUrl = document.getElementById('add-cp-url').value.trim();
-      const imgUrl = document.getElementById('add-img-url').value.trim();
-      const cat = document.getElementById('add-category').value;
-      const isRocket = document.getElementById('add-rocket').checked;
-
-      if (!title || cpPrice <= 0 || nvPrice <= 0) {
-        window.showToast('상품명, 쿠팡 가격, 네이버 가격을 입력해 주세요.');
-        return;
-      }
-
-      const newDeal = {
-        id: 'custom-' + Date.now(),
-        title,
-        specs: '사용자 직접 등록 비교 상품',
-        category: cat,
-        image: imgUrl,
-        visualType: 'earbuds',
-        brand: '직접등록',
-        regDate: '오늘',
-        coupangPrice: cpPrice,
-        naverPrice: nvPrice,
-        otherPrice: otPrice || nvPrice,
-        otherMall: '타몰',
-        isRocket,
-        isFreeShipping: true,
-        isCustom: true,
-        coupangUrl: cpUrl || `https://www.coupang.com/np/search?q=${encodeURIComponent(title)}`,
-        naverUrl: `https://search.naver.com/search.naver?where=nexearch&query=${encodeURIComponent(title)}`
-      };
-
-      const list = getCustomItems();
-      list.unshift(newDeal);
-      saveCustomItems(list);
-      state.selectedId = newDeal.id;
-
-      e.target.reset();
-      addModal?.classList.add('hidden');
-      renderAll();
-      window.showToast('새 쿠팡파트너스 상품이 등록되었습니다!');
-    });
-
-    // Coupang Partners ID & Realtime API Settings Modal
-    const guideModal = document.getElementById('guide-modal');
-    const rtTestBox = document.getElementById('rt-test-result');
-
-    function readRtForm() {
-      return {
-        partnerId: (document.getElementById('rt-partner-id')?.value || '').trim().toUpperCase(),
-        endpoint: (document.getElementById('rt-endpoint')?.value || '').trim().replace(/\/+$/, ''),
-        cpAk: (document.getElementById('rt-cp-ak')?.value || '').trim(),
-        cpSk: (document.getElementById('rt-cp-sk')?.value || '').trim(),
-        nvId: (document.getElementById('rt-nv-id')?.value || '').trim(),
-        nvSk: (document.getElementById('rt-nv-sk')?.value || '').trim()
-      };
-    }
-
-    document.getElementById('btn-open-guide')?.addEventListener('click', () => {
-      const cfg = getRtConfig();
-      if (document.getElementById('rt-partner-id')) document.getElementById('rt-partner-id').value = cfg.partnerId || state.defaultPartnerId || '';
-      if (document.getElementById('rt-endpoint')) document.getElementById('rt-endpoint').value = cfg.endpoint || '';
-      if (document.getElementById('rt-cp-ak')) document.getElementById('rt-cp-ak').value = cfg.cpAk || '';
-      if (document.getElementById('rt-cp-sk')) document.getElementById('rt-cp-sk').value = cfg.cpSk || '';
-      if (document.getElementById('rt-nv-id')) document.getElementById('rt-nv-id').value = cfg.nvId || '';
-      if (document.getElementById('rt-nv-sk')) document.getElementById('rt-nv-sk').value = cfg.nvSk || '';
-      if (rtTestBox) rtTestBox.classList.add('hidden');
-      guideModal?.classList.remove('hidden');
-    });
-
-    document.getElementById('btn-close-guide')?.addEventListener('click', () => guideModal?.classList.add('hidden'));
-    guideModal?.addEventListener('click', (e) => {
-      if (e.target === guideModal) guideModal.classList.add('hidden');
-    });
-
-    document.getElementById('btn-test-rt-api')?.addEventListener('click', async () => {
-      const cfg = readRtForm();
-      saveRtConfig(cfg);
-      if (rtTestBox) {
-        rtTestBox.className = 'p-2.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700';
-        rtTestBox.textContent = '연결 확인 중...';
-        rtTestBox.classList.remove('hidden');
-      }
-      const res = await checkRtHealth(true);
-      if (rtTestBox) {
-        if (res.ok && res.hasCoupang && res.hasNaver) {
-          rtTestBox.className = 'p-2.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-          rtTestBox.textContent = '✓ 쿠팡파트너스 + 네이버 쇼핑 API 모두 확인됨! 실시간 다중 쇼핑몰 가격비교 검색이 동작합니다.';
-        } else if (res.ok && res.hasCoupang) {
-          rtTestBox.className = 'p-2.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
-          rtTestBox.textContent = '✓ 쿠팡파트너스 API 연결 성공! 실시간 쿠팡 검색이 가능합니다. (네이버 API 추가 시 타몰 가격 숫자까지 자동 비교)';
-        } else if (res.ok) {
-          rtTestBox.className = 'p-2.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200';
-          rtTestBox.textContent = `서버 연결됨 — 쿠팡파트너스 API 키를 입력해 주세요.`;
-        } else {
-          rtTestBox.className = 'p-2.5 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
-          rtTestBox.textContent = `연결 실패: ${res.reason}`;
-        }
-      }
-    });
-
-    document.getElementById('realtime-api-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const cfg = readRtForm();
-      saveRtConfig(cfg);
-      if (cfg.endpoint) {
-        await checkRtHealth(true);
-      }
-      renderAll();
-      guideModal?.classList.add('hidden');
-      if (cfg.partnerId) {
-        window.showToast(`✓ 쿠팡파트너스 ID (${cfg.partnerId}) 수익 링크가 전 상품에 적용되었습니다!`);
-      } else {
-        window.showToast('설정이 저장되었습니다.');
-      }
-    });
+    document.getElementById('calc-capital')?.addEventListener('input', renderCalculator);
+    document.getElementById('calc-split')?.addEventListener('change', renderCalculator);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    renderCategories();
     bindEvents();
-    loadDealsJson();
-    checkRtHealth(true);
     if (window.lucide) window.lucide.createIcons();
+    refreshAll(true);
+
+    // 45초마다 실시간 시세 및 타점 자동 동기화
+    setInterval(() => refreshAll(true), 45000);
   });
 })();

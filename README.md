@@ -1,20 +1,25 @@
-# 쿠팡싸다 (CoupangVS) — 쿠팡파트너스 × 네이버쇼핑 실시간 최저가 비교
+# BTC QUANT PRO — 비트코인 매수·매도 타점 & 온체인·프랙탈 분석 터미널
 
-> 쿠팡에서 판매 중인 상품 중 **네이버쇼핑 및 타 오픈마켓보다 실제로 더 저렴한 상품**만 골라 직관적으로 비교해 주는 웹 애플리케이션입니다.
+실시간 공개 API(Binance Spot/Futures, Upbit, Mempool.space, CoinGecko)를 브라우저에서 직접 연동하여 **기술적 분석 기법 · 온체인 데이터 · 파생 수급 · 2017~2026 역사적 프랙탈 상관관계**를 종합해 비트코인(BTC)의 분할 매수·매도 타점과 손익비를 산출하는 정적 웹 터미널입니다.
 
-- **라이브 사이트**: [https://ittechkjh.github.io/staff-one/](https://ittechkjh.github.io/staff-one/)
-- **저장소**: [https://github.com/ittechkjh/staff-one](https://github.com/ittechkjh/staff-one)
-
----
+- **라이브 데모**: https://ittechkjh.github.io/staff-one/
 
 ## 주요 기능
 
-1. **실시간 쿠팡파트너스 × 네이버쇼핑 비교 검색 (`GET /api/compare?q=...`)**:
-   - 검색창에 상품명을 입력하고 **비교검색(Enter)**을 누르면 쿠팡파트너스 검색 API와 네이버 쇼핑 API를 병렬 호출하여 쿠팡가와 네이버/타몰 최저가를 즉시 비교합니다.
-2. **서버리스 Cloudflare Worker & 로컬 Python 백엔드 모두 지원**:
-   - **GitHub Pages 연동용**: [tools/cloudflare-worker.js](file:///e:/staff/tools/cloudflare-worker.js)를 Cloudflare Workers(무료 티어)에 배포하고 Worker URL을 사이트의 **`[실시간 API 연결]`**에 입력하면 GitHub Pages에서도 실시간 비교가 작동합니다.
-   - **로컬 실행용**: `python tools/realtime_server.py` 실행 후 `http://127.0.0.1:8787` 접속 시 바로 실시간 검색이 가능합니다.
-3. **자동 주기적 업데이트 (GitHub Actions)**:
-   - [tools/fetch_deals.py](file:///e:/staff/tools/fetch_deals.py)와 [.github/workflows/update-deals.yml](file:///e:/staff/.github/workflows/update-deals.yml)로 6시간마다 골드박스/베스트 상품의 쿠팡 vs 네이버 최저가를 자동 갱신합니다.
-4. **직관적인 가격 차이 시각화 카드 & 상품 직접 등록**:
-   - 쿠팡가 vs 네이버 최저가 막대 그래프, 절약 금액/할인율 뱃지, 쿠팡파트너스 상품 직접 등록 모달을 제공합니다.
+1. **종합 퀀트 매매 시그널 & 실전 타점표**
+   - 기술적 기법(45%) + 온체인·파생 수급(35%) + 역사적 프랙탈(20%) 가중 합산 0~100점 스코어
+   - 피보나치 되돌림 · SMC 오더블록 · EMA · 볼린저밴드 · ATR(14) 기반 1차/2차 분할 매수가, 손절가(SL), 1차/2차 목표 익절가(TP) 및 손익비(R:R) 자동 산출 (USD/KRW 동시 표기)
+2. **TradingView Lightweight Charts 실시간 인터랙티브 차트**
+   - `1H / 4H / 1D / 1W` 타임프레임 전환
+   - 타점 라인, EMA 20/50/200, 볼린저밴드, 피보나치 0.382/0.618 오버레이 토글
+3. **6대 기술적 기법 실시간 분석**
+   - EMA 정배열/역배열, RSI(14) & 상승/하락 다이버전스 자동 탐지, MACD(12,26,9), 볼린저밴드 스퀴즈/%B, 90봉 스윙 피보나치, SMC 오더블록 & 200주선
+4. **온체인 & 파생상품 인텔리전스**
+   - Mempool.space 1년 해시레이트 기반 **Hash Ribbons (30D/60D MA)** 차트 및 채굴자 항복/매수 시그널
+   - **Mayer Multiple** (현재가 ÷ 200일선) 밸류에이션 게이지
+   - 바이낸스 펀딩비, 선물 미결제약정(OI), 글로벌 롱/숏 비율, 업비트 김치프리미엄, BTC 도미넌스
+5. **역사적 프랙탈 패턴 매칭 (2017~2026 실제 주봉 전수 스캔)**
+   - 최근 24주 비트코인 흐름과 과거 전체 주봉 데이터 간 피어슨 상관계수($r$) 계산
+   - 최고 유사 프랙탈 Top 3 오버레이 차트 및 프랙탈 이후 실제 `+4주 / +8주 / +12주` 수익률 통계 제공
+6. **분할 매수 · 손익비 리스크 계산기**
+   - 투자 원금 및 1차/2차 분할 비중 입력 시 평균 단가, 최대 예상 손실, TP1/TP2 예상 수익 즉시 계산

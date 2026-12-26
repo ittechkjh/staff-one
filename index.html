@@ -1,322 +1,385 @@
 <!DOCTYPE html>
-<html lang="ko" class="scroll-smooth">
+<html lang="ko" class="dark scroll-smooth">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>쿠팡다나와 | 쿠팡파트너스 × 네이버·쇼핑몰 실시간 최저가 비교</title>
-
-  <meta name="description" content="다나와 스타일의 정밀 쇼핑몰별 최저가 비교표! 쿠팡에서 판매 중인 상품 중 네이버쇼핑 및 오픈마켓보다 더 저렴한 상품을 실시간으로 비교해 보세요.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="쿠팡다나와 - 쿠팡 × 네이버 · 오픈마켓 정밀 가격비교">
-  <meta property="og:description" content="쇼핑몰별 최저가 비교표, 배송비·카드할인 토글, 최저가 추이 그래프까지 한눈에 확인하세요.">
-  <meta property="og:url" content="https://ittechkjh.github.io/staff-one/">
+  <title>BTC QUANT PRO | 비트코인 매수·매도 타점 & 온체인·프랙탈 정밀 분석</title>
+  <meta name="description" content="실시간 바이낸스·업비트 시세, 기술적 분석 기법(EMA·RSI 다이버전스·MACD·볼린저밴드·피보나치·SMC 오더블록), Mempool 온체인 해시리본, 2017~2026 과거 프랙탈 상관관계 기반 비트코인 매수·매도 타점 분석 터미널">
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="min-h-screen flex flex-col text-[#111827]">
+<body class="min-h-screen flex flex-col">
 
-  <!-- ==========================================================================
-       1. DANAWA-STYLE CLEAN TOP HEADER
-       ========================================================================== -->
-  <header class="sticky top-0 z-40 top-nav">
-    <div class="max-w-[1260px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      
-      <!-- Brand Logo -->
-      <a href="#" class="flex items-center gap-2.5 flex-shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-[#1d64f2] flex items-center justify-center text-white font-black text-base shadow-sm">
-          C
+  <!-- ========================================================================
+       1. STICKY LIVE TICKER HEADER
+       ======================================================================== -->
+  <header class="sticky top-0 z-40 glass-header">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f7931a] to-orange-600 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-orange-500/20">
+          ₿
         </div>
         <div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-lg font-black tracking-tight text-[#111827]">쿠팡다나와</span>
-            <span class="px-1.5 py-0.5 rounded bg-[#eff6ff] text-[#1d64f2] text-[10px] font-extrabold border border-blue-200">최저가 비교</span>
+          <div class="flex items-center gap-2">
+            <span class="text-base sm:text-lg font-black tracking-tight text-white">BTC QUANT PRO</span>
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-400">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+              LIVE
+            </span>
           </div>
-          <p class="text-[10px] text-[#6b7280] font-semibold leading-none hidden sm:block">쿠팡파트너스 × 네이버·오픈마켓 정밀 가격비교</p>
+          <p class="text-[10px] text-slate-400 font-semibold leading-none mt-0.5">기법 · 온체인 · 파생 · 역사적 프랙탈 기반 비트코인 타점 분석</p>
         </div>
-      </a>
-
-      <!-- Search Bar (Danawa Blue Border) -->
-      <form id="search-form" class="hidden md:flex items-center flex-1 max-w-xl">
-        <div class="w-full flex items-center rounded-lg border-2 border-[#1d64f2] bg-white overflow-hidden">
-          <input id="search-input" type="text" placeholder="상품명 입력 (예: 에어팟 프로, 삼다수, 로보락)"
-            class="w-full px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#111827] placeholder-[#9ca3af] focus:outline-none">
-          <button id="btn-clear-search" type="button" class="hidden px-2 text-[#9ca3af] hover:text-[#111827]">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-          <button type="submit"
-            class="px-4 py-2 bg-[#1d64f2] hover:bg-blue-700 text-white text-xs font-extrabold whitespace-nowrap flex items-center gap-1 transition-colors">
-            <i data-lucide="search" class="w-3.5 h-3.5"></i>
-            <span>비교검색</span>
-          </button>
-        </div>
-      </form>
-
-      <!-- Header Utilities -->
-      <div class="flex items-center gap-2 flex-shrink-0">
-        <span id="data-mode-badge" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold whitespace-nowrap">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span>공식 API 연동됨 (AF1949001)</span>
-        </span>
-        <button id="btn-open-add-deal" type="button"
-          class="px-3 py-1.5 rounded-lg bg-[#111827] hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1 whitespace-nowrap">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-          <span>상품 등록</span>
-        </button>
-        <button id="btn-open-guide" type="button"
-          class="px-3 py-1.5 rounded-lg bg-[#eff6ff] hover:bg-blue-100 border border-blue-200 text-[#1d64f2] text-xs font-extrabold flex items-center gap-1.5 whitespace-nowrap">
-          <span id="header-api-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span id="header-partner-label">파트너스 연결됨 (AF1949001)</span>
-        </button>
       </div>
 
+      <!-- Live Price Ticker Strip -->
+      <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-xs">
+        <div>
+          <div class="text-[10px] text-slate-400 font-bold">BTC / USDT (Binance)</div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="hdr-btc-usd" class="font-mono-num text-base sm:text-lg font-extrabold text-white">--</span>
+            <span id="hdr-btc-chg" class="font-mono-num text-xs font-bold text-slate-400">--</span>
+          </div>
+        </div>
+
+        <div class="hidden sm:block h-7 w-px bg-slate-800"></div>
+
+        <div>
+          <div class="text-[10px] text-slate-400 font-bold">업비트 KRW · 김프</div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="hdr-btc-krw" class="font-mono-num text-sm font-extrabold text-slate-200">--</span>
+            <span id="hdr-kimp" class="font-mono-num text-[11px] font-bold text-cyan-400">--</span>
+          </div>
+        </div>
+
+        <div class="hidden lg:block h-7 w-px bg-slate-800"></div>
+
+        <div class="hidden lg:block">
+          <div class="text-[10px] text-slate-400 font-bold">펀딩비 · BTC.D</div>
+          <div class="flex items-baseline gap-2 font-mono-num text-xs font-bold">
+            <span id="hdr-funding" class="text-slate-200">--</span>
+            <span id="hdr-btcd" class="text-amber-400">--</span>
+          </div>
+        </div>
+
+        <button id="btn-refresh" type="button"
+          class="px-3 py-1.5 rounded-lg bg-[#161d2d] hover:bg-[#1e293b] border border-[#2d3b55] text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span id="hdr-sync-time">동기화 중</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="flex-1">
+  <!-- ========================================================================
+       2. MAIN DASHBOARD
+       ======================================================================== -->
+  <main class="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-    <!-- Mobile Search Strip -->
-    <div class="md:hidden bg-white border-b border-[#e5e7eb] px-4 py-2.5">
-      <form onsubmit="event.preventDefault(); window.triggerRealtimeSearch && window.triggerRealtimeSearch(document.getElementById('mobile-search-input').value);"
-        class="flex items-center rounded-lg border-2 border-[#1d64f2] overflow-hidden bg-white">
-        <input id="mobile-search-input" type="text" placeholder="실시간 가격비교 상품명 입력"
-          oninput="document.getElementById('search-input').value = this.value; document.getElementById('search-input').dispatchEvent(new Event('input'));"
-          class="w-full px-3 py-2 text-xs font-semibold focus:outline-none">
-        <button type="submit" class="px-3.5 py-2 bg-[#1d64f2] text-white text-xs font-extrabold whitespace-nowrap">비교검색</button>
-      </form>
+    <!-- Loading Banner -->
+    <div id="loading-banner" class="terminal-card p-6 text-center">
+      <div class="w-8 h-8 border-3 border-[#f7931a] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+      <div class="text-sm font-bold text-slate-200">실시간 바이낸스 · 업비트 · Mempool 온체인 · 2017~2026 주봉 프랙탈 데이터를 분석 중입니다...</div>
     </div>
 
-    <!-- Quick Popular Comparison Keywords Bar -->
-    <div class="bg-[#f8fafc] border-b border-[#e5e7eb]">
-      <div class="max-w-[1260px] mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-xs">
-        <span class="font-extrabold text-[#1d64f2] whitespace-nowrap flex-shrink-0">인기 비교검색</span>
-        <button type="button" onclick="window.resetFilters()" class="px-2.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1d64f2] font-bold text-[#374151] whitespace-nowrap">전체</button>
-        <button type="button" onclick="window.quickKeyword('휴지')" class="px-2.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1d64f2] font-bold text-[#374151] whitespace-nowrap">#휴지·화장지</button>
-        <button type="button" onclick="window.quickKeyword('물티슈')" class="px-2.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1d64f2] font-bold text-[#374151] whitespace-nowrap">#물티슈</button>
-        <button type="button" onclick="window.quickKeyword('생수')" class="px-2.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1d64f2] font-bold text-[#374151] whitespace-nowrap">#생수</button>
-        <button type="button" onclick="window.quickKeyword('즉석밥')" class="px-2.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1d64f2] font-bold text-[#374151] whitespace-nowrap">#햇반·즉석밥</button>
-        <button type="button" onclick="window.quickKeyword('라면')" class="px-2.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1d64f2] font-bold text-[#374151] whitespace-nowrap">#라면</button>
-        <button type="button" onclick="window.quickKeyword('커피')" class="px-2.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1d64f2] font-bold text-[#374151] whitespace-nowrap">#커피·머신</button>
-        <button type="button" onclick="window.quickKeyword('세제')" class="px-2.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1d64f2] font-bold text-[#374151] whitespace-nowrap">#세탁세제</button>
-        <button type="button" onclick="window.quickKeyword('청소기')" class="px-2.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1d64f2] font-bold text-[#374151] whitespace-nowrap">#청소기</button>
-        <button type="button" onclick="window.quickKeyword('이어폰')" class="px-2.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1d64f2] font-bold text-[#374151] whitespace-nowrap">#이어폰</button>
-        <button type="button" onclick="window.quickKeyword('전자레인지')" class="px-2.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1d64f2] font-bold text-[#374151] whitespace-nowrap">#전자레인지</button>
-        <button type="button" onclick="window.quickKeyword('마우스')" class="px-2.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1d64f2] font-bold text-[#374151] whitespace-nowrap">#마우스·키보드</button>
-        <button type="button" onclick="window.quickKeyword('선크림')" class="px-2.5 py-1 rounded-full bg-white border border-[#e5e7eb] hover:border-[#1d64f2] font-bold text-[#374151] whitespace-nowrap">#선크림·로션</button>
+    <!-- ======================================================================
+         SECTION A: HERO QUANT VERDICT & ACTIONABLE ENTRY / EXIT LEVELS
+         ====================================================================== -->
+    <section id="sec-hero" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Left (5 cols): Quant Composite Score & 3-Pillar Rationale -->
+      <div class="lg:col-span-5 terminal-card p-5 sm:p-6 flex flex-col justify-between gap-5">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-extrabold tracking-wide text-slate-400 uppercase">종합 퀀트 매매 시그널</span>
+            <span id="hero-tf-badge" class="px-2.5 py-0.5 rounded-md bg-slate-800 text-[11px] font-bold text-slate-300">기준봉: 1D 일봉</span>
+          </div>
+
+          <div class="flex items-center gap-5">
+            <!-- SVG Circular Gauge -->
+            <div id="quant-gauge-wrap" class="relative w-28 h-28 flex-shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                <circle cx="60" cy="60" r="48" fill="none" stroke="#1f293d" stroke-width="10"/>
+                <circle id="quant-gauge-ring" cx="60" cy="60" r="48" fill="none" stroke="#f7931a" stroke-width="10"
+                  stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="150"/>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="quant-score-num" class="font-mono-num text-3xl font-black text-white">--</span>
+                <span class="text-[10px] font-bold text-slate-400">/ 100</span>
+              </div>
+            </div>
+
+            <div class="min-w-0 flex-1">
+              <div id="verdict-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold badge-neutral mb-2">
+                데이터 분석 중...
+              </div>
+              <p id="verdict-subtitle" class="text-xs text-slate-300 leading-relaxed">
+                실시간 캔들, 온체인 해시리본, 파생상품 펀딩비 및 과거 프랙탈 상관관계를 종합 산출합니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Pillar Breakdown Bars -->
+        <div class="space-y-3 pt-4 border-t border-[#1f293d]">
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-300">① 기술적 분석 기법 <span class="text-slate-500">(가중치 45%)</span></span>
+              <span id="pillar-tech-val" class="font-mono-num text-white">--점</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div id="pillar-tech-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-500" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-300">② 온체인 · 파생 수급 <span class="text-slate-500">(가중치 35%)</span></span>
+              <span id="pillar-onchain-val" class="font-mono-num text-white">--점</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div id="pillar-onchain-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-500" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1">
+              <span class="text-slate-300">③ 역사적 프랙탈 방향성 <span class="text-slate-500">(가중치 20%)</span></span>
+              <span id="pillar-fractal-val" class="font-mono-num text-white">--점</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div id="pillar-fractal-bar" class="h-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all duration-500" style="width: 50%"></div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <!-- ==========================================================================
-         2. DANAWA-STYLE 3-COLUMN PRODUCT COMPARISON BOARD
-         ========================================================================== -->
-    <section class="bg-white border-b border-[#e5e7eb]">
-      <div id="danawa-board" class="max-w-[1260px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        <!-- Rendered dynamically by js/app.js -->
+      <!-- Right (7 cols): Concrete Buy / Sell Entry, SL, TP Targets -->
+      <div class="lg:col-span-7 terminal-card p-5 sm:p-6 flex flex-col justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h1 class="text-base sm:text-lg font-black text-white">실전 분할 매수 · 매도 타점 전략표</h1>
+            <p class="text-[11px] text-slate-400 mt-0.5">피보나치 · SMC 오더블록 · EMA · 볼린저밴드 · ATR(14) 변동성 기반 자동 산출</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-[#161d2d] border border-[#2d3b55] text-xs font-bold text-slate-300">
+              손익비(R:R) <strong id="rr-ratio-text" class="font-mono-num text-emerald-400 ml-1">--</strong>
+            </span>
+          </div>
+        </div>
+
+        <div id="entry-exit-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Rendered dynamically by js/app.js -->
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-[#1f293d] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+          <span id="atr-info-text">ATR(14) 변동성 기준 손절·목표가 자동 보정</span>
+          <span class="text-amber-400/90 font-semibold">※ 하단 차트에서 [매수/매도 타점] 라인으로 시각 확인 가능</span>
+        </div>
       </div>
     </section>
 
-    <!-- ==========================================================================
-         3. COUPANG CHEAPER DEALS LIST (DANAWA SEARCH LIST STYLE)
-         ========================================================================== -->
-    <section class="max-w-[1260px] mx-auto px-4 sm:px-6 py-8">
-      
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5 mb-5">
-        <div>
-          <h2 class="text-lg sm:text-xl font-black text-[#111827] flex items-center gap-2">
-            <span>쿠팡이 네이버보다 더 싼 상품 리스트</span>
-            <span id="list-count-text" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-[#eff6ff] text-[#1d64f2]">0개</span>
-          </h2>
-          <p class="text-xs text-[#6b7280] mt-0.5">상품을 클릭하면 위 다나와 스타일 정밀 비교표에서 쇼핑몰별 최저가와 시세 추이를 바로 확인할 수 있습니다.</p>
+    <!-- ======================================================================
+         SECTION B: INTERACTIVE TRADINGVIEW CANDLESTICK CHART
+         ====================================================================== -->
+    <section class="terminal-card p-4 sm:p-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 mb-3 border-b border-[#1f293d]">
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="text-sm sm:text-base font-black text-white mr-2">BTC/USDT 실시간 타점 차트</h2>
+          <div class="inline-flex items-center gap-1 p-1 rounded-lg bg-[#0a0d14] border border-[#1f293d]" id="tf-selector">
+            <button type="button" data-tf="1h" class="tf-btn">1H</button>
+            <button type="button" data-tf="4h" class="tf-btn">4H</button>
+            <button type="button" data-tf="1d" class="tf-btn active">1D</button>
+            <button type="button" data-tf="1w" class="tf-btn">1W</button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-lg bg-white border border-[#e5e7eb]">
-            <input id="toggle-cheaper-only" type="checkbox" checked class="w-4 h-4 accent-[#1d64f2] rounded cursor-pointer">
-            <span class="text-xs font-bold text-[#111827]">쿠팡이 더 싼 상품만</span>
-          </label>
-
-          <select id="sort-select" aria-label="정렬"
-            class="px-3 py-1.5 rounded-lg bg-white border border-[#e5e7eb] text-xs font-bold text-[#111827] focus:outline-none">
-            <option value="savings_desc">할인 금액 큰 순</option>
-            <option value="pct_desc">할인율(%) 높은 순</option>
-            <option value="price_asc">낮은 가격 순</option>
-          </select>
+        <div class="flex flex-wrap items-center gap-1.5" id="overlay-controls">
+          <button type="button" data-overlay="targets" class="overlay-chip active">매수/매도 타점</button>
+          <button type="button" data-overlay="ema" class="overlay-chip active">EMA 20·50·200</button>
+          <button type="button" data-overlay="bb" class="overlay-chip">볼린저밴드</button>
+          <button type="button" data-overlay="fib" class="overlay-chip">피보나치 0.382/0.618</button>
         </div>
       </div>
 
-      <!-- Category Tabs -->
-      <div id="category-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4"></div>
+      <div id="tv-chart-container" class="w-full h-[380px] sm:h-[460px] rounded-xl overflow-hidden bg-[#0b0f19]"></div>
+    </section>
 
-      <!-- Danawa-Style Product List Rows -->
-      <div id="deals-list" class="space-y-3"></div>
+    <!-- ======================================================================
+         SECTION C: 6 TECHNICAL ANALYSIS STRATEGIES BREAKDOWN
+         ====================================================================== -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-white">기술적 분석 기법별 상세 근거 (6대 지표)</h2>
+          <p class="text-xs text-slate-400">선택한 타임프레임의 실제 OHLCV 캔들로 직접 계산한 실시간 매매 근거입니다.</p>
+        </div>
+      </div>
+      <div id="tech-strategies-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
 
+    <!-- ======================================================================
+         SECTION D: ON-CHAIN & DERIVATIVES INTELLIGENCE
+         ====================================================================== -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Hash Ribbons On-Chain Chart (7 cols) -->
+      <div class="lg:col-span-7 terminal-card p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-black text-white">온체인 해시 리본 (Hash Ribbons 30D / 60D)</h2>
+              <span id="hash-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold badge-neutral">--</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Mempool.space 실시간 네트워크 해시레이트(EH/s) · 채굴자 항복 및 장기 매수 시그널</p>
+          </div>
+          <div class="text-right font-mono-num">
+            <div class="text-[10px] text-slate-400">현재 해시레이트</div>
+            <div id="hash-current-val" class="text-sm font-extrabold text-cyan-400">-- EH/s</div>
+          </div>
+        </div>
+
+        <div id="hash-chart-wrap" class="w-full h-48 bg-[#0b0f19] rounded-xl border border-[#1f293d] p-2"></div>
+        <p id="hash-detail-text" class="text-xs text-slate-300 mt-3 leading-relaxed">--</p>
+      </div>
+
+      <!-- Mayer Multiple & Derivatives Panel (5 cols) -->
+      <div class="lg:col-span-5 terminal-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-base font-black text-white">온체인 밸류에이션 & 파생 수급</h2>
+            <span class="text-[11px] font-bold text-slate-400">Binance Futures · Mempool</span>
+          </div>
+
+          <!-- Mayer Multiple Box -->
+          <div class="terminal-subcard p-3.5 mb-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-extrabold text-slate-300">Mayer Multiple (현재가 ÷ 200일선)</span>
+              <span id="mayer-val" class="font-mono-num text-base font-black text-amber-400">--</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-800 overflow-hidden mb-1.5 relative">
+              <div class="absolute inset-0 bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 opacity-85"></div>
+              <div id="mayer-pointer" class="absolute top-0 bottom-0 w-1.5 bg-white shadow" style="left: 40%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-500 font-mono-num mb-1">
+              <span>0.6 저평가</span>
+              <span>1.0 (200D MA)</span>
+              <span>2.4+ 과열</span>
+            </div>
+            <p id="mayer-desc" class="text-[11px] text-slate-300">--</p>
+          </div>
+
+          <!-- Live Derivatives & Network Metrics -->
+          <div id="onchain-metrics-grid" class="grid grid-cols-2 gap-2.5 text-xs">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION E: REAL HISTORICAL FRACTAL PATTERN MATCHING (2017 ~ 2026)
+         ====================================================================== -->
+    <section class="terminal-card p-5 sm:p-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-black text-white">역사적 프랙탈 패턴 매칭 (2017~2026 실제 주봉 전수 스캔)</h2>
+            <span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-[10px] font-extrabold text-cyan-300">피어슨 상관계수</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">
+            최근 24주 비트코인 가격 구조를 2017년 이후 전체 비트코인 주봉 데이터와 수학적으로 대조해 가장 유사했던 과거 구간과 <strong>그 이후 12주 실제 전개 경로</strong>를 오버레이합니다.
+          </p>
+        </div>
+        <div id="fractal-summary-pill" class="px-3 py-1.5 rounded-lg bg-[#161d2d] border border-[#2d3b55] text-xs font-extrabold text-slate-200 whitespace-nowrap">
+          프랙탈 계산 중...
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Fractal Tabs (4 cols) -->
+        <div id="fractal-tabs" class="lg:col-span-4 space-y-2.5">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Fractal Overlay SVG Chart (8 cols) -->
+        <div class="lg:col-span-8 flex flex-col gap-3">
+          <div id="fractal-chart-wrap" class="w-full h-64 sm:h-72 bg-[#0b0f19] rounded-xl border border-[#1f293d] p-3"></div>
+          <div id="fractal-stats-bar" class="grid grid-cols-3 gap-3 text-center">
+            <!-- +4W, +8W, +12W actual historical returns -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION F: SPLIT-ENTRY POSITION & RISK/REWARD CALCULATOR
+         ====================================================================== -->
+    <section class="terminal-card p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-black text-white">분할 매수 · 손익비 리스크 계산기</h2>
+          <p class="text-xs text-slate-400">위에서 산출된 1차·2차 매수 타점과 손절·익절가를 기준으로 내 투자금의 예상 손익을 즉시 시뮬레이션합니다.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <div class="lg:col-span-4 space-y-3">
+          <div>
+            <label for="calc-capital" class="block text-xs font-bold text-slate-300 mb-1">총 투자 예정 금액 (원)</label>
+            <input id="calc-capital" type="number" value="10000000" step="1000000" min="100000"
+              class="w-full px-3.5 py-2.5 rounded-lg bg-[#0a0d14] border border-[#2d3b55] font-mono-num text-sm font-extrabold text-white focus:outline-none focus:border-[#f7931a]">
+          </div>
+          <div>
+            <label for="calc-split" class="block text-xs font-bold text-slate-300 mb-1">1차 / 2차 분할 비중</label>
+            <select id="calc-split"
+              class="w-full px-3.5 py-2.5 rounded-lg bg-[#0a0d14] border border-[#2d3b55] text-xs font-bold text-white focus:outline-none focus:border-[#f7931a]">
+              <option value="0.5">50% (1차) : 50% (2차 균등 분할)</option>
+              <option value="0.4" selected>40% (1차) : 60% (2차 물타기 유리)</option>
+              <option value="0.3">30% (1차) : 70% (보수적 하단 집중)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="calc-result-grid" class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
     </section>
 
   </main>
 
-  <!-- ==========================================================================
-       4. FOOTER
-       ========================================================================== -->
-  <footer class="bg-white border-t border-[#e5e7eb] py-8 text-xs text-[#6b7280]">
-    <div class="max-w-[1260px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+  <!-- ========================================================================
+       3. FOOTER & DISCLAIMER
+       ======================================================================== -->
+  <footer class="border-t border-[#1f293d] bg-[#0b0f19] py-7 mt-8 text-xs text-slate-400">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div class="space-y-1">
-        <div class="font-extrabold text-[#111827]">쿠팡다나와 — 쿠팡파트너스 × 네이버쇼핑 · 오픈마켓 정밀 가격비교</div>
-        <p class="text-[11px] leading-relaxed">
-          이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다. 표시되는 가격·배송비·카드할인은 쇼핑몰 실시간 정책에 따라 변동될 수 있으니 구매 전 최종 결제 금액을 확인하세요.
+        <div class="font-extrabold text-slate-200">BTC QUANT PRO — 실시간 기술적 기법 · 온체인 · 역사적 프랙탈 비트코인 분석 터미널</div>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          데이터 출처: Binance Spot &amp; Futures Public API, Upbit Public API, Mempool.space On-Chain API, CoinGecko Global API.
+          본 사이트의 모든 타점과 퀀트 점수는 객관적 시장 데이터 기반의 참고용 분석 정보이며, 투자 권유가 아닙니다. 모든 매매 결정과 책임은 투자자 본인에게 있습니다.
         </p>
       </div>
       <a href="https://github.com/ittechkjh/staff-one" target="_blank" rel="noopener noreferrer"
-        class="font-bold text-[#374151] hover:text-[#1d64f2] whitespace-nowrap">
+        class="text-slate-300 hover:text-[#f7931a] font-bold whitespace-nowrap">
         GitHub ↗
       </a>
     </div>
   </footer>
 
-  <!-- ==========================================================================
-       5. ADD CUSTOM DEAL MODAL
-       ========================================================================== -->
-  <div id="add-deal-modal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-[#e5e7eb] w-full max-w-md p-6 relative shadow-2xl">
-      <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#e5e7eb]">
-        <h3 class="text-base font-black text-[#111827]">쿠팡파트너스 비교 상품 등록</h3>
-        <button id="btn-close-add-deal" type="button" class="p-1.5 text-[#9ca3af] hover:text-[#111827]">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <form id="add-deal-form" class="space-y-3 text-xs">
-        <div>
-          <label class="block font-bold text-[#374151] mb-1">상품명 *</label>
-          <input id="add-title" type="text" required placeholder="예: 다이슨 V12 디텍트 슬림"
-            class="w-full px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-semibold focus:bg-white focus:outline-none focus:border-[#1d64f2]">
-        </div>
-
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="block font-bold text-[#e60023] mb-1">쿠팡가(원) *</label>
-            <input id="add-cp-price" type="number" required min="1" placeholder="599000"
-              class="w-full px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-bold">
-          </div>
-          <div>
-            <label class="block font-bold text-[#03c75a] mb-1">네이버가(원) *</label>
-            <input id="add-nv-price" type="number" required min="1" placeholder="649000"
-              class="w-full px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-bold">
-          </div>
-          <div>
-            <label class="block font-bold text-[#6b7280] mb-1">타몰가(원)</label>
-            <input id="add-ot-price" type="number" min="0" placeholder="655000"
-              class="w-full px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-bold">
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-bold text-[#374151] mb-1">쿠팡파트너스 단축 URL (link.coupang.com/...)</label>
-          <input id="add-cp-url" type="url" placeholder="https://link.coupang.com/..."
-            class="w-full px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-semibold">
-        </div>
-
-        <div>
-          <label class="block font-bold text-[#374151] mb-1">상품 이미지 URL (선택)</label>
-          <input id="add-img-url" type="url" placeholder="https://..."
-            class="w-full px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-semibold">
-        </div>
-
-        <div class="flex items-center justify-between pt-1">
-          <select id="add-category" class="px-3 py-2 rounded-lg bg-[#f9fafb] border border-[#d1d5db] font-bold">
-            <option value="digital">가전·디지털</option>
-            <option value="living">생활·생필품</option>
-            <option value="food">식품·생수</option>
-            <option value="home">홈·주방</option>
-            <option value="beauty">뷰티</option>
-          </select>
-
-          <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
-            <input id="add-rocket" type="checkbox" checked class="w-4 h-4 accent-[#1d64f2]">
-            <span>로켓배송 상품</span>
-          </label>
-        </div>
-
-        <button type="submit" class="w-full py-3 rounded-lg bg-[#1d64f2] hover:bg-blue-700 text-white font-extrabold text-sm mt-2">
-          비교 목록에 추가하기
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==========================================================================
-       6. COUPANG PARTNERS API STATUS & REALTIME SERVER MODAL
-       ========================================================================== -->
-  <div id="guide-modal" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl border border-[#e5e7eb] w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 relative shadow-2xl">
-      <div class="flex items-center justify-between pb-3 mb-4 border-b border-[#e5e7eb]">
-        <h3 class="text-base font-black text-[#111827]">쿠팡파트너스 공식 Open API 연동 상태</h3>
-        <button id="btn-close-guide" type="button" class="p-1.5 text-[#9ca3af] hover:text-[#111827]">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <form id="realtime-api-form" class="space-y-4 text-xs text-[#4b5563]">
-        <!-- Active Official API Status -->
-        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="font-black text-sm text-emerald-700">✓ 쿠팡파트너스 공식 Open API 연동 완료</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">GitHub Secrets 암호화 저장됨</span>
-          </div>
-          <p class="text-[11px] text-[#374151] leading-relaxed">
-            보안을 위해 <code>Access Key</code>와 <code>Secret Key</code>는 공개 웹페이지 코드에 노출하지 않고 <strong>GitHub Repository Secrets</strong>에 암호화 등록되었습니다. 6시간마다 자동 실행되어 모든 쿠팡 상품을 공식 단축 수익 링크(<code>link.coupang.com/a/...</code>) 및 최신 쿠팡 가격으로 동기화합니다.
-          </p>
-          <div>
-            <label class="block font-extrabold text-[#111827] mb-1">연결된 쿠팡파트너스 ID (Tracking Code)</label>
-            <input id="rt-partner-id" type="text" placeholder="AF1949001"
-              class="w-full px-3.5 py-2 rounded-lg bg-white border-2 border-emerald-500 font-mono text-sm font-black text-[#111827] focus:outline-none">
-          </div>
-        </div>
-
-        <!-- Secondary: Realtime Search Proxy (Local PC or Cloudflare Worker) -->
-        <details class="p-3.5 rounded-xl bg-[#f9fafb] border border-[#e5e7eb]">
-          <summary class="font-extrabold text-[#374151] cursor-pointer">
-            실시간 키워드 검색 서버 연결 (내 PC 서버 또는 Cloudflare Worker)
-          </summary>
-          <div class="mt-3 space-y-3 pt-2 border-t border-[#e5e7eb]">
-            <p class="text-[11px] text-[#6b7280] leading-relaxed">
-              쿠팡 API는 브라우저 직접 호출(CORS)을 차단하므로, 실시간 자유 검색을 쓰려면 내 PC에서 <code>python tools/realtime_server.py</code>를 실행(<code>http://127.0.0.1:8787</code>)하거나 무료 Cloudflare Worker(<code>tools/cloudflare-worker.js</code>) 주소를 입력하세요. <strong>쿠팡 API 키만 있어도 실시간 검색이 바로 작동</strong>하며, 네이버 쇼핑 API 키(무료 1분 발급)를 추가하면 타 쇼핑몰 최저가 숫자까지 자동 비교됩니다.
-            </p>
-            <div>
-              <label class="block font-bold text-[#111827] mb-1">실시간 검색 API 서버 / Worker 주소</label>
-              <input id="rt-endpoint" type="url" placeholder="예: http://127.0.0.1:8787 또는 https://...workers.dev"
-                class="w-full px-3 py-2 rounded-lg bg-white border border-[#d1d5db] font-mono text-[11px] text-[#111827]">
-            </div>
-            <div class="space-y-1.5">
-              <input id="rt-cp-ak" type="text" placeholder="COUPANG_ACCESS_KEY (서버 환경변수 미설정 시 입력)" class="w-full px-3 py-2 rounded-lg bg-white border border-[#d1d5db] font-mono text-[11px]">
-              <input id="rt-cp-sk" type="password" placeholder="COUPANG_SECRET_KEY (서버 환경변수 미설정 시 입력)" class="w-full px-3 py-2 rounded-lg bg-white border border-[#d1d5db] font-mono text-[11px]">
-              <input id="rt-nv-id" type="text" placeholder="NAVER_CLIENT_ID (선택 - 타몰 가격 숫자 자동비교용)" class="w-full px-3 py-2 rounded-lg bg-white border border-[#d1d5db] font-mono text-[11px]">
-              <input id="rt-nv-sk" type="password" placeholder="NAVER_CLIENT_SECRET (선택)" class="w-full px-3 py-2 rounded-lg bg-white border border-[#d1d5db] font-mono text-[11px]">
-            </div>
-            <button id="btn-test-rt-api" type="button"
-              class="px-3 py-1.5 rounded-lg bg-[#e5e7eb] hover:bg-[#d1d5db] text-[#111827] font-bold text-[11px]">
-              API 서버 연결 테스트
-            </button>
-          </div>
-        </details>
-
-        <div id="rt-test-result" class="hidden p-2.5 rounded-lg text-[11px] font-bold"></div>
-
-        <div class="pt-1">
-          <button type="submit"
-            class="w-full py-3 rounded-xl bg-[#1d64f2] hover:bg-blue-700 text-white font-extrabold text-sm shadow-sm">
-            설정 저장 및 적용하기
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Toast -->
   <div id="app-toast" class="toast-pill"></div>
 
+  <script src="js/indicators.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
