@@ -187,29 +187,113 @@
     </section>
 
     <!-- ======================================================================
-         SECTION B: INTERACTIVE TRADINGVIEW CANDLESTICK CHART
+         SECTION B: TRADINGVIEW-GRADE DUAL CHART WORKSTATION
          ====================================================================== -->
-    <section class="terminal-card p-4 sm:p-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 mb-3 border-b border-[#1f293d]">
-        <div class="flex flex-wrap items-center gap-2">
-          <h2 class="text-sm sm:text-base font-black text-white mr-2">BTC/USDT 실시간 타점 차트</h2>
+    <section id="chart-workstation" class="terminal-card p-4 sm:p-5">
+      <!-- Top Chart Header: Mode Switch + Timeframes + Overlays -->
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3.5 mb-3 border-b border-[#1f293d]">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <!-- Chart Mode Switch -->
+          <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0a0d14] border border-[#1f293d]" id="chart-mode-tabs">
+            <button type="button" data-mode="quant" class="chart-mode-btn active">퀀트 타점 프로 차트</button>
+            <button type="button" data-mode="tradingview" class="chart-mode-btn">트레이딩뷰 공식 차트</button>
+          </div>
+
+          <!-- Quant Timeframes -->
           <div class="inline-flex items-center gap-1 p-1 rounded-lg bg-[#0a0d14] border border-[#1f293d]" id="tf-selector">
+            <button type="button" data-tf="15m" class="tf-btn">15M</button>
             <button type="button" data-tf="1h" class="tf-btn">1H</button>
             <button type="button" data-tf="4h" class="tf-btn">4H</button>
             <button type="button" data-tf="1d" class="tf-btn active">1D</button>
             <button type="button" data-tf="1w" class="tf-btn">1W</button>
           </div>
+
+          <!-- TradingView Symbol Switch (visible only in TradingView Official mode) -->
+          <div id="tv-symbol-bar" class="hidden inline-flex items-center gap-1 p-1 rounded-lg bg-[#0a0d14] border border-[#1f293d]">
+            <button type="button" data-tvsym="BINANCE:BTCUSDT" class="tf-btn active">BINANCE BTC/USDT</button>
+            <button type="button" data-tvsym="UPBIT:BTCKRW" class="tf-btn">UPBIT BTC/KRW</button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5" id="overlay-controls">
-          <button type="button" data-overlay="targets" class="overlay-chip active">매수/매도 타점</button>
-          <button type="button" data-overlay="ema" class="overlay-chip active">EMA 20·50·200</button>
-          <button type="button" data-overlay="bb" class="overlay-chip">볼린저밴드</button>
-          <button type="button" data-overlay="fib" class="overlay-chip">피보나치 0.382/0.618</button>
+        <!-- Overlay Toggles + Fullscreen -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5" id="overlay-controls">
+            <button type="button" data-overlay="targets" class="overlay-chip active">매수/매도 타점</button>
+            <button type="button" data-overlay="ema" class="overlay-chip active">EMA 20·50·200</button>
+            <button type="button" data-overlay="bb" class="overlay-chip">볼린저밴드</button>
+            <button type="button" data-overlay="ichimoku" class="overlay-chip">일목균형표</button>
+            <button type="button" data-overlay="fib" class="overlay-chip">피보나치</button>
+          </div>
+          <button id="btn-fullscreen-chart" type="button" title="차트 전체화면"
+            class="px-2.5 py-1 rounded-lg bg-[#161d2d] hover:bg-[#1e293b] border border-[#2d3b55] text-slate-300 text-[11px] font-bold inline-flex items-center gap-1">
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">전체화면</span>
+          </button>
         </div>
       </div>
 
-      <div id="tv-chart-container" class="w-full h-[380px] sm:h-[460px] rounded-xl overflow-hidden bg-[#0b0f19]"></div>
+      <!-- MODE 1: QUANT PRO CHART (Left Drawing Toolbar + Crosshair HUD + Main Chart + Synced RSI/MACD Pane) -->
+      <div id="quant-chart-layout" class="flex gap-2.5">
+        <!-- TradingView-style Left Vertical Drawing Toolbar -->
+        <div id="draw-toolbar" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl bg-[#0b0f19] border border-[#1f293d] flex-shrink-0">
+          <button type="button" data-tool="cursor" class="draw-tool-btn active" title="기본 커서 (탐색)">
+            <i data-lucide="mouse-pointer-2" class="w-4 h-4"></i>
+          </button>
+          <button type="button" data-tool="hline" class="draw-tool-btn" title="수평 지지/저항선 (차트 클릭)">
+            <i data-lucide="minus" class="w-4 h-4"></i>
+          </button>
+          <button type="button" data-tool="trendline" class="draw-tool-btn" title="추세선 그리기 (2점 클릭)">
+            <i data-lucide="trending-up" class="w-4 h-4"></i>
+          </button>
+          <button type="button" data-tool="fibdraw" class="draw-tool-btn" title="피보나치 되돌림 작도 (고점·저점 2점 클릭)">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </button>
+          <div class="w-5 h-px bg-[#1f293d] my-0.5"></div>
+          <button type="button" id="btn-log-scale" class="draw-tool-btn font-mono-num text-[10px] font-extrabold" title="로그 스케일 전환">
+            LOG
+          </button>
+          <button type="button" id="btn-clear-drawings" class="draw-tool-btn hover:text-rose-400" title="내가 그린 선 모두 지우기">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Chart Stack (Main Candlestick + Synchronized RSI/MACD Sub-Pane) -->
+        <div class="flex-1 min-w-0 flex flex-col gap-2">
+          <div class="relative rounded-xl overflow-hidden bg-[#0b0f19] border border-[#1f293d]">
+            <!-- Live OHLCV Crosshair HUD -->
+            <div id="chart-hud" class="pointer-events-none absolute top-2 left-2.5 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono-num bg-[#0b0f19]/80 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-[#1f293d]/80">
+              <span class="font-extrabold text-white">BTCUSDT</span>
+              <span id="hud-ohlcv" class="text-slate-300">O -- H -- L -- C --</span>
+              <span id="hud-ws-badge" class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>WS
+              </span>
+            </div>
+            <!-- Active Drawing Hint Pill -->
+            <div id="draw-hint-pill" class="hidden pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-[11px] font-extrabold text-cyan-200"></div>
+
+            <div id="tv-chart-container" class="w-full h-[380px] sm:h-[440px]"></div>
+          </div>
+
+          <!-- Synchronized Lower Indicator Sub-Pane (RSI / MACD) -->
+          <div class="rounded-xl overflow-hidden bg-[#0b0f19] border border-[#1f293d]">
+            <div class="flex items-center justify-between px-3 py-1.5 border-b border-[#1f293d]/80 bg-[#0d121f]">
+              <div class="flex items-center gap-1.5" id="subpane-tabs">
+                <span class="text-[10px] font-extrabold text-slate-400 mr-1">보조지표</span>
+                <button type="button" data-sub="rsi" class="subpane-btn active">RSI(14)</button>
+                <button type="button" data-sub="macd" class="subpane-btn">MACD(12,26,9)</button>
+                <button type="button" data-sub="none" class="subpane-btn">숨김</button>
+              </div>
+              <span id="subpane-live-val" class="font-mono-num text-[11px] font-bold text-cyan-400">--</span>
+            </div>
+            <div id="tv-subchart-container" class="w-full h-[135px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODE 2: OFFICIAL TRADINGVIEW ADVANCED CHART WIDGET -->
+      <div id="tv-official-wrap" class="hidden">
+        <div id="tv-official-container" class="w-full h-[560px] sm:h-[620px] rounded-xl overflow-hidden border border-[#1f293d] bg-[#0b0f19]"></div>
+      </div>
     </section>
 
     <!-- ======================================================================

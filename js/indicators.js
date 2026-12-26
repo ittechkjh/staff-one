@@ -113,6 +113,34 @@ window.BTCIndicators = (function () {
     return sma(tr, period);
   }
 
+  function ichimoku(candles, convP = 9, baseP = 26, spanBP = 52) {
+    const n = candles.length;
+    const highLowMid = (idx, period) => {
+      if (idx < period - 1) return null;
+      let hi = -Infinity, lo = Infinity;
+      for (let j = idx - period + 1; j <= idx; j++) {
+        if (candles[j].high > hi) hi = candles[j].high;
+        if (candles[j].low < lo) lo = candles[j].low;
+      }
+      return (hi + lo) / 2;
+    };
+    const tenkan = new Array(n).fill(null);
+    const kijun = new Array(n).fill(null);
+    const spanA = new Array(n).fill(null);
+    const spanB = new Array(n).fill(null);
+    for (let i = 0; i < n; i++) {
+      tenkan[i] = highLowMid(i, convP);
+      kijun[i] = highLowMid(i, baseP);
+      if (i >= baseP) {
+        const tPrev = tenkan[i - baseP];
+        const kPrev = kijun[i - baseP];
+        if (tPrev !== null && kPrev !== null) spanA[i] = (tPrev + kPrev) / 2;
+        spanB[i] = highLowMid(i - baseP, spanBP);
+      }
+    }
+    return { tenkan, kijun, spanA, spanB };
+  }
+
   function detectRsiDivergence(candles, rsiArr, lookback = 45) {
     const n = candles.length;
     if (n < lookback + 5) return { type: 'none', label: '다이버전스 없음' };
@@ -784,7 +812,11 @@ window.BTCIndicators = (function () {
         bbUpper: bbObj.upper,
         bbMid: bbObj.mid,
         bbLower: bbObj.lower,
-        rsi: rsiArr
+        rsi: rsiArr,
+        macdLine: macdObj.macdLine,
+        macdSignal: macdObj.signalLine,
+        macdHist: macdObj.histogram,
+        ichimoku: ichimoku(activeCandles)
       },
       fib,
       ob,

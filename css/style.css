@@ -177,3 +177,87 @@ body {
 .live-dot {
   animation: softPulse 1.8s infinite;
 }
+
+/* TradingView-style Chart Mode Tabs & Left Drawing Toolbar */
+.chart-mode-btn {
+  padding: 6px 14px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-secondary);
+  background: transparent;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.chart-mode-btn:hover {
+  color: var(--text-primary);
+}
+
+.chart-mode-btn.active {
+  color: #ffffff;
+  background: #1e293b;
+  box-shadow: inset 0 0 0 1px #38bdf8;
+}
+
+.draw-tool-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  background: transparent;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.draw-tool-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.draw-tool-btn.active {
+  color: #38bdf8;
+  background: rgba(6, 182, 212, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.subpane-btn {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.subpane-btn.active {
+  color: #ffffff;
+  background: #1e293b;
+}
+
+#chart-workstation:fullscreen {
+  background: #0a0d14;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+#chart-workstation:fullscreen #quant-chart-layout {
+  flex: 1;
+  min-height: 0;
+}
+
+#chart-workstation:fullscreen #tv-chart-container {
+  height: 100% !important;
+  min-height: 480px;
+}
+
+#chart-workstation:fullscreen #tv-official-container {
+  height: calc(100vh - 110px) !important;
+}
