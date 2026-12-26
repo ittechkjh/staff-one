@@ -1,0 +1,288 @@
+/* TradingView Pro Clone Terminal Styles (#131722 / #1e222d / #2a2e39 / #2962ff) */
+
+:root {
+  --tv-bg: #131722;
+  --tv-panel: #1e222d;
+  --tv-hover: #2a2e39;
+  --tv-border: #2a2e39;
+  --tv-text: #d1d4dc;
+  --tv-muted: #787b86;
+  --tv-blue: #2962ff;
+  --tv-green: #089981;
+  --tv-red: #f23645;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--tv-bg);
+  color: var(--tv-text);
+  font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow: hidden;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Top Toolbar */
+.tv-topbar {
+  height: 44px;
+  background: var(--tv-panel);
+  border-bottom: 1px solid var(--tv-border);
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.tv-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--tv-border);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.tv-btn {
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tv-text);
+  background: transparent;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.tv-btn:hover {
+  background: var(--tv-hover);
+  color: #ffffff;
+}
+
+.tv-btn.active {
+  color: #5b9cf6;
+  background: rgba(41, 98, 255, 0.16);
+}
+
+.tv-btn-primary {
+  background: var(--tv-blue);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.tv-btn-primary:hover {
+  background: #1e53e5;
+  color: #ffffff;
+}
+
+/* Left Drawing Sidebar */
+.tv-leftbar {
+  width: 46px;
+  background: var(--tv-panel);
+  border-right: 1px solid var(--tv-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  gap: 3px;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+
+.tv-tool {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tv-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.tv-tool:hover {
+  background: var(--tv-hover);
+  color: #ffffff;
+}
+
+.tv-tool.active {
+  background: rgba(41, 98, 255, 0.2);
+  color: #5b9cf6;
+}
+
+/* Multi-Chart Grid Layouts */
+.chart-grid-1 {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  gap: 3px;
+  background: #0c0f17;
+}
+
+.chart-grid-2h {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr;
+  gap: 3px;
+  background: #0c0f17;
+}
+
+.chart-grid-2v {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+  background: #0c0f17;
+}
+
+.chart-grid-4 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 3px;
+  background: #0c0f17;
+}
+
+.chart-pane {
+  position: relative;
+  background: var(--tv-bg);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid transparent;
+  overflow: hidden;
+}
+
+.chart-pane.active-pane {
+  border-color: var(--tv-blue);
+}
+
+/* Right Watchlist & Alerts Sidebar */
+.tv-rightbar {
+  width: 278px;
+  background: var(--tv-panel);
+  border-left: 1px solid var(--tv-border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  min-height: 0;
+}
+
+.tv-wl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-bottom: 1px solid rgba(42, 46, 57, 0.55);
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.tv-wl-row:hover {
+  background: var(--tv-hover);
+}
+
+.tv-wl-row.active {
+  background: rgba(41, 98, 255, 0.16);
+  border-left: 2px solid var(--tv-blue);
+}
+
+/* Bottom Strategy Tester Drawer */
+.tv-bottom-drawer {
+  background: var(--tv-panel);
+  border-top: 1px solid var(--tv-border);
+  flex-shrink: 0;
+  transition: height 0.18s ease;
+}
+
+/* Replay Control Bar */
+.replay-bar {
+  background: #1a2030;
+  border-bottom: 1px solid #2962ff;
+  padding: 5px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+
+/* Modal Backdrop */
+.tv-modal-overlay {
+  background: rgba(8, 11, 18, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2e39;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #434651;
+}
+
+/* Toast */
+.tv-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: #2a2e39;
+  color: #ffffff;
+  border: 1px solid #434651;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 80;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+}
+
+.tv-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 960px) {
+  .tv-rightbar {
+    display: none;
+  }
+  .tv-rightbar.mobile-open {
+    display: flex;
+    position: fixed;
+    top: 44px;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.6);
+  }
+}

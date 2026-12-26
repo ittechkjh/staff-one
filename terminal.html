@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TradingView Pro Terminal | 멀티차트 · 무제한 지표 · 리플레이 · 전략 백테스터</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+  <link rel="stylesheet" href="css/terminal.css">
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none">
+
+  <!-- ========================================================================
+       1. TRADINGVIEW TOP TOOLBAR
+       ======================================================================== -->
+  <header class="tv-topbar overflow-x-auto no-scrollbar">
+    <!-- Back to BTC Quant Analysis -->
+    <a href="index.html" class="tv-btn text-amber-400 hover:text-amber-300 font-extrabold" title="BTC 타점 분석 대시보드로 돌아가기">
+      <span class="w-5 h-5 rounded bg-[#f7931a] text-white flex items-center justify-center text-[11px] font-black">₿</span>
+      <span class="hidden sm:inline">타점분석</span>
+    </a>
+
+    <div class="tv-sep"></div>
+
+    <!-- Active Symbol Search Button -->
+    <button id="btn-symbol-search" type="button" class="tv-btn font-mono-num font-extrabold text-white bg-[#2a2e39]/60 px-2.5">
+      <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400"></i>
+      <span id="top-active-symbol">BTCUSDT</span>
+      <span id="top-active-type" class="text-[10px] px-1.5 py-0.5 rounded bg-[#2962ff]/25 text-[#5b9cf6] font-bold">COIN</span>
+    </button>
+
+    <div class="tv-sep"></div>
+
+    <!-- Timeframes -->
+    <div class="flex items-center gap-0.5" id="top-tf-bar">
+      <button type="button" data-tf="1m" class="tv-btn font-mono-num">1m</button>
+      <button type="button" data-tf="5m" class="tv-btn font-mono-num">5m</button>
+      <button type="button" data-tf="15m" class="tv-btn font-mono-num">15m</button>
+      <button type="button" data-tf="1h" class="tv-btn font-mono-num">1h</button>
+      <button type="button" data-tf="4h" class="tv-btn font-mono-num">4h</button>
+      <button type="button" data-tf="1d" class="tv-btn font-mono-num active">1D</button>
+      <button type="button" data-tf="1w" class="tv-btn font-mono-num">1W</button>
+    </div>
+
+    <div class="tv-sep"></div>
+
+    <!-- Chart Style (Candle / Heikin Ashi / Line / Area) -->
+    <select id="sel-chart-style" title="차트 유형 (하이킨아시 지원)"
+      class="h-[30px] px-2 rounded bg-transparent hover:bg-[#2a2e39] text-xs font-bold text-[#d1d4dc] focus:outline-none cursor-pointer">
+      <option value="candle" class="bg-[#1e222d]">캔들</option>
+      <option value="heikin" class="bg-[#1e222d]">하이킨아시 (PRO)</option>
+      <option value="line" class="bg-[#1e222d]">라인</option>
+      <option value="area" class="bg-[#1e222d]">영역</option>
+    </select>
+
+    <div class="tv-sep"></div>
+
+    <!-- Pro Features: Unlimited Indicators, Bar Replay, Unlimited Alerts -->
+    <button id="btn-open-indicators" type="button" class="tv-btn">
+      <i data-lucide="activity" class="w-3.5 h-3.5 text-cyan-400"></i>
+      <span>지표</span>
+      <span id="top-ind-count" class="px-1.5 py-0.2 rounded-full bg-[#2962ff]/25 text-[#5b9cf6] text-[10px] font-mono-num font-bold">3</span>
+    </button>
+
+    <button id="btn-toggle-replay" type="button" class="tv-btn" title="바 리플레이 (유료 Pro 기능 무료 해제)">
+      <i data-lucide="rewind" class="w-3.5 h-3.5 text-amber-400"></i>
+      <span>리플레이</span>
+    </button>
+
+    <button id="btn-open-alert" type="button" class="tv-btn" title="무제한 실시간 가격 알림">
+      <i data-lucide="bell-plus" class="w-3.5 h-3.5 text-emerald-400"></i>
+      <span>알림</span>
+    </button>
+
+    <div class="tv-sep"></div>
+
+    <!-- Multi-Chart Layout Selector (1 / 2H / 2V / 4 Quad - Plus/Premium Feature!) -->
+    <div class="flex items-center gap-0.5" id="layout-selector" title="멀티 차트 분할 (Plus/Premium 기능)">
+      <button type="button" data-layout="1" class="tv-btn active px-2" title="1분할 단일 차트">
+        <i data-lucide="square" class="w-3.5 h-3.5"></i>
+      </button>
+      <button type="button" data-layout="2h" class="tv-btn px-2" title="2분할 좌우 차트">
+        <i data-lucide="columns-2" class="w-3.5 h-3.5"></i>
+      </button>
+      <button type="button" data-layout="2v" class="tv-btn px-2" title="2분할 상하 차트">
+        <i data-lucide="rows-2" class="w-3.5 h-3.5"></i>
+      </button>
+      <button type="button" data-layout="4" class="tv-btn px-2" title="4분할 쿼드 차트">
+        <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+
+    <div class="flex-1"></div>
+
+    <!-- Right Utilities: Engine Toggle (for Crypto), Snapshot, Fullscreen, Mobile Watchlist -->
+    <button id="btn-toggle-engine" type="button" class="tv-btn text-[11px]" title="현재 코인 차트 엔진 전환 (Pro 퀀트 엔진 ↔ 트레이딩뷰 위젯)">
+      <i data-lucide="cpu" class="w-3.5 h-3.5 text-violet-400"></i>
+      <span id="engine-label">Pro 엔진</span>
+    </button>
+
+    <button id="btn-snapshot" type="button" class="tv-btn" title="차트 PNG 스냅샷 저장">
+      <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+    </button>
+
+    <button id="btn-fullscreen" type="button" class="tv-btn" title="전체화면">
+      <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+    </button>
+
+    <button id="btn-mobile-wl" type="button" class="tv-btn lg:hidden" title="관심종목 / 알림 패널">
+      <i data-lucide="list" class="w-4 h-4"></i>
+    </button>
+  </header>
+
+  <!-- ========================================================================
+       2. MAIN WORKSPACE BODY (LEFT TOOLS + CENTER CHARTS/DRAWER + RIGHT WATCHLIST)
+       ======================================================================== -->
+  <div class="flex-1 flex min-h-0 overflow-hidden">
+
+    <!-- LEFT DRAWING TOOLBAR -->
+    <aside class="tv-leftbar" id="left-draw-bar">
+      <button type="button" data-tool="cursor" class="tv-tool active" title="크로스헤어 / 탐색">
+        <i data-lucide="crosshair" class="w-4 h-4"></i>
+      </button>
+      <button type="button" data-tool="trendline" class="tv-tool" title="추세선 (2점 클릭)">
+        <i data-lucide="trending-up" class="w-4 h-4"></i>
+      </button>
+      <button type="button" data-tool="hline" class="tv-tool" title="수평 지지/저항선 (1점 클릭)">
+        <i data-lucide="minus" class="w-4 h-4"></i>
+      </button>
+      <button type="button" data-tool="vline" class="tv-tool" title="수직 기준선 (1점 클릭)">
+        <i data-lucide="separator-vertical" class="w-4 h-4"></i>
+      </button>
+      <button type="button" data-tool="fib" class="tv-tool" title="피보나치 되돌림 (고점·저점 2점 클릭)">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+      </button>
+      <div class="w-6 h-px bg-[#2a2e39] my-1"></div>
+      <button type="button" data-tool="longpos" class="tv-tool text-emerald-400" title="롱(Long) 포지션 손익비 도구 (진입가 클릭)">
+        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+      </button>
+      <button type="button" data-tool="shortpos" class="tv-tool text-rose-400" title="숏(Short) 포지션 손익비 도구 (진입가 클릭)">
+        <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+      </button>
+      <div class="w-6 h-px bg-[#2a2e39] my-1"></div>
+      <button type="button" id="btn-magnet" class="tv-tool" title="자석 모드 (OHLC 종가 스냅)">
+        <i data-lucide="magnet" class="w-4 h-4"></i>
+      </button>
+      <button type="button" id="btn-log" class="tv-tool font-mono-num text-[10px] font-extrabold" title="로그(Log) 스케일">
+        LOG
+      </button>
+      <button type="button" id="btn-clear-draw" class="tv-tool hover:text-rose-400" title="현재 차트 작도 모두 지우기">
+        <i data-lucide="trash-2" class="w-4 h-4"></i>
+      </button>
+    </aside>
+
+    <!-- CENTER: REPLAY BAR + MULTI-CHART GRID + COLLAPSIBLE BOTTOM STRATEGY TESTER -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-0">
+
+      <!-- Bar Replay Controls (Hidden unless Replay mode active) -->
+      <div id="replay-bar" class="hidden replay-bar">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-[#2962ff] text-white text-[10px] font-extrabold">BAR REPLAY PRO</span>
+          <button id="btn-replay-play" type="button" class="tv-btn bg-[#2a2e39] h-7 px-2.5">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>재생</span>
+          </button>
+          <button id="btn-replay-step" type="button" class="tv-btn bg-[#2a2e39] h-7 px-2.5">
+            <i data-lucide="step-forward" class="w-3.5 h-3.5"></i>
+            <span>+1봉</span>
+          </button>
+          <select id="sel-replay-speed" class="h-7 px-2 rounded bg-[#131722] border border-[#2a2e39] text-xs font-mono-num text-white">
+            <option value="800">1x</option>
+            <option value="380" selected>2x</option>
+            <option value="140">5x</option>
+          </select>
+          <span id="replay-progress" class="font-mono-num text-xs text-slate-300 ml-1">-- / --</span>
+        </div>
+        <button id="btn-replay-exit" type="button" class="tv-btn text-rose-400 h-7 px-2.5">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          <span>리플레이 종료</span>
+        </button>
+      </div>
+
+      <!-- Multi-Chart Grid Container -->
+      <div id="multi-chart-grid" class="flex-1 min-h-0 chart-grid-1">
+        <!-- Panes rendered dynamically by js/terminal.js -->
+      </div>
+
+      <!-- Bottom Collapsible Strategy Tester Drawer -->
+      <div id="bottom-drawer" class="tv-bottom-drawer h-[34px] flex flex-col">
+        <div class="h-[34px] px-3 flex items-center justify-between border-b border-[#2a2e39]/70 flex-shrink-0">
+          <div class="flex items-center gap-3">
+            <button id="btn-toggle-drawer" type="button" class="text-xs font-extrabold text-[#d1d4dc] hover:text-white flex items-center gap-1.5">
+              <i data-lucide="flask-conical" class="w-3.5 h-3.5 text-emerald-400"></i>
+              <span>전략 테스터 (Pine-Style 백테스터)</span>
+              <i id="drawer-chevron" data-lucide="chevron-up" class="w-3.5 h-3.5 text-slate-400"></i>
+            </button>
+            <select id="sel-strategy" class="h-6 px-2 rounded bg-[#131722] border border-[#2a2e39] text-[11px] font-bold text-slate-200 focus:outline-none">
+              <option value="supertrend">SuperTrend(10,3) 추세추종</option>
+              <option value="ema_cross">EMA 20/50 골든·데드크로스</option>
+              <option value="rsi_reversion">RSI(14) 32/68 역추세</option>
+              <option value="bb_bounce">볼린저밴드 하단 반등</option>
+              <option value="macd_cross">MACD 히스토그램 전환</option>
+            </select>
+            <button id="btn-run-backtest" type="button" class="h-6 px-2.5 rounded bg-[#2962ff] hover:bg-blue-600 text-white text-[11px] font-bold">
+              백테스트 실행 &amp; 차트 표시
+            </button>
+            <label class="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
+              <input id="chk-bt-markers" type="checkbox" checked class="accent-[#2962ff]">
+              <span>매수/매도 마커 표시</span>
+            </label>
+          </div>
+          <span id="bt-quick-summary" class="font-mono-num text-[11px] font-bold text-slate-400 hidden md:inline">
+            활성 코인 차트에서 즉시 백테스트 가능
+          </span>
+        </div>
+
+        <!-- Drawer Body (Visible when expanded) -->
+        <div id="drawer-body" class="flex-1 overflow-y-auto p-3 hidden">
+          <div id="bt-metrics-row" class="grid grid-cols-2 sm:grid-cols-6 gap-2.5 mb-3"></div>
+          <div id="bt-trades-table" class="text-[11px] font-mono-num"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR: WATCHLIST (CRYPTO + STOCKS) & UNLIMITED ALERTS -->
+    <aside id="right-sidebar" class="tv-rightbar">
+      <!-- Tabs -->
+      <div class="h-9 flex border-b border-[#2a2e39] flex-shrink-0">
+        <button type="button" data-rtab="watchlist" class="flex-1 text-xs font-extrabold text-white border-b-2 border-[#2962ff]">
+          관심종목
+        </button>
+        <button type="button" data-rtab="alerts" class="flex-1 text-xs font-bold text-[#787b86] hover:text-white border-b-2 border-transparent">
+          알림 <span id="rtab-alert-cnt" class="font-mono-num text-[10px] ml-0.5">(0)</span>
+        </button>
+      </div>
+
+      <!-- Watchlist Panel -->
+      <div id="panel-watchlist" class="flex-1 flex flex-col min-h-0">
+        <div class="p-2 border-b border-[#2a2e39] flex items-center gap-1.5">
+          <div class="flex items-center gap-1 flex-1" id="wl-filter-tabs">
+            <button type="button" data-wlf="all" class="px-2 py-1 rounded text-[11px] font-bold bg-[#2962ff]/20 text-[#5b9cf6]">전체</button>
+            <button type="button" data-wlf="crypto" class="px-2 py-1 rounded text-[11px] font-bold text-slate-400 hover:text-white">코인</button>
+            <button type="button" data-wlf="stock" class="px-2 py-1 rounded text-[11px] font-bold text-slate-400 hover:text-white">주식</button>
+          </div>
+          <button id="btn-add-symbol-wl" type="button" class="px-2 py-1 rounded bg-[#2962ff] hover:bg-blue-600 text-white text-[11px] font-bold flex items-center gap-0.5">
+            <i data-lucide="plus" class="w-3 h-3"></i>
+            <span>추가</span>
+          </button>
+        </div>
+
+        <div class="px-2.5 py-1.5 flex justify-between text-[10px] font-bold text-[#787b86] border-b border-[#2a2e39]/60">
+          <span>종목</span>
+          <span>현재가 / 24H</span>
+        </div>
+
+        <div id="watchlist-rows" class="flex-1 overflow-y-auto">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Bottom Selected Symbol Summary -->
+        <div id="wl-detail-box" class="p-3 border-t border-[#2a2e39] bg-[#181c27] flex-shrink-0">
+          <div class="flex items-center justify-between mb-1">
+            <span id="wld-sym" class="font-mono-num text-sm font-black text-white">BTCUSDT</span>
+            <span id="wld-badge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400">LIVE</span>
+          </div>
+          <div id="wld-name" class="text-[11px] text-[#787b86] mb-1.5">Bitcoin / TetherUS · Binance</div>
+          <div class="flex items-baseline justify-between font-mono-num">
+            <span id="wld-price" class="text-lg font-black text-white">--</span>
+            <span id="wld-chg" class="text-xs font-extrabold text-slate-400">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Unlimited Alerts Panel -->
+      <div id="panel-alerts" class="hidden flex-1 flex flex-col min-h-0">
+        <div class="p-2.5 border-b border-[#2a2e39] flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-300">무제한 가격 알림 (PRO)</span>
+          <button id="btn-add-alert-panel" type="button" class="px-2 py-1 rounded bg-[#2962ff] text-white text-[11px] font-bold">+ 알림 생성</button>
+        </div>
+        <div id="alerts-list" class="flex-1 overflow-y-auto p-2 space-y-2"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========================================================================
+       3. MODALS: SYMBOL ADD/SEARCH, UNLIMITED INDICATORS, UNLIMITED ALERTS
+       ======================================================================== -->
+
+  <!-- Modal 1: Add / Search Coin & Stock -->
+  <div id="modal-symbol" class="hidden fixed inset-0 z-50 tv-modal-overlay flex items-center justify-center p-4">
+    <div class="bg-[#1e222d] border border-[#2a2e39] rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-[#2a2e39] flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">종목 검색 및 코인 · 주식 추가</h3>
+        <button type="button" data-close="modal-symbol" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-4">
+        <form id="form-add-custom-symbol" class="space-y-2.5">
+          <div class="grid grid-cols-3 gap-2">
+            <select id="custom-sym-type" class="px-2.5 py-2 rounded-lg bg-[#131722] border border-[#2a2e39] text-xs font-bold text-white">
+              <option value="crypto">코인 (Binance)</option>
+              <option value="us_stock">미국 주식 (NASDAQ/NYSE)</option>
+              <option value="kr_stock">한국 주식 (KRX)</option>
+            </select>
+            <input id="custom-sym-code" type="text" required placeholder="예: PEPE, NVDA, 005930"
+              class="col-span-2 px-3 py-2 rounded-lg bg-[#131722] border border-[#2a2e39] font-mono-num text-xs font-bold text-white uppercase focus:outline-none focus:border-[#2962ff]">
+          </div>
+          <div class="flex gap-2">
+            <input id="custom-sym-name" type="text" placeholder="표시 이름 (선택, 예: 삼성전자, 페페코인)"
+              class="flex-1 px-3 py-2 rounded-lg bg-[#131722] border border-[#2a2e39] text-xs text-white focus:outline-none focus:border-[#2962ff]">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-[#2962ff] hover:bg-blue-600 text-white text-xs font-extrabold whitespace-nowrap">
+              종목 추가 &amp; 열기
+            </button>
+          </div>
+          <p class="text-[11px] text-[#787b86]">
+            • 코인은 심볼만 입력(예: <code>SOL</code>, <code>DOGE</code>, <code>SUI</code> → 자동 USDT 연동)<br>
+            • 미국 주식은 티커(예: <code>NVDA</code>, <code>PLTR</code>, <code>AMD</code>), 한국 주식은 6자리 코드(예: <code>005930</code>, <code>005380</code>) 입력
+          </p>
+        </form>
+
+        <div class="border-t border-[#2a2e39] pt-3">
+          <div class="text-[11px] font-extrabold text-[#787b86] mb-2">인기 코인 · 미국주식 · 한국주식 빠른 선택</div>
+          <div id="quick-symbol-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-52 overflow-y-auto"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Unlimited Technical Indicators (Pro Feature!) -->
+  <div id="modal-indicators" class="hidden fixed inset-0 z-50 tv-modal-overlay flex items-center justify-center p-4">
+    <div class="bg-[#1e222d] border border-[#2a2e39] rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-[#2a2e39] flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-black text-white">무제한 기술적 지표 (PRO 해제됨)</h3>
+          <p class="text-[11px] text-[#787b86]">베이직 2개 제한 없이 원하는 지표를 모두 중첩할 수 있습니다.</p>
+        </div>
+        <button type="button" data-close="modal-indicators" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="indicator-checklist" class="p-4 space-y-2 max-h-[65vh] overflow-y-auto"></div>
+      <div class="px-4 py-3 border-t border-[#2a2e39] flex justify-end">
+        <button type="button" data-close="modal-indicators" class="px-4 py-2 rounded-lg bg-[#2962ff] text-white text-xs font-extrabold">적용 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Create Price Alert -->
+  <div id="modal-alert" class="hidden fixed inset-0 z-50 tv-modal-overlay flex items-center justify-center p-4">
+    <div class="bg-[#1e222d] border border-[#2a2e39] rounded-xl w-full max-w-sm shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-[#2a2e39] flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">실시간 가격 알림 생성 (무제한)</h3>
+        <button type="button" data-close="modal-alert" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="form-add-alert" class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">대상 코인 심볼</label>
+          <input id="alert-symbol" type="text" readonly class="w-full px-3 py-2 rounded-lg bg-[#131722] border border-[#2a2e39] font-mono-num font-bold text-white">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">조건</label>
+            <select id="alert-cond" class="w-full px-2.5 py-2 rounded-lg bg-[#131722] border border-[#2a2e39] font-bold text-white">
+              <option value="above">가격 이상 돌파 (↑)</option>
+              <option value="below">가격 이하 하락 (↓)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">목표 가격 (USDT)</label>
+            <input id="alert-price" type="number" step="any" required class="w-full px-3 py-2 rounded-lg bg-[#131722] border border-[#2a2e39] font-mono-num font-bold text-white">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">메모 (선택)</label>
+          <input id="alert-memo" type="text" placeholder="예: 1차 분할 매수 타점 도달!" class="w-full px-3 py-2 rounded-lg bg-[#131722] border border-[#2a2e39] text-white">
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-[#2962ff] hover:bg-blue-600 text-white font-extrabold">알림 등록하기</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="tv-toast" class="tv-toast"></div>
+
+  <script src="js/indicators.js"></script>
+  <script src="js/terminal-engine.js"></script>
+  <script src="js/terminal.js"></script>
+</body>
+</html>
