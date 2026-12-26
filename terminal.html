@@ -102,6 +102,20 @@
       <span id="engine-label">Pro 엔진</span>
     </button>
 
+    <button id="btn-save-workspace" type="button" class="tv-btn text-emerald-400" title="현재 차트 작도·레이아웃·관심종목 즉시 저장">
+      <i data-lucide="save" class="w-3.5 h-3.5"></i>
+      <span class="hidden xl:inline text-[11px]">저장됨</span>
+    </button>
+
+    <button id="btn-export-backup" type="button" class="tv-btn" title="설정·관심종목·차트 작도 JSON 파일로 백업">
+      <i data-lucide="download" class="w-3.5 h-3.5"></i>
+    </button>
+
+    <button id="btn-import-backup" type="button" class="tv-btn" title="백업한 JSON 파일 불러오기">
+      <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+    </button>
+    <input id="input-import-backup" type="file" accept="application/json,.json" class="hidden">
+
     <button id="btn-theme-toggle" type="button" class="tv-btn" title="다크 / 라이트 모드 전환">
       <i id="theme-icon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
       <span id="theme-label" class="hidden md:inline text-[11px]">라이트</span>

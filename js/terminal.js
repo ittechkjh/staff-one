@@ -7,6 +7,8 @@
 (function () {
   const LS_WATCHLIST = 'tvpro_watchlist_v1';
   const LS_ALERTS = 'tvpro_alerts_v1';
+  const LS_WORKSPACE = 'tvpro_workspace_v1';
+  const LS_DRAWINGS = 'tvpro_drawings_v1';
   const THEME_KEY = 'btcquant_theme';
 
   function isLightMode() {
@@ -144,6 +146,7 @@
     tickerMap: {},
     watchlist: loadJson(LS_WATCHLIST, DEFAULT_WATCHLIST),
     alerts: loadJson(LS_ALERTS, []),
+    drawingsBySymbol: loadJson(LS_DRAWINGS, {}),
     panes: [
       createPaneConfig('BTCUSDT', 'Bitcoin / TetherUS', 'crypto', 'BINANCE:BTCUSDT', '1d'),
       createPaneConfig('BTCUSDT', 'Bitcoin / TetherUS', 'crypto', 'BINANCE:BTCUSDT', '4h'),
@@ -151,6 +154,82 @@
       createPaneConfig('NASDAQ:NVDA', 'NVIDIA Corp.', 'stock', 'NASDAQ:NVDA', '1d')
     ]
   };
+
+  function emptyDrawings() {
+    return { hlines: [], vlines: [], trendlines: [], fibs: [], positions: [] };
+  }
+
+  function loadDrawingsForSymbol(sym) {
+    const saved = state.drawingsBySymbol[sym];
+    if (!saved) return emptyDrawings();
+    return {
+      hlines: Array.isArray(saved.hlines) ? [...saved.hlines] : [],
+      vlines: Array.isArray(saved.vlines) ? [...saved.vlines] : [],
+      trendlines: Array.isArray(saved.trendlines) ? [...saved.trendlines] : [],
+      fibs: Array.isArray(saved.fibs) ? [...saved.fibs] : [],
+      positions: Array.isArray(saved.positions) ? [...saved.positions] : []
+    };
+  }
+
+  function saveWorkspaceState(showFeedback = false) {
+    // Save drawings per symbol
+    state.panes.forEach((p) => {
+      if (p.symbol && p.drawings) {
+        state.drawingsBySymbol[p.symbol] = p.drawings;
+      }
+    });
+    saveJson(LS_DRAWINGS, state.drawingsBySymbol);
+
+    // Save layout & all 4 panes' configuration (symbol, tf, indicators, style, log, engine)
+    const wsPayload = {
+      layout: state.layout,
+      activePaneIdx: state.activePaneIdx,
+      panes: state.panes.map((p) => ({
+        symbol: p.symbol,
+        name: p.name,
+        type: p.type,
+        tvSymbol: p.tvSymbol,
+        interval: p.interval,
+        engine: p.engine,
+        chartStyle: p.chartStyle,
+        logScale: p.logScale,
+        indicators: p.indicators
+      }))
+    };
+    saveJson(LS_WORKSPACE, wsPayload);
+    saveJson(LS_WATCHLIST, state.watchlist);
+    saveJson(LS_ALERTS, state.alerts);
+
+    if (showFeedback) {
+      toast('✓ 관심종목 · 차트 작도 · 지표 · 레이아웃이 브라우저에 저장되었습니다!');
+    }
+  }
+
+  function restoreWorkspaceState() {
+    const saved = loadJson(LS_WORKSPACE, null);
+    if (saved) {
+      if (saved.layout) state.layout = saved.layout;
+      if (typeof saved.activePaneIdx === 'number') state.activePaneIdx = saved.activePaneIdx;
+      if (Array.isArray(saved.panes) && saved.panes.length === 4) {
+        state.panes = saved.panes.map((sp) => {
+          const base = createPaneConfig(sp.symbol, sp.name, sp.type, sp.tvSymbol, sp.interval || '1d');
+          base.engine = sp.engine || base.engine;
+          base.chartStyle = sp.chartStyle || 'candle';
+          base.logScale = Boolean(sp.logScale);
+          if (sp.indicators) base.indicators = { ...base.indicators, ...sp.indicators };
+          base.drawings = loadDrawingsForSymbol(base.symbol);
+          return base;
+        });
+      }
+    } else {
+      state.panes.forEach((p) => {
+        p.drawings = loadDrawingsForSymbol(p.symbol);
+      });
+    }
+    document.querySelectorAll('#layout-selector [data-layout]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-layout') === state.layout);
+    });
+  }
 
   function loadJson(key, fallback) {
     try {
@@ -209,19 +288,38 @@
   }
 
   async function refreshWatchlistTickers() {
-    const cryptoSyms = state.watchlist.filter((w) => w.type === 'crypto').map((w) => w.symbol);
+    const cryptoSyms = [...new Set(state.watchlist.filter((w) => w.type === 'crypto').map((w) => w.symbol))];
     if (cryptoSyms.length === 0) return;
     try {
-      const qs = encodeURIComponent(JSON.stringify(cryptoSyms));
-      const resp = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=${qs}`);
-      if (!resp.ok) return;
-      const arr = await resp.json();
-      arr.forEach((t) => {
-        state.tickerMap[t.symbol] = {
-          price: parseFloat(t.lastPrice),
-          pct: parseFloat(t.priceChangePercent)
-        };
-      });
+      // Chunk by 40 symbols so even 200+ custom coins update cleanly without hitting URL length limits
+      const chunkSize = 40;
+      for (let i = 0; i < cryptoSyms.length; i += chunkSize) {
+        const chunk = cryptoSyms.slice(i, i + chunkSize);
+        const qs = encodeURIComponent(JSON.stringify(chunk));
+        const resp = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbols=${qs}`);
+        if (resp.ok) {
+          const arr = await resp.json();
+          arr.forEach((t) => {
+            state.tickerMap[t.symbol] = {
+              price: parseFloat(t.lastPrice),
+              pct: parseFloat(t.priceChangePercent)
+            };
+          });
+        } else {
+          // If one invalid custom symbol broke the batch, fall back to individual fetches for this chunk
+          await Promise.allSettled(
+            chunk.map(async (sym) => {
+              const r = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${encodeURIComponent(sym)}`);
+              if (!r.ok) return;
+              const t = await r.json();
+              state.tickerMap[t.symbol] = {
+                price: parseFloat(t.lastPrice),
+                pct: parseFloat(t.priceChangePercent)
+              };
+            })
+          );
+        }
+      }
       renderWatchlist();
       checkPriceAlerts();
     } catch {}
@@ -697,11 +795,13 @@
 
       if (state.activeTool === 'hline') {
         pane.drawings.hlines.push(price);
-        toast(`수평선 추가 ($${fmtPrice(price)})`);
+        saveWorkspaceState(false);
+        toast(`수평선 추가 및 자동 저장 ($${fmtPrice(price)})`);
         renderPane(paneIdx);
       } else if (state.activeTool === 'vline' && param.time) {
         pane.drawings.vlines.push(param.time);
-        toast('수직 기준선 추가됨');
+        saveWorkspaceState(false);
+        toast('수직 기준선 추가 및 자동 저장됨');
       } else if (state.activeTool === 'trendline' && param.time) {
         if (!state.pendingPoint) {
           state.pendingPoint = { time: param.time, price };
@@ -709,7 +809,8 @@
         } else {
           pane.drawings.trendlines.push({ p1: state.pendingPoint, p2: { time: param.time, price } });
           state.pendingPoint = null;
-          toast('추세선 작도 완료');
+          saveWorkspaceState(false);
+          toast('추세선 작도 완료 (자동 저장됨)');
           renderPane(paneIdx);
         }
       } else if (state.activeTool === 'fib') {
@@ -719,7 +820,8 @@
         } else {
           pane.drawings.fibs.push({ p1: state.pendingPoint.price, p2: price });
           state.pendingPoint = null;
-          toast('피보나치 되돌림 작도 완료');
+          saveWorkspaceState(false);
+          toast('피보나치 되돌림 작도 완료 (자동 저장됨)');
           renderPane(paneIdx);
         }
       } else if (state.activeTool === 'longpos' || state.activeTool === 'shortpos') {
@@ -730,7 +832,8 @@
           tp: isLong ? price * 1.05 : price * 0.95,
           sl: isLong ? price * 0.975 : price * 1.025
         });
-        toast(`${isLong ? '롱(LONG)' : '숏(SHORT)'} 포지션 손익비(1:2) 배치됨`);
+        saveWorkspaceState(false);
+        toast(`${isLong ? '롱(LONG)' : '숏(SHORT)'} 포지션 손익비(1:2) 저장됨`);
         renderPane(paneIdx);
       }
     });
@@ -822,6 +925,8 @@
 
   function selectSymbolIntoActivePane(item) {
     const p = getActivePane();
+    // Persist current symbol's drawings before switching
+    if (p.symbol && p.drawings) state.drawingsBySymbol[p.symbol] = p.drawings;
     p.symbol = item.symbol;
     p.name = item.name;
     p.type = item.type;
@@ -829,8 +934,10 @@
     p.engine = item.type === 'crypto' ? 'pro' : 'tradingview';
     p.candles = [];
     p.backtestMarkers = [];
-    p.drawings = { hlines: [], vlines: [], trendlines: [], fibs: [], positions: [] };
+    // Restore previously saved drawings for the newly selected symbol!
+    p.drawings = loadDrawingsForSymbol(item.symbol);
     if (state.replay.active) stopReplay();
+    saveWorkspaceState(false);
     syncTopToolbarToActivePane();
     renderWatchlist();
     renderPane(state.activePaneIdx);
@@ -981,6 +1088,7 @@
       chk.addEventListener('change', () => {
         const id = chk.getAttribute('data-indtoggle');
         p.indicators[id] = chk.checked;
+        saveWorkspaceState(false);
         syncTopToolbarToActivePane();
         renderPane(state.activePaneIdx);
       });
@@ -1068,6 +1176,7 @@
         p.candles = [];
         p.backtestMarkers = [];
         if (state.replay.active) stopReplay();
+        saveWorkspaceState(false);
         syncTopToolbarToActivePane();
         renderPane(state.activePaneIdx);
       });
@@ -1077,6 +1186,7 @@
     document.getElementById('sel-chart-style')?.addEventListener('change', (e) => {
       const p = getActivePane();
       p.chartStyle = e.target.value;
+      saveWorkspaceState(false);
       renderPane(state.activePaneIdx);
     });
 
@@ -1091,8 +1201,9 @@
       btn.addEventListener('click', () => {
         state.layout = btn.getAttribute('data-layout');
         document.querySelectorAll('#layout-selector [data-layout]').forEach((b) => b.classList.toggle('active', b === btn));
+        saveWorkspaceState(false);
         renderMultiChartGrid();
-        toast(`멀티 차트 레이아웃 변경됨 (${state.layout.toUpperCase()})`);
+        toast(`멀티 차트 레이아웃 변경 및 저장됨 (${state.layout.toUpperCase()})`);
       });
     });
 
@@ -1104,6 +1215,7 @@
         return;
       }
       p.engine = p.engine === 'pro' ? 'tradingview' : 'pro';
+      saveWorkspaceState(false);
       syncTopToolbarToActivePane();
       renderPane(state.activePaneIdx);
       toast(p.engine === 'pro' ? 'Pro 퀀트 엔진(무제한 지표·리플레이·백테스트) 활성화' : 'TradingView 공식 위젯 엔진 활성화');
@@ -1127,16 +1239,19 @@
     document.getElementById('btn-log')?.addEventListener('click', () => {
       const p = getActivePane();
       p.logScale = !p.logScale;
+      saveWorkspaceState(false);
       syncTopToolbarToActivePane();
       renderPane(state.activePaneIdx);
     });
 
     document.getElementById('btn-clear-draw')?.addEventListener('click', () => {
       const p = getActivePane();
-      p.drawings = { hlines: [], vlines: [], trendlines: [], fibs: [], positions: [] };
+      p.drawings = emptyDrawings();
+      state.drawingsBySymbol[p.symbol] = emptyDrawings();
       state.pendingPoint = null;
+      saveWorkspaceState(false);
       renderPane(state.activePaneIdx);
-      toast('현재 차트의 모든 작도가 삭제되었습니다.');
+      toast('현재 종목의 모든 작도가 삭제 및 저장되었습니다.');
     });
 
     // Bar Replay
@@ -1220,6 +1335,68 @@
       toast(`${symbol} $${fmtPrice(price)} 알림 등록 완료!`);
     });
 
+    // Manual Save, Export JSON Backup & Import JSON Restore
+    document.getElementById('btn-save-workspace')?.addEventListener('click', () => {
+      saveWorkspaceState(true);
+    });
+
+    document.getElementById('btn-export-backup')?.addEventListener('click', () => {
+      saveWorkspaceState(false);
+      const bundle = {
+        exportedAt: new Date().toISOString(),
+        watchlist: state.watchlist,
+        alerts: state.alerts,
+        drawingsBySymbol: state.drawingsBySymbol,
+        workspace: loadJson(LS_WORKSPACE, null)
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `tvpro_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('관심종목 · 작도 · 레이아웃 백업 파일(JSON)이 저장되었습니다!');
+    });
+
+    const importInput = document.getElementById('input-import-backup');
+    document.getElementById('btn-import-backup')?.addEventListener('click', () => importInput?.click());
+    importInput?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.watchlist)) {
+            state.watchlist = parsed.watchlist;
+            saveJson(LS_WATCHLIST, state.watchlist);
+          }
+          if (Array.isArray(parsed.alerts)) {
+            state.alerts = parsed.alerts;
+            saveJson(LS_ALERTS, state.alerts);
+          }
+          if (parsed.drawingsBySymbol && typeof parsed.drawingsBySymbol === 'object') {
+            state.drawingsBySymbol = parsed.drawingsBySymbol;
+            saveJson(LS_DRAWINGS, state.drawingsBySymbol);
+          }
+          if (parsed.workspace) {
+            saveJson(LS_WORKSPACE, parsed.workspace);
+            restoreWorkspaceState();
+          }
+          renderWatchlist();
+          renderAlertsList();
+          renderMultiChartGrid();
+          refreshWatchlistTickers();
+          toast('✓ 백업 파일에서 관심종목·작도·레이아웃을 복원했습니다!');
+        } catch {
+          toast('올바른 백업 JSON 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
     // Theme Toggle (Dark / Light)
     document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
       const next = isLightMode() ? 'dark' : 'light';
@@ -1255,6 +1432,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch { return 'dark'; } })();
     applyTheme(savedTheme, false);
+    restoreWorkspaceState();
     bindEvents();
     renderWatchlist();
     renderAlertsList();
