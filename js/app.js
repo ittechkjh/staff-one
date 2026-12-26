@@ -3,6 +3,48 @@
  */
 
 (function () {
+  const THEME_KEY = 'btcquant_theme';
+
+  function isLightMode() {
+    return document.documentElement.classList.contains('light-theme');
+  }
+
+  function applyTheme(theme, rerender = true) {
+    const light = theme === 'light';
+    document.documentElement.classList.toggle('light-theme', light);
+    try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch {}
+    const icon = document.getElementById('theme-icon');
+    const lbl = document.getElementById('theme-label');
+    if (icon) icon.setAttribute('data-lucide', light ? 'moon' : 'sun');
+    if (lbl) lbl.textContent = light ? '다크' : '라이트';
+    if (window.lucide) window.lucide.createIcons();
+    if (rerender && state.marketData && state.analysis) {
+      if (state.chartMode === 'tradingview') mountOfficialTradingViewWidget();
+      else renderChart();
+      renderOnChainSection();
+      renderFractalSection();
+    }
+  }
+
+  function getChartColors() {
+    if (isLightMode()) {
+      return {
+        bg: '#ffffff',
+        text: '#334155',
+        grid: 'rgba(226, 232, 240, 0.9)',
+        border: '#cbd5e1',
+        subText: '#475569'
+      };
+    }
+    return {
+      bg: '#0b0f19',
+      text: '#94a3b8',
+      grid: 'rgba(31, 41, 61, 0.55)',
+      border: '#1f293d',
+      subText: '#cbd5e1'
+    };
+  }
+
   const state = {
     chartMode: 'quant', // 'quant' | 'tradingview'
     tvSymbol: 'BINANCE:BTCUSDT',
@@ -323,20 +365,21 @@
     }
     subWrap.classList.remove('hidden');
 
+    const cCol = getChartColors();
     const subChart = window.LightweightCharts.createChart(subWrap, {
       width: subWrap.clientWidth,
       height: subWrap.clientHeight || 135,
       layout: {
-        background: { type: 'solid', color: '#0b0f19' },
-        textColor: '#94a3b8',
+        background: { type: 'solid', color: cCol.bg },
+        textColor: cCol.text,
         fontFamily: 'JetBrains Mono, Pretendard, sans-serif'
       },
       grid: {
-        vertLines: { color: 'rgba(31, 41, 61, 0.45)' },
-        horzLines: { color: 'rgba(31, 41, 61, 0.45)' }
+        vertLines: { color: cCol.grid },
+        horzLines: { color: cCol.grid }
       },
-      rightPriceScale: { borderColor: '#1f293d' },
-      timeScale: { borderColor: '#1f293d', visible: true, timeVisible: state.interval === '15m' || state.interval === '1h' || state.interval === '4h' }
+      rightPriceScale: { borderColor: cCol.border },
+      timeScale: { borderColor: cCol.border, visible: true, timeVisible: state.interval === '15m' || state.interval === '1h' || state.interval === '4h' }
     });
     state.subChart = subChart;
 
@@ -408,29 +451,30 @@
       state.resizeObserver.disconnect();
     }
 
+    const cCol = getChartColors();
     const chart = window.LightweightCharts.createChart(container, {
       width: container.clientWidth,
       height: container.clientHeight,
       layout: {
-        background: { type: 'solid', color: '#0b0f19' },
-        textColor: '#94a3b8',
+        background: { type: 'solid', color: cCol.bg },
+        textColor: cCol.text,
         fontFamily: 'JetBrains Mono, Pretendard, sans-serif'
       },
       grid: {
-        vertLines: { color: 'rgba(31, 41, 61, 0.55)' },
-        horzLines: { color: 'rgba(31, 41, 61, 0.55)' }
+        vertLines: { color: cCol.grid },
+        horzLines: { color: cCol.grid }
       },
       crosshair: {
         mode: window.LightweightCharts.CrosshairMode.Normal
       },
       rightPriceScale: {
-        borderColor: '#1f293d',
+        borderColor: cCol.border,
         mode: state.logScale
           ? window.LightweightCharts.PriceScaleMode.Logarithmic
           : window.LightweightCharts.PriceScaleMode.Normal
       },
       timeScale: {
-        borderColor: '#1f293d',
+        borderColor: cCol.border,
         timeVisible: state.interval === '15m' || state.interval === '1h' || state.interval === '4h'
       }
     });
@@ -675,15 +719,16 @@
     const createWidget = () => {
       if (!window.TradingView) return;
       const tfMap = { '15m': '15', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W' };
+      const light = isLightMode();
       new window.TradingView.widget({
         autosize: true,
         symbol: state.tvSymbol,
         interval: tfMap[state.interval] || 'D',
         timezone: 'Asia/Seoul',
-        theme: 'dark',
+        theme: light ? 'light' : 'dark',
         style: '1',
         locale: 'kr',
-        toolbar_bg: '#0b0f19',
+        toolbar_bg: light ? '#f8fafc' : '#0b0f19',
         enable_publishing: false,
         hide_side_toolbar: false,
         allow_symbol_change: true,
@@ -808,20 +853,22 @@
       const ma30Path = buildPath((d) => d.ma30);
       const ma60Path = buildPath((d) => d.ma60);
 
+      const svgTxt = isLightMode() ? '#334155' : '#cbd5e1';
+      const svgLine = isLightMode() ? '#e2e8f0' : '#1f293d';
       wrap.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" class="w-full h-full">
-          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="#1f293d" stroke-dasharray="3 3"/>
-          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#1f293d"/>
+          <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="${svgLine}" stroke-dasharray="3 3"/>
+          <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="${svgLine}"/>
           <text x="4" y="${padT + 4}" fill="#64748b" font-size="9" font-family="JetBrains Mono">${maxV.toFixed(0)} EH</text>
           <text x="4" y="${H - padB}" fill="#64748b" font-size="9" font-family="JetBrains Mono">${minV.toFixed(0)} EH</text>
-          <path d="${rawPath}" fill="none" stroke="rgba(148,163,184,0.35)" stroke-width="1.2"/>
+          <path d="${rawPath}" fill="none" stroke="rgba(148,163,184,0.45)" stroke-width="1.2"/>
           <path d="${ma60Path}" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="4 3"/>
           <path d="${ma30Path}" fill="none" stroke="#10b981" stroke-width="2.4"/>
           <g font-size="10" font-weight="700">
             <rect x="${padL + 6}" y="4" width="10" height="3" fill="#10b981"/>
-            <text x="${padL + 20}" y="9" fill="#cbd5e1">30D MA (${hr.ma30EH.toFixed(0)} EH/s)</text>
+            <text x="${padL + 20}" y="9" fill="${svgTxt}">30D MA (${hr.ma30EH.toFixed(0)} EH/s)</text>
             <rect x="${padL + 145}" y="4" width="10" height="3" fill="#a855f7"/>
-            <text x="${padL + 159}" y="9" fill="#cbd5e1">60D MA (${hr.ma60EH.toFixed(0)} EH/s)</text>
+            <text x="${padL + 159}" y="9" fill="${svgTxt}">60D MA (${hr.ma60EH.toFixed(0)} EH/s)</text>
           </g>
         </svg>
       `;
@@ -973,23 +1020,28 @@
 
       const baseY = toY(100);
 
+      const svgLegMain = isLightMode() ? '#0f172a' : '#f1f5f9';
+      const svgLegSub = isLightMode() ? '#334155' : '#cbd5e1';
+      const svgGrid = isLightMode() ? '#e2e8f0' : '#1f293d';
+      const svgDotBg = isLightMode() ? '#ffffff' : '#0b0f19';
+
       wrapEl.innerHTML = `
         <svg viewBox="0 0 ${W} ${H}" class="w-full h-full">
           <!-- Forward projection zone shading -->
           <rect x="${splitX.toFixed(1)}" y="${padT}" width="${(W - padR - splitX).toFixed(1)}" height="${H - padT - padB}" fill="${fwdFill}"/>
-          <line x1="${splitX.toFixed(1)}" y1="${padT}" x2="${splitX.toFixed(1)}" y2="${H - padB}" stroke="#475569" stroke-dasharray="4 3"/>
-          <line x1="${padL}" y1="${baseY.toFixed(1)}" x2="${W - padR}" y2="${baseY.toFixed(1)}" stroke="#1f293d" stroke-dasharray="2 2"/>
+          <line x1="${splitX.toFixed(1)}" y1="${padT}" x2="${splitX.toFixed(1)}" y2="${H - padB}" stroke="#94a3b8" stroke-dasharray="4 3"/>
+          <line x1="${padL}" y1="${baseY.toFixed(1)}" x2="${W - padR}" y2="${baseY.toFixed(1)}" stroke="${svgGrid}" stroke-dasharray="2 2"/>
 
           <!-- Y-axis relative index labels -->
           <text x="4" y="${padT + 4}" fill="#64748b" font-size="9" font-family="JetBrains Mono">${maxV.toFixed(0)}</text>
-          <text x="4" y="${baseY + 3}" fill="#94a3b8" font-size="9" font-family="JetBrains Mono">100</text>
+          <text x="4" y="${baseY + 3}" fill="#64748b" font-size="9" font-family="JetBrains Mono">100</text>
           <text x="4" y="${H - padB}" fill="#64748b" font-size="9" font-family="JetBrains Mono">${minV.toFixed(0)}</text>
 
           <!-- Curves -->
           <path d="${pastMatchPath}" fill="none" stroke="#06b6d4" stroke-width="2" stroke-dasharray="4 3"/>
           <path d="${curPath}" fill="none" stroke="#f7931a" stroke-width="2.8" stroke-linecap="round"/>
           <path d="${fwdPath}" fill="none" stroke="${fwdColor}" stroke-width="2.6" stroke-linecap="round"/>
-          <circle cx="${splitX.toFixed(1)}" cy="${baseY.toFixed(1)}" r="4.5" fill="#f7931a" stroke="#0b0f19" stroke-width="2"/>
+          <circle cx="${splitX.toFixed(1)}" cy="${baseY.toFixed(1)}" r="4.5" fill="#f7931a" stroke="${svgDotBg}" stroke-width="2"/>
 
           <!-- Labels -->
           <text x="${padL}" y="${H - 6}" fill="#64748b" font-size="10">-24주 전</text>
@@ -999,9 +1051,9 @@
           <!-- Legend -->
           <g font-size="10" font-weight="700">
             <rect x="${padL}" y="5" width="12" height="3" fill="#f7931a"/>
-            <text x="${padL + 16}" y="10" fill="#f1f5f9">현재 BTC 흐름</text>
+            <text x="${padL + 16}" y="10" fill="${svgLegMain}">현재 BTC 흐름</text>
             <rect x="${padL + 110}" y="5" width="12" height="3" fill="#06b6d4"/>
-            <text x="${padL + 126}" y="10" fill="#cbd5e1">과거 프랙탈 (${active.periodLabel})</text>
+            <text x="${padL + 126}" y="10" fill="${svgLegSub}">과거 프랙탈 (${active.periodLabel})</text>
             <rect x="${padL + 305}" y="5" width="12" height="3" fill="${fwdColor}"/>
             <text x="${padL + 321}" y="10" fill="${fwdColor}">프랙탈 이후 실제 전개</text>
           </g>
@@ -1116,6 +1168,11 @@
 
   function bindEvents() {
     document.getElementById('btn-refresh')?.addEventListener('click', () => refreshAll(false));
+    document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
+      const next = isLightMode() ? 'dark' : 'light';
+      applyTheme(next, true);
+      showToast(next === 'light' ? '라이트 모드로 전환되었습니다.' : '다크 모드로 전환되었습니다.');
+    });
 
     // Chart Mode Tabs (Quant Pro vs Official TradingView)
     document.querySelectorAll('#chart-mode-tabs [data-mode]').forEach((btn) => {
@@ -1212,6 +1269,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch { return 'dark'; } })();
+    applyTheme(savedTheme, false);
     bindEvents();
     if (window.lucide) window.lucide.createIcons();
     refreshAll(true);

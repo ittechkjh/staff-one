@@ -7,6 +7,43 @@
 (function () {
   const LS_WATCHLIST = 'tvpro_watchlist_v1';
   const LS_ALERTS = 'tvpro_alerts_v1';
+  const THEME_KEY = 'btcquant_theme';
+
+  function isLightMode() {
+    return document.documentElement.classList.contains('light-theme');
+  }
+
+  function applyTheme(theme, rerender = true) {
+    const light = theme === 'light';
+    document.documentElement.classList.toggle('light-theme', light);
+    try { localStorage.setItem(THEME_KEY, light ? 'light' : 'dark'); } catch {}
+    const icon = document.getElementById('theme-icon');
+    const lbl = document.getElementById('theme-label');
+    if (icon) icon.setAttribute('data-lucide', light ? 'moon' : 'sun');
+    if (lbl) lbl.textContent = light ? '다크' : '라이트';
+    if (window.lucide) window.lucide.createIcons();
+    if (rerender) {
+      const count = getVisiblePaneCount();
+      for (let i = 0; i < count; i++) renderPane(i);
+    }
+  }
+
+  function getTvColors() {
+    if (isLightMode()) {
+      return {
+        bg: '#ffffff',
+        text: '#334155',
+        grid: 'rgba(224, 227, 235, 0.9)',
+        border: '#e0e3eb'
+      };
+    }
+    return {
+      bg: '#131722',
+      text: '#9598a1',
+      grid: 'rgba(42, 46, 57, 0.55)',
+      border: '#2a2e39'
+    };
+  }
 
   const DEFAULT_WATCHLIST = [
     { symbol: 'BTCUSDT', name: 'Bitcoin / TetherUS', type: 'crypto', tvSymbol: 'BINANCE:BTCUSDT' },
@@ -408,15 +445,16 @@
       const tfMap = { '1m': '1', '5m': '5', '15m': '15', '1h': '60', '4h': '240', '1d': 'D', '1w': 'W' };
       loadTvScript(() => {
         if (!document.getElementById(wid) || !window.TradingView) return;
+        const light = isLightMode();
         new window.TradingView.widget({
           autosize: true,
           symbol: pane.tvSymbol,
           interval: tfMap[pane.interval] || 'D',
           timezone: 'Asia/Seoul',
-          theme: 'dark',
+          theme: light ? 'light' : 'dark',
           style: pane.chartStyle === 'heikin' ? '8' : pane.chartStyle === 'line' ? '2' : pane.chartStyle === 'area' ? '3' : '1',
           locale: 'kr',
-          toolbar_bg: '#1e222d',
+          toolbar_bg: light ? '#f8fafc' : '#1e222d',
           enable_publishing: false,
           hide_side_toolbar: state.layout === '4',
           allow_symbol_change: true,
@@ -471,27 +509,28 @@
     `;
 
     const mainEl = document.getElementById(`pane-main-${paneIdx}`);
+    const tvCol = getTvColors();
     const chart = window.LightweightCharts.createChart(mainEl, {
       width: mainEl.clientWidth,
       height: mainEl.clientHeight,
       layout: {
-        background: { type: 'solid', color: '#131722' },
-        textColor: '#9598a1',
+        background: { type: 'solid', color: tvCol.bg },
+        textColor: tvCol.text,
         fontFamily: 'JetBrains Mono, Pretendard, sans-serif'
       },
       grid: {
-        vertLines: { color: 'rgba(42, 46, 57, 0.55)' },
-        horzLines: { color: 'rgba(42, 46, 57, 0.55)' }
+        vertLines: { color: tvCol.grid },
+        horzLines: { color: tvCol.grid }
       },
       crosshair: { mode: window.LightweightCharts.CrosshairMode.Normal },
       rightPriceScale: {
-        borderColor: '#2a2e39',
+        borderColor: tvCol.border,
         mode: pane.logScale
           ? window.LightweightCharts.PriceScaleMode.Logarithmic
           : window.LightweightCharts.PriceScaleMode.Normal
       },
       timeScale: {
-        borderColor: '#2a2e39',
+        borderColor: tvCol.border,
         timeVisible: ['1m', '5m', '15m', '1h', '4h'].includes(pane.interval)
       }
     });
@@ -705,10 +744,10 @@
       const sc = window.LightweightCharts.createChart(subEl, {
         width: subEl.clientWidth,
         height: subEl.clientHeight,
-        layout: { background: { type: 'solid', color: '#131722' }, textColor: '#787b86', fontFamily: 'JetBrains Mono, sans-serif' },
-        grid: { vertLines: { color: 'rgba(42, 46, 57, 0.35)' }, horzLines: { color: 'rgba(42, 46, 57, 0.35)' } },
-        rightPriceScale: { borderColor: '#2a2e39' },
-        timeScale: { borderColor: '#2a2e39', visible: false }
+        layout: { background: { type: 'solid', color: tvCol.bg }, textColor: tvCol.text, fontFamily: 'JetBrains Mono, sans-serif' },
+        grid: { vertLines: { color: tvCol.grid }, horzLines: { color: tvCol.grid } },
+        rightPriceScale: { borderColor: tvCol.border },
+        timeScale: { borderColor: tvCol.border, visible: false }
       });
       pane.subCharts.push(sc);
 
@@ -1181,6 +1220,13 @@
       toast(`${symbol} $${fmtPrice(price)} 알림 등록 완료!`);
     });
 
+    // Theme Toggle (Dark / Light)
+    document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
+      const next = isLightMode() ? 'dark' : 'light';
+      applyTheme(next, true);
+      toast(next === 'light' ? '라이트 모드로 전환되었습니다.' : '다크 모드로 전환되었습니다.');
+    });
+
     // PNG Snapshot
     document.getElementById('btn-snapshot')?.addEventListener('click', () => {
       const p = getActivePane();
@@ -1207,6 +1253,8 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
+    const savedTheme = (() => { try { return localStorage.getItem(THEME_KEY) || 'dark'; } catch { return 'dark'; } })();
+    applyTheme(savedTheme, false);
     bindEvents();
     renderWatchlist();
     renderAlertsList();

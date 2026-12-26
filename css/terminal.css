@@ -286,3 +286,87 @@ html, body {
     box-shadow: -8px 0 30px rgba(0, 0, 0, 0.6);
   }
 }
+
+/* ============================================================================
+   TRADINGVIEW OFFICIAL LIGHT THEME
+   ============================================================================ */
+html.light-theme {
+  --tv-bg: #ffffff;
+  --tv-panel: #f8fafc;
+  --tv-hover: #e2e8f0;
+  --tv-border: #e0e3eb;
+  --tv-text: #131722;
+  --tv-muted: #6a6d78;
+}
+
+html.light-theme .chart-grid-1,
+html.light-theme .chart-grid-2h,
+html.light-theme .chart-grid-2v,
+html.light-theme .chart-grid-4 {
+  background: #e0e3eb;
+}
+
+html.light-theme .tv-btn:hover,
+html.light-theme .tv-tool:hover {
+  color: #131722;
+}
+
+html.light-theme .tv-btn.active,
+html.light-theme .tv-tool.active {
+  color: #2962ff;
+  background: rgba(41, 98, 255, 0.12);
+}
+
+html.light-theme .text-white {
+  color: #131722 !important;
+}
+
+html.light-theme .text-slate-200,
+html.light-theme .text-slate-300,
+html.light-theme .text-\[\#d1d4dc\] {
+  color: #334155 !important;
+}
+
+html.light-theme .text-slate-400,
+html.light-theme .text-\[\#787b86\] {
+  color: #64748b !important;
+}
+
+html.light-theme .bg-\[\#131722\],
+html.light-theme .bg-\[\#181c27\],
+html.light-theme .bg-\[\#1e222d\],
+html.light-theme .bg-\[\#2a2e39\],
+html.light-theme .bg-\[\#2a2e39\]\/60 {
+  background-color: #ffffff !important;
+}
+
+html.light-theme .bg-\[\#131722\]\/80 {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+}
+
+html.light-theme .border-\[\#2a2e39\],
+html.light-theme .border-\[\#2a2e39\]\/70,
+html.light-theme .border-\[\#2a2e39\]\/60 {
+  border-color: #e0e3eb !important;
+}
+
+html.light-theme .replay-bar {
+  background: #eff6ff;
+  border-bottom-color: #2962ff;
+  color: #1e293b;
+}
+
+html.light-theme .bg-\[\#2962ff\],
+html.light-theme .bg-\[\#2962ff\] span,
+html.light-theme .bg-\[\#f7931a\] {
+  color: #ffffff !important;
+}
+
+html.light-theme #wl-detail-box {
+  background-color: #f1f5f9 !important;
+}
+
+html.light-theme .tv-toast {
+  background: #1e293b;
+  color: #ffffff;
+}
