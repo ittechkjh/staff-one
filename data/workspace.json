@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-26T16:16:00+09:00",
+  "watchlist": [
+    { "symbol": "BTCUSDT", "name": "Bitcoin / TetherUS", "type": "crypto", "tvSymbol": "BINANCE:BTCUSDT" },
+    { "symbol": "ETHUSDT", "name": "Ethereum / TetherUS", "type": "crypto", "tvSymbol": "BINANCE:ETHUSDT" },
+    { "symbol": "SOLUSDT", "name": "Solana / TetherUS", "type": "crypto", "tvSymbol": "BINANCE:SOLUSDT" },
+    { "symbol": "XRPUSDT", "name": "XRP / TetherUS", "type": "crypto", "tvSymbol": "BINANCE:XRPUSDT" },
+    { "symbol": "DOGEUSDT", "name": "Dogecoin / TetherUS", "type": "crypto", "tvSymbol": "BINANCE:DOGEUSDT" },
+    { "symbol": "SUIUSDT", "name": "Sui / TetherUS", "type": "crypto", "tvSymbol": "BINANCE:SUIUSDT" },
+    { "symbol": "NASDAQ:NVDA", "name": "NVIDIA Corp.", "type": "stock", "tvSymbol": "NASDAQ:NVDA" },
+    { "symbol": "NASDAQ:AAPL", "name": "Apple Inc.", "type": "stock", "tvSymbol": "NASDAQ:AAPL" },
+    { "symbol": "NASDAQ:TSLA", "name": "Tesla Inc.", "type": "stock", "tvSymbol": "NASDAQ:TSLA" },
+    { "symbol": "NASDAQ:QQQ", "name": "Invesco QQQ (나스닥100)", "type": "stock", "tvSymbol": "NASDAQ:QQQ" },
+    { "symbol": "KRX:005930", "name": "삼성전자", "type": "stock", "tvSymbol": "KRX:005930" },
+    { "symbol": "KRX:000660", "name": "SK하이닉스", "type": "stock", "tvSymbol": "KRX:000660" },
+    { "symbol": "KRX:035420", "name": "NAVER", "type": "stock", "tvSymbol": "KRX:035420" },
+    { "symbol": "TVC:GOLD", "name": "금 현물 (Gold)", "type": "stock", "tvSymbol": "TVC:GOLD" }
+  ],
+  "alerts": [],
+  "drawingsBySymbol": {},
+  "workspace": {
+    "layout": "1",
+    "activePaneIdx": 0,
+    "panes": [
+      {
+        "symbol": "BTCUSDT",
+        "name": "Bitcoin / TetherUS",
+        "type": "crypto",
+        "tvSymbol": "BINANCE:BTCUSDT",
+        "interval": "1d",
+        "engine": "pro",
+        "chartStyle": "candle",
+        "logScale": false,
+        "indicators": { "ema9": false, "ema20": true, "ema50": true, "ema200": false, "bb": false, "supertrend": false, "vwap": false, "ichimoku": false, "rsi": true, "macd": false, "stochrsi": false }
+      },
+      {
+        "symbol": "BTCUSDT",
+        "name": "Bitcoin / TetherUS",
+        "type": "crypto",
+        "tvSymbol": "BINANCE:BTCUSDT",
+        "interval": "4h",
+        "engine": "pro",
+        "chartStyle": "candle",
+        "logScale": false,
+        "indicators": { "ema9": false, "ema20": true, "ema50": true, "ema200": false, "bb": false, "supertrend": false, "vwap": false, "ichimoku": false, "rsi": true, "macd": false, "stochrsi": false }
+      },
+      {
+        "symbol": "ETHUSDT",
+        "name": "Ethereum / TetherUS",
+        "type": "crypto",
+        "tvSymbol": "BINANCE:ETHUSDT",
+        "interval": "1d",
+        "engine": "pro",
+        "chartStyle": "candle",
+        "logScale": false,
+        "indicators": { "ema9": false, "ema20": true, "ema50": true, "ema200": false, "bb": false, "supertrend": false, "vwap": false, "ichimoku": false, "rsi": true, "macd": false, "stochrsi": false }
+      },
+      {
+        "symbol": "NASDAQ:NVDA",
+        "name": "NVIDIA Corp.",
+        "type": "stock",
+        "tvSymbol": "NASDAQ:NVDA",
+        "interval": "1d",
+        "engine": "tradingview",
+        "chartStyle": "candle",
+        "logScale": false,
+        "indicators": { "ema9": false, "ema20": true, "ema50": true, "ema200": false, "bb": false, "supertrend": false, "vwap": false, "ichimoku": false, "rsi": true, "macd": false, "stochrsi": false }
+      }
+    ]
+  }
+}

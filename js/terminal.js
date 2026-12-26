@@ -9,7 +9,14 @@
   const LS_ALERTS = 'tvpro_alerts_v1';
   const LS_WORKSPACE = 'tvpro_workspace_v1';
   const LS_DRAWINGS = 'tvpro_drawings_v1';
+  const LS_GH_TOKEN = 'tvpro_gh_token_v1';
+  const LS_GH_AUTOSYNC = 'tvpro_gh_autosync_v1';
+  const LS_UPDATED_AT = 'tvpro_updated_at_v1';
   const THEME_KEY = 'btcquant_theme';
+
+  const GH_REPO = 'ittechkjh/staff-one';
+  const GH_FILE_PATH = 'data/workspace.json';
+  const GH_CONTENTS_API = `https://api.github.com/repos/${GH_REPO}/contents/${GH_FILE_PATH}`;
 
   function isLightMode() {
     return document.documentElement.classList.contains('light-theme');
@@ -199,9 +206,180 @@
     saveJson(LS_WORKSPACE, wsPayload);
     saveJson(LS_WATCHLIST, state.watchlist);
     saveJson(LS_ALERTS, state.alerts);
+    try { localStorage.setItem(LS_UPDATED_AT, new Date().toISOString()); } catch {}
 
     if (showFeedback) {
       toast('✓ 관심종목 · 차트 작도 · 지표 · 레이아웃이 브라우저에 저장되었습니다!');
+    }
+
+    // Optional debounced auto-push to GitHub if user enabled auto-sync & saved a token
+    const ghToken = (() => { try { return localStorage.getItem(LS_GH_TOKEN) || ''; } catch { return ''; } })();
+    const ghAuto = (() => { try { return localStorage.getItem(LS_GH_AUTOSYNC) === '1'; } catch { return false; } })();
+    if (ghToken && ghAuto) {
+      clearTimeout(window.__ghAutoPushTimer);
+      window.__ghAutoPushTimer = setTimeout(() => pushWorkspaceToGitHub(true), 3000);
+    }
+  }
+
+  function utf8ToBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+
+  function base64ToUtf8(b64) {
+    const clean = (b64 || '').replace(/\s+/g, '');
+    const bin = atob(clean);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function setGhStatusText(msg, isErr = false) {
+    const el = document.getElementById('gh-sync-status');
+    if (el) {
+      el.textContent = msg;
+      el.className = `font-mono-num text-[11px] ${isErr ? 'text-rose-400' : 'text-emerald-400'}`;
+    }
+  }
+
+  function applyCloudBundle(bundle) {
+    if (!bundle || typeof bundle !== 'object') return false;
+    if (Array.isArray(bundle.watchlist) && bundle.watchlist.length > 0) {
+      state.watchlist = bundle.watchlist;
+      saveJson(LS_WATCHLIST, state.watchlist);
+    }
+    if (Array.isArray(bundle.alerts)) {
+      state.alerts = bundle.alerts;
+      saveJson(LS_ALERTS, state.alerts);
+    }
+    if (bundle.drawingsBySymbol && typeof bundle.drawingsBySymbol === 'object') {
+      state.drawingsBySymbol = bundle.drawingsBySymbol;
+      saveJson(LS_DRAWINGS, state.drawingsBySymbol);
+    }
+    if (bundle.workspace) {
+      saveJson(LS_WORKSPACE, bundle.workspace);
+      restoreWorkspaceState();
+    }
+    if (bundle.updatedAt) {
+      try { localStorage.setItem(LS_UPDATED_AT, bundle.updatedAt); } catch {}
+    }
+    return true;
+  }
+
+  async function pullWorkspaceFromGitHub(silent = false) {
+    const ghToken = (() => { try { return localStorage.getItem(LS_GH_TOKEN) || ''; } catch { return ''; } })();
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (ghToken) headers.Authorization = `Bearer ${ghToken}`;
+
+    let bundle = null;
+    try {
+      // GitHub Contents API reflects commits immediately (no 30s Pages cache delay)
+      const resp = await fetch(`${GH_CONTENTS_API}?t=${Date.now()}`, { headers });
+      if (resp.ok) {
+        const meta = await resp.json();
+        if (meta && meta.content) {
+          bundle = JSON.parse(base64ToUtf8(meta.content));
+        }
+      }
+    } catch {}
+
+    // Fallback to static GitHub Pages JSON if API rate-limited
+    if (!bundle) {
+      try {
+        const r2 = await fetch(`${GH_FILE_PATH}?t=${Date.now()}`);
+        if (r2.ok) bundle = await r2.json();
+      } catch {}
+    }
+
+    if (!bundle) {
+      setGhStatusText('GitHub 파일 조회 실패', true);
+      if (!silent) toast('GitHub에서 워크스페이스를 불러오지 못했습니다.');
+      return false;
+    }
+
+    const localUpdated = (() => { try { return localStorage.getItem(LS_UPDATED_AT) || ''; } catch { return ''; } })();
+    const cloudUpdated = bundle.updatedAt || '';
+
+    // On silent startup, only overwrite local if cloud is newer OR local has never been modified
+    if (silent && localUpdated && cloudUpdated && new Date(localUpdated) >= new Date(cloudUpdated)) {
+      setGhStatusText(`동기화됨 (${cloudUpdated.slice(0, 16).replace('T', ' ')})`);
+      return false;
+    }
+
+    applyCloudBundle(bundle);
+    renderWatchlist();
+    renderAlertsList();
+    renderMultiChartGrid();
+    refreshWatchlistTickers();
+    setGhStatusText(`불러오기 완료 (${cloudUpdated.slice(0, 16).replace('T', ' ')})`);
+    if (!silent) toast('☁ GitHub 클라우드에서 관심종목·작도·레이아웃을 불러왔습니다!');
+    return true;
+  }
+
+  async function pushWorkspaceToGitHub(silent = false) {
+    const tokenInput = document.getElementById('gh-token-input');
+    const token = (tokenInput?.value || (() => { try { return localStorage.getItem(LS_GH_TOKEN) || ''; } catch { return ''; } })()).trim();
+    if (!token) {
+      setGhStatusText('저장용 GitHub 토큰을 입력해 주세요', true);
+      if (!silent) toast('GitHub에 저장하려면 토큰(PAT)을 1회 입력해 주세요.');
+      return false;
+    }
+
+    try { localStorage.setItem(LS_GH_TOKEN, token); } catch {}
+    saveWorkspaceState(false);
+
+    const nowIso = new Date().toISOString();
+    const bundle = {
+      version: 1,
+      updatedAt: nowIso,
+      watchlist: state.watchlist,
+      alerts: state.alerts,
+      drawingsBySymbol: state.drawingsBySymbol,
+      workspace: loadJson(LS_WORKSPACE, null)
+    };
+
+    const headers = {
+      Accept: 'application/vnd.github+json',
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    };
+
+    try {
+      setGhStatusText('GitHub 저장 중...');
+      // 1. Fetch current file SHA (required by GitHub Contents API for updates)
+      let sha = undefined;
+      const getResp = await fetch(`${GH_CONTENTS_API}?t=${Date.now()}`, { headers });
+      if (getResp.ok) {
+        const meta = await getResp.json();
+        sha = meta.sha;
+      }
+
+      // 2. PUT updated workspace.json to GitHub
+      const putResp = await fetch(GH_CONTENTS_API, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({
+          message: `chore: sync TradingView Pro workspace (${nowIso.slice(0, 16)})`,
+          content: utf8ToBase64(JSON.stringify(bundle, null, 2)),
+          sha
+        })
+      });
+
+      if (!putResp.ok) {
+        const errData = await putResp.json().catch(() => ({}));
+        throw new Error(errData.message || `HTTP ${putResp.status}`);
+      }
+
+      try { localStorage.setItem(LS_UPDATED_AT, nowIso); } catch {}
+      setGhStatusText(`GitHub 저장 완료 (${nowIso.slice(11, 19)} UTC)`);
+      if (!silent) toast('☁ GitHub 클라우드 저장 완료! 이제 모든 PC·모바일에서 동일하게 보입니다.');
+      return true;
+    } catch (err) {
+      setGhStatusText(`저장 실패: ${err.message}`, true);
+      if (!silent) toast(`GitHub 저장 실패: ${err.message}`);
+      return false;
     }
   }
 
@@ -1335,6 +1513,29 @@
       toast(`${symbol} $${fmtPrice(price)} 알림 등록 완료!`);
     });
 
+    // GitHub Cloud Sync Modal & Buttons
+    document.getElementById('btn-github-sync')?.addEventListener('click', () => {
+      const tokEl = document.getElementById('gh-token-input');
+      const autoEl = document.getElementById('chk-gh-autosync');
+      try {
+        if (tokEl) tokEl.value = localStorage.getItem(LS_GH_TOKEN) || '';
+        if (autoEl) autoEl.checked = localStorage.getItem(LS_GH_AUTOSYNC) === '1';
+      } catch {}
+      document.getElementById('modal-gh-sync')?.classList.remove('hidden');
+    });
+
+    document.getElementById('gh-token-input')?.addEventListener('change', (e) => {
+      try { localStorage.setItem(LS_GH_TOKEN, e.target.value.trim()); } catch {}
+    });
+
+    document.getElementById('chk-gh-autosync')?.addEventListener('change', (e) => {
+      try { localStorage.setItem(LS_GH_AUTOSYNC, e.target.checked ? '1' : '0'); } catch {}
+      toast(e.target.checked ? 'GitHub 자동 클라우드 저장 켜짐' : 'GitHub 자동 클라우드 저장 꺼짐');
+    });
+
+    document.getElementById('btn-gh-pull')?.addEventListener('click', () => pullWorkspaceFromGitHub(false));
+    document.getElementById('btn-gh-push')?.addEventListener('click', () => pushWorkspaceToGitHub(false));
+
     // Manual Save, Export JSON Backup & Import JSON Restore
     document.getElementById('btn-save-workspace')?.addEventListener('click', () => {
       saveWorkspaceState(true);
@@ -1438,6 +1639,7 @@
     renderAlertsList();
     renderMultiChartGrid();
     refreshWatchlistTickers();
+    pullWorkspaceFromGitHub(true);
     setInterval(refreshWatchlistTickers, 15000);
     if (window.lucide) window.lucide.createIcons();
   });

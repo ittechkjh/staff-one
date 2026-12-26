@@ -102,6 +102,11 @@
       <span id="engine-label">Pro 엔진</span>
     </button>
 
+    <button id="btn-github-sync" type="button" class="tv-btn text-cyan-400" title="GitHub 클라우드 동기화 (모든 PC·모바일 동일 화면)">
+      <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+      <span id="gh-sync-label" class="hidden xl:inline text-[11px]">GitHub 동기화</span>
+    </button>
+
     <button id="btn-save-workspace" type="button" class="tv-btn text-emerald-400" title="현재 차트 작도·레이아웃·관심종목 즉시 저장">
       <i data-lucide="save" class="w-3.5 h-3.5"></i>
       <span class="hidden xl:inline text-[11px]">저장됨</span>
@@ -396,6 +401,59 @@
         </div>
         <button type="submit" class="w-full py-2.5 rounded-lg bg-[#2962ff] hover:bg-blue-600 text-white font-extrabold">알림 등록하기</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: GitHub Cloud Sync (Cross-Device Persistence) -->
+  <div id="modal-gh-sync" class="hidden fixed inset-0 z-50 tv-modal-overlay flex items-center justify-center p-4">
+    <div class="bg-[#1e222d] border border-[#2a2e39] rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-[#2a2e39] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="cloud" class="w-4 h-4 text-cyan-400"></i>
+          <h3 class="text-sm font-black text-white">GitHub 클라우드 동기화 (PC·모바일 연동)</h3>
+        </div>
+        <button type="button" data-close="modal-gh-sync" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3.5 text-xs">
+        <div class="p-3 rounded-lg bg-[#131722] border border-[#2a2e39] space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-300">저장 위치</span>
+            <span class="font-mono-num text-[11px] text-cyan-400">ittechkjh/staff-one · data/workspace.json</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-300">클라우드 상태</span>
+            <span id="gh-sync-status" class="font-mono-num text-[11px] text-emerald-400">자동 불러오기 활성</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-gh-pull" type="button" class="py-2.5 px-3 rounded-lg bg-[#2a2e39] hover:bg-slate-700 text-white font-extrabold flex items-center justify-center gap-1.5">
+            <i data-lucide="cloud-download" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span>GitHub에서 불러오기</span>
+          </button>
+          <button id="btn-gh-push" type="button" class="py-2.5 px-3 rounded-lg bg-[#2962ff] hover:bg-blue-600 text-white font-extrabold flex items-center justify-center gap-1.5">
+            <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+            <span>GitHub에 지금 저장</span>
+          </button>
+        </div>
+
+        <div class="border-t border-[#2a2e39] pt-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="gh-token-input" class="font-extrabold text-slate-200">GitHub 저장용 토큰 (Fine-Grained PAT)</label>
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="text-[11px] text-cyan-400 underline font-bold">토큰 발급 ↗</a>
+          </div>
+          <input id="gh-token-input" type="password" placeholder="github_pat_... (저장할 기기에서만 1회 입력)"
+            class="w-full px-3 py-2 rounded-lg bg-[#131722] border border-[#2a2e39] font-mono-num text-[11px] text-white focus:outline-none focus:border-[#2962ff]">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-[11px] text-slate-300">
+            <input id="chk-gh-autosync" type="checkbox" class="accent-[#2962ff]">
+            <span>코인 추가 · 차트 작도 시 GitHub에 자동 저장 (토큰 설정 시)</span>
+          </label>
+          <p class="text-[11px] text-[#787b86] leading-relaxed">
+            • <strong>불러오기(읽기)</strong>는 토큰 없이 <strong>모든 컴퓨터·스마트폰에서 자동 동기화</strong>됩니다.<br>
+            • <strong>저장(쓰기)</strong> 시에만 본인 토큰(권한: <code>staff-one</code> 저장소의 <code>Contents: Read and write</code>)이 필요하며, 토큰은 공개 코드에 저장되지 않고 현재 브라우저에만 보관됩니다.
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 
