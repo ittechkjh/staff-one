@@ -178,11 +178,10 @@
       attributionControl: true
     }).setView([37.5822, 126.9840], 16);
 
-    // Crisp CartoDB Voyager real Seoul street map
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    // Official OpenStreetMap real Seoul street & alley tiles (Korean labels, zero API key required)
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
-      subdomains: 'abcd',
-      attribution: '&copy; OpenStreetMap &copy; CARTO'
+      attribution: '&copy; OpenStreetMap contributors'
     }).addTo(state.map);
 
     state.map.on('dragstart', () => {
@@ -434,7 +433,7 @@
       player.stamina = Math.max(0, player.stamina - edge.staminaCost);
       player.shortcutsUsed++;
       playTone(660, 0.1, 'triangle', 0.09);
-      showToast(`⚡ ${edge.label} 돌파 중!`);
+      showToast(`${edge.label} 돌파 중!`);
     } else {
       playTone(440, 0.06, 'sine', 0.05);
     }
