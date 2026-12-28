@@ -1,481 +1,202 @@
 <!DOCTYPE html>
-<html lang="ko" class="dark scroll-smooth">
+<html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>BTC QUANT PRO | 비트코인 매수·매도 타점 & 온체인·프랙탈 정밀 분석</title>
-  <meta name="description" content="실시간 바이낸스·업비트 시세, 기술적 분석 기법(EMA·RSI 다이버전스·MACD·볼린저밴드·피보나치·SMC 오더블록), Mempool 온체인 해시리본, 2017~2026 과거 프랙탈 상관관계 기반 비트코인 매수·매도 타점 분석 터미널">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>서울 골목길 레이스 | SEOUL ALLEY RUN</title>
+  <meta name="description" content="실제 서울 지도 위 동네 골목길에서 출발해 숨겨진 지름길을 찾아 목표 지점까지 먼저 도달하는 실시간 서울 골목길 레이스 게임!">
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
-  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="css/game.css">
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="relative w-screen h-screen overflow-hidden">
+
+  <!-- REAL SEOUL LEAFLET MAP -->
+  <div id="map"></div>
 
   <!-- ========================================================================
-       1. STICKY LIVE TICKER HEADER
+       1. TOP LIVE RACE HUD
        ======================================================================== -->
-  <header class="sticky top-0 z-40 glass-header">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#f7931a] to-orange-600 flex items-center justify-center text-white font-black text-lg shadow-lg shadow-orange-500/20">
-          ₿
+  <header class="fixed top-3 left-3 right-3 z-20 pointer-events-none flex items-start justify-between gap-2">
+    <!-- Left: Course Info & Live 1~4th Ranking -->
+    <div class="pointer-events-auto flex flex-col gap-2 max-w-[230px] sm:max-w-[260px]">
+      <div class="hud-glass rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center text-white font-black text-sm shadow">
+          🏃
         </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-base sm:text-lg font-black tracking-tight text-white">BTC QUANT PRO</span>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-400">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
-              LIVE
-            </span>
-          </div>
-          <p class="text-[10px] text-slate-400 font-semibold leading-none mt-0.5">기법 · 온체인 · 파생 · 역사적 프랙탈 기반 비트코인 타점 분석</p>
+        <div class="min-w-0">
+          <div id="hud-course-name" class="text-xs sm:text-sm font-black text-white truncate">북촌·삼청동 한옥 골목</div>
+          <div id="hud-district" class="text-[10px] font-bold text-slate-400">서울 종로구</div>
         </div>
       </div>
 
-      <!-- Live Price Ticker Strip -->
-      <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-xs">
-        <div>
-          <div class="text-[10px] text-slate-400 font-bold">BTC / USDT (Binance)</div>
-          <div class="flex items-baseline gap-1.5">
-            <span id="hdr-btc-usd" class="font-mono-num text-base sm:text-lg font-extrabold text-white">--</span>
-            <span id="hdr-btc-chg" class="font-mono-num text-xs font-bold text-slate-400">--</span>
-          </div>
-        </div>
-
-        <div class="hidden sm:block h-7 w-px bg-slate-800"></div>
-
-        <div>
-          <div class="text-[10px] text-slate-400 font-bold">업비트 KRW · 김프</div>
-          <div class="flex items-baseline gap-1.5">
-            <span id="hdr-btc-krw" class="font-mono-num text-sm font-extrabold text-slate-200">--</span>
-            <span id="hdr-kimp" class="font-mono-num text-[11px] font-bold text-cyan-400">--</span>
-          </div>
-        </div>
-
-        <div class="hidden lg:block h-7 w-px bg-slate-800"></div>
-
-        <div class="hidden lg:block">
-          <div class="text-[10px] text-slate-400 font-bold">펀딩비 · BTC.D</div>
-          <div class="flex items-baseline gap-2 font-mono-num text-xs font-bold">
-            <span id="hdr-funding" class="text-slate-200">--</span>
-            <span id="hdr-btcd" class="text-amber-400">--</span>
-          </div>
-        </div>
-
-        <a href="terminal.html"
-          class="px-3 py-1.5 rounded-lg bg-[#2962ff] hover:bg-blue-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-blue-500/20 transition-colors">
-          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
-          <span>트레이딩뷰 PRO 터미널</span>
-        </a>
-
-        <button id="btn-theme-toggle" type="button" title="다크 / 라이트 모드 전환"
-          class="px-2.5 py-1.5 rounded-lg bg-[#161d2d] hover:bg-[#1e293b] border border-[#2d3b55] text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors">
-          <i id="theme-icon" data-lucide="sun" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span id="theme-label" class="hidden sm:inline">라이트</span>
-        </button>
-
-        <button id="btn-refresh" type="button"
-          class="px-3 py-1.5 rounded-lg bg-[#161d2d] hover:bg-[#1e293b] border border-[#2d3b55] text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span id="hdr-sync-time">동기화 중</span>
-        </button>
+      <!-- Live Standings -->
+      <div id="hud-standings" class="hud-glass rounded-2xl p-2.5 space-y-1.5 text-xs">
+        <!-- Rendered dynamically -->
       </div>
+    </div>
+
+    <!-- Center: Timer & Goal Distance -->
+    <div class="pointer-events-auto hidden md:flex items-center gap-4 hud-glass rounded-2xl px-5 py-2.5">
+      <div class="text-center">
+        <div class="text-[10px] font-bold text-slate-400">경과 시간</div>
+        <div id="hud-timer" class="font-mono-num text-lg font-black text-white">00:00.0</div>
+      </div>
+      <div class="w-px h-7 bg-slate-700"></div>
+      <div class="text-center">
+        <div class="text-[10px] font-bold text-slate-400">목표까지 남은 거리</div>
+        <div id="hud-dist" class="font-mono-num text-lg font-black text-emerald-400">-- m</div>
+      </div>
+      <div class="w-px h-7 bg-slate-700"></div>
+      <div class="text-center">
+        <div class="text-[10px] font-bold text-slate-400">지름길 발견</div>
+        <div id="hud-shortcuts" class="font-mono-num text-lg font-black text-amber-400">0 / 0</div>
+      </div>
+    </div>
+
+    <!-- Right: Utility Controls -->
+    <div class="pointer-events-auto flex items-center gap-1.5">
+      <button id="btn-center-me" type="button" title="내 위치로 지도 고정"
+        class="hud-glass rounded-xl p-2.5 text-slate-200 hover:text-white">
+        <i data-lucide="locate-fixed" class="w-4 h-4"></i>
+      </button>
+      <button id="btn-sound" type="button" title="효과음 켜기/끄기"
+        class="hud-glass rounded-xl p-2.5 text-slate-200 hover:text-white">
+        <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
+      </button>
+      <button id="btn-open-lobby" type="button"
+        class="hud-glass rounded-xl px-3 py-2.5 text-xs font-extrabold text-white hover:bg-slate-800 flex items-center gap-1.5">
+        <i data-lucide="map" class="w-3.5 h-3.5 text-amber-400"></i>
+        <span>코스 변경</span>
+      </button>
     </div>
   </header>
 
-  <!-- ========================================================================
-       2. MAIN DASHBOARD
-       ======================================================================== -->
-  <main class="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <!-- Event Toast -->
+  <div id="event-toast" class="event-toast"></div>
 
-    <!-- Loading Banner -->
-    <div id="loading-banner" class="terminal-card p-6 text-center">
-      <div class="w-8 h-8 border-3 border-[#f7931a] border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-      <div class="text-sm font-bold text-slate-200">실시간 바이낸스 · 업비트 · Mempool 온체인 · 2017~2026 주봉 프랙탈 데이터를 분석 중입니다...</div>
+  <!-- Countdown Overlay (3, 2, 1, GO!) -->
+  <div id="countdown-overlay" class="hidden fixed inset-0 z-30 pointer-events-none flex items-center justify-center">
+    <div id="countdown-num" class="text-8xl font-black text-amber-400 drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)]">3</div>
+  </div>
+
+  <!-- ========================================================================
+       2. BOTTOM ACTION BAR (DIRECTION QUICK BUTTONS + STAMINA + BOOST)
+       ======================================================================== -->
+  <div class="fixed bottom-4 left-3 right-3 z-20 pointer-events-none flex flex-col items-center gap-2">
+    <!-- Quick Next-Branch Buttons (mirrors map pins for ultra-fast PC/mobile tapping) -->
+    <div id="bottom-choices" class="pointer-events-auto flex flex-wrap items-center justify-center gap-2 max-w-3xl">
+      <!-- Rendered dynamically when player arrives at intersection -->
     </div>
 
-    <!-- ======================================================================
-         SECTION A: HERO QUANT VERDICT & ACTIONABLE ENTRY / EXIT LEVELS
-         ====================================================================== -->
-    <section id="sec-hero" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Left (5 cols): Quant Composite Score & 3-Pillar Rationale -->
-      <div class="lg:col-span-5 terminal-card p-5 sm:p-6 flex flex-col justify-between gap-5">
-        <div>
-          <div class="flex items-center justify-between mb-4">
-            <span class="text-xs font-extrabold tracking-wide text-slate-400 uppercase">종합 퀀트 매매 시그널</span>
-            <span id="hero-tf-badge" class="px-2.5 py-0.5 rounded-md bg-slate-800 text-[11px] font-bold text-slate-300">기준봉: 1D 일봉</span>
-          </div>
-
-          <div class="flex items-center gap-5">
-            <!-- SVG Circular Gauge -->
-            <div id="quant-gauge-wrap" class="relative w-28 h-28 flex-shrink-0 flex items-center justify-center">
-              <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90">
-                <circle cx="60" cy="60" r="48" fill="none" stroke="#1f293d" stroke-width="10"/>
-                <circle id="quant-gauge-ring" cx="60" cy="60" r="48" fill="none" stroke="#f7931a" stroke-width="10"
-                  stroke-linecap="round" stroke-dasharray="301.59" stroke-dashoffset="150"/>
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span id="quant-score-num" class="font-mono-num text-3xl font-black text-white">--</span>
-                <span class="text-[10px] font-bold text-slate-400">/ 100</span>
-              </div>
-            </div>
-
-            <div class="min-w-0 flex-1">
-              <div id="verdict-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold badge-neutral mb-2">
-                데이터 분석 중...
-              </div>
-              <p id="verdict-subtitle" class="text-xs text-slate-300 leading-relaxed">
-                실시간 캔들, 온체인 해시리본, 파생상품 펀딩비 및 과거 프랙탈 상관관계를 종합 산출합니다.
-              </p>
-            </div>
-          </div>
+    <!-- Stamina & Dash Boost Bar -->
+    <div class="pointer-events-auto hud-glass rounded-2xl px-4 py-2.5 flex items-center gap-4 w-full max-w-xl">
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between text-[11px] font-extrabold mb-1">
+          <span class="text-slate-300 flex items-center gap-1">
+            <span>⚡ 스태미나</span>
+            <span id="hud-mobile-stats" class="md:hidden font-mono-num text-emerald-400 ml-1"></span>
+          </span>
+          <span id="hud-stamina-text" class="font-mono-num text-amber-400">100%</span>
         </div>
-
-        <!-- 3-Pillar Breakdown Bars -->
-        <div class="space-y-3 pt-4 border-t border-[#1f293d]">
-          <div>
-            <div class="flex justify-between text-xs font-bold mb-1">
-              <span class="text-slate-300">① 기술적 분석 기법 <span class="text-slate-500">(가중치 45%)</span></span>
-              <span id="pillar-tech-val" class="font-mono-num text-white">--점</span>
-            </div>
-            <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
-              <div id="pillar-tech-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 transition-all duration-500" style="width: 50%"></div>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex justify-between text-xs font-bold mb-1">
-              <span class="text-slate-300">② 온체인 · 파생 수급 <span class="text-slate-500">(가중치 35%)</span></span>
-              <span id="pillar-onchain-val" class="font-mono-num text-white">--점</span>
-            </div>
-            <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
-              <div id="pillar-onchain-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-500" style="width: 50%"></div>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex justify-between text-xs font-bold mb-1">
-              <span class="text-slate-300">③ 역사적 프랙탈 방향성 <span class="text-slate-500">(가중치 20%)</span></span>
-              <span id="pillar-fractal-val" class="font-mono-num text-white">--점</span>
-            </div>
-            <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
-              <div id="pillar-fractal-bar" class="h-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all duration-500" style="width: 50%"></div>
-            </div>
-          </div>
+        <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+          <div id="hud-stamina-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-100" style="width: 100%"></div>
         </div>
+        <div class="text-[10px] text-slate-400 mt-1 truncate" id="hud-current-loc">출발 대기 중 · WASD / 방향키 / 숫자키(1~4) / 지도 클릭으로 이동</div>
       </div>
 
-      <!-- Right (7 cols): Concrete Buy / Sell Entry, SL, TP Targets -->
-      <div class="lg:col-span-7 terminal-card p-5 sm:p-6 flex flex-col justify-between">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h1 class="text-base sm:text-lg font-black text-white">실전 분할 매수 · 매도 타점 전략표</h1>
-            <p class="text-[11px] text-slate-400 mt-0.5">피보나치 · SMC 오더블록 · EMA · 볼린저밴드 · ATR(14) 변동성 기반 자동 산출</p>
+      <button id="btn-boost" type="button"
+        class="boost-btn px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-black whitespace-nowrap flex items-center gap-1.5 flex-shrink-0">
+        <span>🔥 전력질주</span>
+        <span class="hidden sm:inline text-[10px] opacity-80 font-mono-num">(Space)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       3. START LOBBY / COURSE SELECT MODAL
+       ======================================================================== -->
+  <div id="lobby-modal" class="fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#0f172a] border border-slate-700/80 rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 sm:p-7 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center text-2xl shadow-lg shadow-orange-500/30">
+            🏃
           </div>
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-1 rounded-lg bg-[#161d2d] border border-[#2d3b55] text-xs font-bold text-slate-300">
-              손익비(R:R) <strong id="rr-ratio-text" class="font-mono-num text-emerald-400 ml-1">--</strong>
-            </span>
-          </div>
-        </div>
-
-        <div id="entry-exit-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <!-- Rendered dynamically by js/app.js -->
-        </div>
-
-        <div class="mt-4 pt-3 border-t border-[#1f293d] flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-          <span id="atr-info-text">ATR(14) 변동성 기준 손절·목표가 자동 보정</span>
-          <span class="text-amber-400/90 font-semibold">※ 하단 차트에서 [매수/매도 타점] 라인으로 시각 확인 가능</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         SECTION B: TRADINGVIEW-GRADE DUAL CHART WORKSTATION
-         ====================================================================== -->
-    <section id="chart-workstation" class="terminal-card p-4 sm:p-5">
-      <!-- Top Chart Header: Mode Switch + Timeframes + Overlays -->
-      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3.5 mb-3 border-b border-[#1f293d]">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <!-- Chart Mode Switch -->
-          <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0a0d14] border border-[#1f293d]" id="chart-mode-tabs">
-            <button type="button" data-mode="quant" class="chart-mode-btn active">퀀트 타점 프로 차트</button>
-            <button type="button" data-mode="tradingview" class="chart-mode-btn">트레이딩뷰 공식 차트</button>
-          </div>
-
-          <!-- Quant Timeframes -->
-          <div class="inline-flex items-center gap-1 p-1 rounded-lg bg-[#0a0d14] border border-[#1f293d]" id="tf-selector">
-            <button type="button" data-tf="15m" class="tf-btn">15M</button>
-            <button type="button" data-tf="1h" class="tf-btn">1H</button>
-            <button type="button" data-tf="4h" class="tf-btn">4H</button>
-            <button type="button" data-tf="1d" class="tf-btn active">1D</button>
-            <button type="button" data-tf="1w" class="tf-btn">1W</button>
-          </div>
-
-          <!-- TradingView Symbol Switch (visible only in TradingView Official mode) -->
-          <div id="tv-symbol-bar" class="hidden inline-flex items-center gap-1 p-1 rounded-lg bg-[#0a0d14] border border-[#1f293d]">
-            <button type="button" data-tvsym="BINANCE:BTCUSDT" class="tf-btn active">BINANCE BTC/USDT</button>
-            <button type="button" data-tvsym="UPBIT:BTCKRW" class="tf-btn">UPBIT BTC/KRW</button>
-          </div>
-        </div>
-
-        <!-- Overlay Toggles + Fullscreen -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <div class="flex flex-wrap items-center gap-1.5" id="overlay-controls">
-            <button type="button" data-overlay="targets" class="overlay-chip active">매수/매도 타점</button>
-            <button type="button" data-overlay="ema" class="overlay-chip active">EMA 20·50·200</button>
-            <button type="button" data-overlay="bb" class="overlay-chip">볼린저밴드</button>
-            <button type="button" data-overlay="ichimoku" class="overlay-chip">일목균형표</button>
-            <button type="button" data-overlay="fib" class="overlay-chip">피보나치</button>
-          </div>
-          <button id="btn-fullscreen-chart" type="button" title="차트 전체화면"
-            class="px-2.5 py-1 rounded-lg bg-[#161d2d] hover:bg-[#1e293b] border border-[#2d3b55] text-slate-300 text-[11px] font-bold inline-flex items-center gap-1">
-            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
-            <span class="hidden sm:inline">전체화면</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- MODE 1: QUANT PRO CHART (Left Drawing Toolbar + Crosshair HUD + Main Chart + Synced RSI/MACD Pane) -->
-      <div id="quant-chart-layout" class="flex gap-2.5">
-        <!-- TradingView-style Left Vertical Drawing Toolbar -->
-        <div id="draw-toolbar" class="flex flex-col items-center gap-1.5 p-1.5 rounded-xl bg-[#0b0f19] border border-[#1f293d] flex-shrink-0">
-          <button type="button" data-tool="cursor" class="draw-tool-btn active" title="기본 커서 (탐색)">
-            <i data-lucide="mouse-pointer-2" class="w-4 h-4"></i>
-          </button>
-          <button type="button" data-tool="hline" class="draw-tool-btn" title="수평 지지/저항선 (차트 클릭)">
-            <i data-lucide="minus" class="w-4 h-4"></i>
-          </button>
-          <button type="button" data-tool="trendline" class="draw-tool-btn" title="추세선 그리기 (2점 클릭)">
-            <i data-lucide="trending-up" class="w-4 h-4"></i>
-          </button>
-          <button type="button" data-tool="fibdraw" class="draw-tool-btn" title="피보나치 되돌림 작도 (고점·저점 2점 클릭)">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
-          </button>
-          <div class="w-5 h-px bg-[#1f293d] my-0.5"></div>
-          <button type="button" id="btn-log-scale" class="draw-tool-btn font-mono-num text-[10px] font-extrabold" title="로그 스케일 전환">
-            LOG
-          </button>
-          <button type="button" id="btn-clear-drawings" class="draw-tool-btn hover:text-rose-400" title="내가 그린 선 모두 지우기">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-          </button>
-        </div>
-
-        <!-- Chart Stack (Main Candlestick + Synchronized RSI/MACD Sub-Pane) -->
-        <div class="flex-1 min-w-0 flex flex-col gap-2">
-          <div class="relative rounded-xl overflow-hidden bg-[#0b0f19] border border-[#1f293d]">
-            <!-- Live OHLCV Crosshair HUD -->
-            <div id="chart-hud" class="pointer-events-none absolute top-2 left-2.5 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono-num bg-[#0b0f19]/80 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-[#1f293d]/80">
-              <span class="font-extrabold text-white">BTCUSDT</span>
-              <span id="hud-ohlcv" class="text-slate-300">O -- H -- L -- C --</span>
-              <span id="hud-ws-badge" class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>WS
-              </span>
-            </div>
-            <!-- Active Drawing Hint Pill -->
-            <div id="draw-hint-pill" class="hidden pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-[11px] font-extrabold text-cyan-200"></div>
-
-            <div id="tv-chart-container" class="w-full h-[380px] sm:h-[440px]"></div>
-          </div>
-
-          <!-- Synchronized Lower Indicator Sub-Pane (RSI / MACD) -->
-          <div class="rounded-xl overflow-hidden bg-[#0b0f19] border border-[#1f293d]">
-            <div class="flex items-center justify-between px-3 py-1.5 border-b border-[#1f293d]/80 bg-[#0d121f]">
-              <div class="flex items-center gap-1.5" id="subpane-tabs">
-                <span class="text-[10px] font-extrabold text-slate-400 mr-1">보조지표</span>
-                <button type="button" data-sub="rsi" class="subpane-btn active">RSI(14)</button>
-                <button type="button" data-sub="macd" class="subpane-btn">MACD(12,26,9)</button>
-                <button type="button" data-sub="none" class="subpane-btn">숨김</button>
-              </div>
-              <span id="subpane-live-val" class="font-mono-num text-[11px] font-bold text-cyan-400">--</span>
-            </div>
-            <div id="tv-subchart-container" class="w-full h-[135px]"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- MODE 2: OFFICIAL TRADINGVIEW ADVANCED CHART WIDGET -->
-      <div id="tv-official-wrap" class="hidden">
-        <div id="tv-official-container" class="w-full h-[560px] sm:h-[620px] rounded-xl overflow-hidden border border-[#1f293d] bg-[#0b0f19]"></div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         SECTION C: 6 TECHNICAL ANALYSIS STRATEGIES BREAKDOWN
-         ====================================================================== -->
-    <section>
-      <div class="flex items-center justify-between mb-3">
-        <div>
-          <h2 class="text-base sm:text-lg font-black text-white">기술적 분석 기법별 상세 근거 (6대 지표)</h2>
-          <p class="text-xs text-slate-400">선택한 타임프레임의 실제 OHLCV 캔들로 직접 계산한 실시간 매매 근거입니다.</p>
-        </div>
-      </div>
-      <div id="tech-strategies-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- Rendered dynamically -->
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         SECTION D: ON-CHAIN & DERIVATIVES INTELLIGENCE
-         ====================================================================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Hash Ribbons On-Chain Chart (7 cols) -->
-      <div class="lg:col-span-7 terminal-card p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <div class="flex items-center gap-2">
-              <h2 class="text-base font-black text-white">온체인 해시 리본 (Hash Ribbons 30D / 60D)</h2>
-              <span id="hash-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold badge-neutral">--</span>
+              <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">서울 골목길 레이스</h1>
+              <span class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/40 text-[10px] font-extrabold text-orange-300">REAL SEOUL MAP</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Mempool.space 실시간 네트워크 해시레이트(EH/s) · 채굴자 항복 및 장기 매수 시그널</p>
-          </div>
-          <div class="text-right font-mono-num">
-            <div class="text-[10px] text-slate-400">현재 해시레이트</div>
-            <div id="hash-current-val" class="text-sm font-extrabold text-cyan-400">-- EH/s</div>
-          </div>
-        </div>
-
-        <div id="hash-chart-wrap" class="w-full h-48 bg-[#0b0f19] rounded-xl border border-[#1f293d] p-2"></div>
-        <p id="hash-detail-text" class="text-xs text-slate-300 mt-3 leading-relaxed">--</p>
-      </div>
-
-      <!-- Mayer Multiple & Derivatives Panel (5 cols) -->
-      <div class="lg:col-span-5 terminal-card p-5 sm:p-6 flex flex-col justify-between gap-4">
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <h2 class="text-base font-black text-white">온체인 밸류에이션 & 파생 수급</h2>
-            <span class="text-[11px] font-bold text-slate-400">Binance Futures · Mempool</span>
-          </div>
-
-          <!-- Mayer Multiple Box -->
-          <div class="terminal-subcard p-3.5 mb-3">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-xs font-extrabold text-slate-300">Mayer Multiple (현재가 ÷ 200일선)</span>
-              <span id="mayer-val" class="font-mono-num text-base font-black text-amber-400">--</span>
-            </div>
-            <div class="h-2 rounded-full bg-slate-800 overflow-hidden mb-1.5 relative">
-              <div class="absolute inset-0 bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500 opacity-85"></div>
-              <div id="mayer-pointer" class="absolute top-0 bottom-0 w-1.5 bg-white shadow" style="left: 40%"></div>
-            </div>
-            <div class="flex justify-between text-[10px] text-slate-500 font-mono-num mb-1">
-              <span>0.6 저평가</span>
-              <span>1.0 (200D MA)</span>
-              <span>2.4+ 과열</span>
-            </div>
-            <p id="mayer-desc" class="text-[11px] text-slate-300">--</p>
-          </div>
-
-          <!-- Live Derivatives & Network Metrics -->
-          <div id="onchain-metrics-grid" class="grid grid-cols-2 gap-2.5 text-xs">
-            <!-- Rendered dynamically -->
+            <p class="text-xs text-slate-400 mt-0.5">실제 서울 동네 골목에서 비밀 지름길을 뚫고 목표 지점에 가장 먼저 도착하세요!</p>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- ======================================================================
-         SECTION E: REAL HISTORICAL FRACTAL PATTERN MATCHING (2017 ~ 2026)
-         ====================================================================== -->
-    <section class="terminal-card p-5 sm:p-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-        <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-base sm:text-lg font-black text-white">역사적 프랙탈 패턴 매칭 (2017~2026 실제 주봉 전수 스캔)</h2>
-            <span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-[10px] font-extrabold text-cyan-300">피어슨 상관계수</span>
-          </div>
-          <p class="text-xs text-slate-400 mt-0.5">
-            최근 24주 비트코인 가격 구조를 2017년 이후 전체 비트코인 주봉 데이터와 수학적으로 대조해 가장 유사했던 과거 구간과 <strong>그 이후 12주 실제 전개 경로</strong>를 오버레이합니다.
-          </p>
-        </div>
-        <div id="fractal-summary-pill" class="px-3 py-1.5 rounded-lg bg-[#161d2d] border border-[#2d3b55] text-xs font-extrabold text-slate-200 whitespace-nowrap">
-          프랙탈 계산 중...
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Fractal Tabs (4 cols) -->
-        <div id="fractal-tabs" class="lg:col-span-4 space-y-2.5">
-          <!-- Rendered dynamically -->
-        </div>
-
-        <!-- Fractal Overlay SVG Chart (8 cols) -->
-        <div class="lg:col-span-8 flex flex-col gap-3">
-          <div id="fractal-chart-wrap" class="w-full h-64 sm:h-72 bg-[#0b0f19] rounded-xl border border-[#1f293d] p-3"></div>
-          <div id="fractal-stats-bar" class="grid grid-cols-3 gap-3 text-center">
-            <!-- +4W, +8W, +12W actual historical returns -->
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         SECTION F: SPLIT-ENTRY POSITION & RISK/REWARD CALCULATOR
-         ====================================================================== -->
-    <section class="terminal-card p-5 sm:p-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <div>
-          <h2 class="text-base font-black text-white">분할 매수 · 손익비 리스크 계산기</h2>
-          <p class="text-xs text-slate-400">위에서 산출된 1차·2차 매수 타점과 손절·익절가를 기준으로 내 투자금의 예상 손익을 즉시 시뮬레이션합니다.</p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-        <div class="lg:col-span-4 space-y-3">
-          <div>
-            <label for="calc-capital" class="block text-xs font-bold text-slate-300 mb-1">총 투자 예정 금액 (원)</label>
-            <input id="calc-capital" type="number" value="10000000" step="1000000" min="100000"
-              class="w-full px-3.5 py-2.5 rounded-lg bg-[#0a0d14] border border-[#2d3b55] font-mono-num text-sm font-extrabold text-white focus:outline-none focus:border-[#f7931a]">
-          </div>
-          <div>
-            <label for="calc-split" class="block text-xs font-bold text-slate-300 mb-1">1차 / 2차 분할 비중</label>
-            <select id="calc-split"
-              class="w-full px-3.5 py-2.5 rounded-lg bg-[#0a0d14] border border-[#2d3b55] text-xs font-bold text-white focus:outline-none focus:border-[#f7931a]">
-              <option value="0.5">50% (1차) : 50% (2차 균등 분할)</option>
-              <option value="0.4" selected>40% (1차) : 60% (2차 물타기 유리)</option>
-              <option value="0.3">30% (1차) : 70% (보수적 하단 집중)</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="calc-result-grid" class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <!-- Course Cards -->
+      <div class="mb-5">
+        <div class="text-xs font-extrabold text-slate-300 mb-2.5">서울 동네 코스 선택 (실제 GPS 지도 기반)</div>
+        <div id="lobby-course-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <!-- Rendered dynamically -->
         </div>
       </div>
-    </section>
 
-  </main>
+      <!-- How to Play & Legend -->
+      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div>
+          <div class="font-extrabold text-amber-400 mb-1">1. 골목 갈림길 선택</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">교차로에 도착하면 지도 위 핀 클릭, 숫자키(<code class="text-slate-200">1~4</code>), 또는 <code class="text-slate-200">WASD/방향키</code>로 다음 길을 고르세요.</p>
+        </div>
+        <div>
+          <div class="font-extrabold text-orange-400 mb-1">2. 비밀 지름길 공략</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">주황 점선 <strong class="text-orange-300">⚡ 비밀 지름길</strong>은 스태미나를 쓰지만 거리를 대폭 단축해 AI 라이벌을 역전할 수 있습니다!</p>
+        </div>
+        <div>
+          <div class="font-extrabold text-emerald-400 mb-1">3. 전력질주 &amp; 우승</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed"><code class="text-slate-200">Space</code> 또는 전력질주 버튼으로 1.65배 가속! 배달의 고수·강남 러너·동네 토박이를 제치고 1위를 차지하세요.</p>
+        </div>
+      </div>
+
+      <button id="btn-start-race" type="button"
+        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-600 hover:from-orange-400 hover:to-rose-500 text-white font-black text-base shadow-xl shadow-orange-600/30 transition-all">
+        🏁 레이스 시작하기
+      </button>
+    </div>
+  </div>
 
   <!-- ========================================================================
-       3. FOOTER & DISCLAIMER
+       4. VICTORY / FINISH PODIUM MODAL
        ======================================================================== -->
-  <footer class="border-t border-[#1f293d] bg-[#0b0f19] py-7 mt-8 text-xs text-slate-400">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div class="space-y-1">
-        <div class="font-extrabold text-slate-200">BTC QUANT PRO — 실시간 기술적 기법 · 온체인 · 역사적 프랙탈 비트코인 분석 터미널</div>
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          데이터 출처: Binance Spot &amp; Futures Public API, Upbit Public API, Mempool.space On-Chain API, CoinGecko Global API.
-          본 사이트의 모든 타점과 퀀트 점수는 객관적 시장 데이터 기반의 참고용 분석 정보이며, 투자 권유가 아닙니다. 모든 매매 결정과 책임은 투자자 본인에게 있습니다.
-        </p>
+  <div id="result-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#0f172a] border border-slate-700 rounded-3xl w-full max-w-md p-6 text-center shadow-2xl">
+      <div id="res-trophy" class="text-6xl mb-2">🏆</div>
+      <h2 id="res-title" class="text-2xl font-black text-white mb-1">1위 우승!</h2>
+      <p id="res-subtitle" class="text-xs text-slate-400 mb-5">--</p>
+
+      <div id="res-podium" class="space-y-2 text-left mb-5">
+        <!-- 1~4th standings -->
       </div>
-      <a href="https://github.com/ittechkjh/staff-one" target="_blank" rel="noopener noreferrer"
-        class="text-slate-300 hover:text-[#f7931a] font-bold whitespace-nowrap">
-        GitHub ↗
-      </a>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-retry-course" type="button"
+          class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold">
+          🔄 같은 코스 재도전
+        </button>
+        <button id="btn-next-course" type="button"
+          class="py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 hover:from-orange-400 hover:to-rose-500 text-white text-xs font-extrabold">
+          🗺 다음 서울 코스 →
+        </button>
+      </div>
     </div>
-  </footer>
+  </div>
 
-  <div id="app-toast" class="toast-pill"></div>
-
-  <script src="js/indicators.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/seoul-maps.js"></script>
+  <script src="js/game.js"></script>
 </body>
 </html>
