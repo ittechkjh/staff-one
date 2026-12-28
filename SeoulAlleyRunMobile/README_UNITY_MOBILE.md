@@ -28,10 +28,24 @@
 ---
 
 ## 3. Android APK 빌드 (핸드폰 설치)
+
+### 방법 A: 개인 PC Unity 에디터에서 바로 빌드
 1. 상단 메뉴바 **`Seoul Alley Run > 2. Android APK 최적화 설정 적용`** 클릭
    - ARM64 / IL2CPP / 가로모드 고정 / Android 7.0+ 자동 설정
 2. 상단 메뉴바 **`Seoul Alley Run > 3. Android APK 바로 빌드 (Build APK)`** 클릭
 3. 완성된 `Builds/SeoulAlleyRun3D.apk` 파일을 스마트폰으로 옮겨 설치!
+
+### 방법 B: PC에 Unity 설치 없이 GitHub 클라우드에서 자동 APK 빌드
+이 저장소에 이미 `.github/workflows/build-unity-android.yml` 워크플로우가 포함되어 있습니다.
+1. GitHub 저장소 → **Settings → Secrets and variables → Actions**에서 `UNITY_LICENSE` (무료 Personal `.ulf` 파일 내용), `UNITY_EMAIL`, `UNITY_PASSWORD` 등록
+2. GitHub **Actions** 탭 → **Build SeoulAlleyRun3D Android APK** → **Run workflow** 클릭
+3. 빌드 완료 후 **Artifacts → `SeoulAlleyRun3D-Android-APK`** 다운로드 후 핸드폰에 설치!
+
+---
+
+## 주요 탑재 기능
+- **PBR 프로시저럴 질감 엔진 (`SeoulTextureFactory.cs`)**: 붉은 벽돌 줄눈 노멀맵, 콘크리트, 아스팔트 텍스처를 자동 생성
+- **파쿠르 더블점프 & 대시 잔상 트레일 (`AlleyRunnerController.cs`)**: 좁은 골목 장애물을 2단 점프로 넘고, 지름길/대시 시 네온 스피드 트레일 + 카메라 FOV 가속 연출
 
 ---
 

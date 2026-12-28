@@ -16,7 +16,12 @@ namespace SeoulAlleyRun
         public float ShortcutBoostMultiplier = 1.35f;
         public float RotationSmoothSpeed = 12f;
         public float JumpHeight = 2.1f;
+        public float DoubleJumpHeight = 1.75f;
         public float Gravity = -24f;
+
+        [Header("Parkour & Visual Juice")]
+        public bool EnableDoubleJump = true;
+        public TrailRenderer DashTrail;
 
         [Header("Stamina Settings")]
         public float MaxStamina = 100f;
@@ -46,6 +51,7 @@ namespace SeoulAlleyRun
         private CharacterController _cc;
         private Vector3 _velocity;
         private float _coyoteTimer;
+        private bool _canDoubleJump;
         private float _shortcutBoostTimer;
         private float _staggerTimer;
         private float _animCycle;
@@ -61,6 +67,24 @@ namespace SeoulAlleyRun
             {
                 CameraTransform = Camera.main.transform;
             }
+            SetupDashTrail();
+        }
+
+        private void SetupDashTrail()
+        {
+            if (DashTrail != null) return;
+            GameObject trailObj = new GameObject("DashSpeedTrail");
+            trailObj.transform.SetParent(transform, false);
+            trailObj.transform.localPosition = new Vector3(0f, 1.0f, -0.25f);
+            DashTrail = trailObj.AddComponent<TrailRenderer>();
+            DashTrail.time = 0.28f;
+            DashTrail.startWidth = 0.36f;
+            DashTrail.endWidth = 0.02f;
+            DashTrail.emitting = false;
+            Shader s = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
+            Material m = new Material(s);
+            m.color = new Color(0.15f, 0.92f, 1f, 0.75f);
+            DashTrail.sharedMaterial = m;
         }
 
         public void ResetRunner(Vector3 position, Quaternion rotation)
@@ -165,10 +189,11 @@ namespace SeoulAlleyRun
                 transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, RotationSmoothSpeed * Time.deltaTime);
             }
 
-            // 5. 점프 및 중력 (코요테 타임 적용)
+            // 5. 점프, 파쿠르 더블점프 & 벽차기 (코요테 타임 적용)
             if (_cc.isGrounded)
             {
                 _coyoteTimer = 0.14f;
+                _canDoubleJump = EnableDoubleJump;
                 if (_velocity.y < 0f) _velocity.y = -2f;
             }
             else
@@ -176,10 +201,24 @@ namespace SeoulAlleyRun
                 _coyoteTimer -= Time.deltaTime;
             }
 
-            if (wantsJump && _coyoteTimer > 0f)
+            if (wantsJump)
             {
-                _velocity.y = Mathf.Sqrt(JumpHeight * -2f * Gravity);
-                _coyoteTimer = 0f;
+                if (_coyoteTimer > 0f)
+                {
+                    _velocity.y = Mathf.Sqrt(JumpHeight * -2f * Gravity);
+                    _coyoteTimer = 0f;
+                }
+                else if (_canDoubleJump)
+                {
+                    _velocity.y = Mathf.Sqrt(DoubleJumpHeight * -2f * Gravity);
+                    _canDoubleJump = false;
+                    CurrentStamina = Mathf.Max(0f, CurrentStamina - 8f);
+                }
+            }
+
+            if (DashTrail != null)
+            {
+                DashTrail.emitting = IsDashing || IsShortcutBoosted;
             }
 
             _velocity.y += Gravity * Time.deltaTime;

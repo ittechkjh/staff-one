@@ -20,8 +20,38 @@ namespace SeoulAlleyRun.EditorTools
     {
         private const string ScenePath = "Assets/Scenes/SeoulAlleyRace.unity";
 
+        /// <summary>
+        /// GitHub Actions / CLI 헤드리스 자동 APK 빌드 엔트리포인트 (팝업 창 없이 실행)
+        /// </summary>
+        public static void BuildAndroidFromCI()
+        {
+            BuildCompleteSceneInternal(showDialog: false);
+            ApplyAndroidSettingsInternal(showDialog: false);
+
+            string buildDir = "Builds";
+            if (!Directory.Exists(buildDir)) Directory.CreateDirectory(buildDir);
+            string apkPath = Path.Combine(buildDir, "SeoulAlleyRun3D.apk");
+
+            BuildPlayerOptions opts = new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = apkPath,
+                target = BuildTarget.Android,
+                options = BuildOptions.None
+            };
+
+            var report = BuildPipeline.BuildPlayer(opts);
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+            {
+                throw new System.Exception($"Android CI APK Build failed: {report.summary.result}");
+            }
+            Debug.Log($"[CI] Android APK build succeeded: {Path.GetFullPath(apkPath)}");
+        }
+
         [MenuItem("Seoul Alley Run/1. 실사풍 골목 씬 자동 생성 (Auto-Build Scene)")]
-        public static void BuildCompleteScene()
+        public static void BuildCompleteScene() => BuildCompleteSceneInternal(showDialog: true);
+
+        private static void BuildCompleteSceneInternal(bool showDialog)
         {
             if (!Directory.Exists("Assets/Scenes"))
             {
@@ -103,15 +133,20 @@ namespace SeoulAlleyRun.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.Refresh();
 
-            EditorUtility.DisplayDialog(
-                "서울 골목길 3D 모바일 씬 생성 완료!",
-                "Assets/Scenes/SeoulAlleyRace.unity 씬이 생성되었습니다.\n\n▶ 상단 Play 버튼을 눌러 바로 테스트하거나,\n상단 메뉴 [Seoul Alley Run > 2. Android APK 최적화 설정 적용] 후 APK로 빌드하세요!",
-                "확인"
-            );
+            if (showDialog)
+            {
+                EditorUtility.DisplayDialog(
+                    "서울 골목길 3D 모바일 씬 생성 완료!",
+                    "Assets/Scenes/SeoulAlleyRace.unity 씬이 생성되었습니다.\n\n▶ 상단 Play 버튼을 눌러 바로 테스트하거나,\n상단 메뉴 [Seoul Alley Run > 2. Android APK 최적화 설정 적용] 후 APK로 빌드하세요!",
+                    "확인"
+                );
+            }
         }
 
         [MenuItem("Seoul Alley Run/2. Android APK 최적화 설정 적용")]
-        public static void ApplyAndroidSettings()
+        public static void ApplyAndroidSettings() => ApplyAndroidSettingsInternal(showDialog: true);
+
+        private static void ApplyAndroidSettingsInternal(bool showDialog)
         {
             PlayerSettings.companyName = "SeoulAlleyStudio";
             PlayerSettings.productName = "서울 골목길 3D 런";
@@ -138,11 +173,14 @@ namespace SeoulAlleyRun.EditorTools
                 };
             }
 
-            EditorUtility.DisplayDialog(
-                "Android 최적화 설정 완료",
-                "패키지명: com.seoulalley.run3d\n아키텍처: ARM64 (IL2CPP)\n화면 방향: 가로(Landscape) 고정\n최소 Android 버전: Android 7.0 (API 24)\n\n이제 [3. Android APK 바로 빌드]를 실행할 수 있습니다!",
-                "확인"
-            );
+            if (showDialog)
+            {
+                EditorUtility.DisplayDialog(
+                    "Android 최적화 설정 완료",
+                    "패키지명: com.seoulalley.run3d\n아키텍처: ARM64 (IL2CPP)\n화면 방향: 가로(Landscape) 고정\n최소 Android 버전: Android 7.0 (API 24)\n\n이제 [3. Android APK 바로 빌드]를 실행할 수 있습니다!",
+                    "확인"
+                );
+            }
         }
 
         [MenuItem("Seoul Alley Run/3. Android APK 바로 빌드 (Build APK)")]

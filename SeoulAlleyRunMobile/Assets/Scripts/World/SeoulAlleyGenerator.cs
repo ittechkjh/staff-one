@@ -419,20 +419,20 @@ namespace SeoulAlleyRun
 
         private void EnsureMaterials(SeoulCourseType course)
         {
-            _matRoad = CustomRoadMaterial != null ? CustomRoadMaterial : CreateMat(new Color(0.18f, 0.19f, 0.21f), 0.25f);
-            _matShortcutFloor = CreateMat(new Color(0.11f, 0.28f, 0.34f), 0.4f);
+            _matRoad = CustomRoadMaterial != null ? CustomRoadMaterial : SeoulTextureFactory.CreatePBRAsphaltMaterial();
+            _matShortcutFloor = SeoulTextureFactory.CreateURPLitMaterial(new Color(0.11f, 0.28f, 0.34f), 0.45f);
 
             Color brickTint = course == SeoulCourseType.BukchonGahoe
-                ? new Color(0.45f, 0.34f, 0.26f)
-                : new Color(0.58f, 0.25f, 0.20f);
-            _matBrick = CustomBrickMaterial != null ? CustomBrickMaterial : CreateMat(brickTint, 0.18f);
-            _matConcrete = CustomConcreteMaterial != null ? CustomConcreteMaterial : CreateMat(new Color(0.52f, 0.51f, 0.48f), 0.15f);
-            _matWood = CreateMat(new Color(0.54f, 0.35f, 0.18f), 0.25f);
-            _matBluePlastic = CreateMat(new Color(0.12f, 0.46f, 0.88f), 0.55f);
-            _matMetal = CreateMat(new Color(0.28f, 0.30f, 0.33f), 0.6f);
-            _matSignWarm = CreateMat(new Color(0.95f, 0.56f, 0.15f), 0.5f, true);
-            _matCyanGlow = CreateMat(new Color(0.10f, 0.90f, 1.0f), 0.7f, true);
-            _matGoldGlow = CreateMat(new Color(1.0f, 0.80f, 0.15f), 0.8f, true);
+                ? new Color(0.52f, 0.38f, 0.28f)
+                : new Color(0.62f, 0.26f, 0.20f);
+            _matBrick = CustomBrickMaterial != null ? CustomBrickMaterial : SeoulTextureFactory.CreatePBRBrickMaterial(brickTint);
+            _matConcrete = CustomConcreteMaterial != null ? CustomConcreteMaterial : SeoulTextureFactory.CreatePBRConcreteMaterial();
+            _matWood = SeoulTextureFactory.CreateURPLitMaterial(new Color(0.54f, 0.35f, 0.18f), 0.25f);
+            _matBluePlastic = SeoulTextureFactory.CreateURPLitMaterial(new Color(0.12f, 0.46f, 0.88f), 0.55f);
+            _matMetal = SeoulTextureFactory.CreateURPLitMaterial(new Color(0.28f, 0.30f, 0.33f), 0.6f);
+            _matSignWarm = SeoulTextureFactory.CreateURPLitMaterial(new Color(0.95f, 0.56f, 0.15f), 0.5f, true);
+            _matCyanGlow = SeoulTextureFactory.CreateURPLitMaterial(new Color(0.10f, 0.90f, 1.0f), 0.7f, true);
+            _matGoldGlow = SeoulTextureFactory.CreateURPLitMaterial(new Color(1.0f, 0.80f, 0.15f), 0.8f, true);
         }
 
         private static Material CreateMat(Color color, float smoothness, bool emissive = false)
