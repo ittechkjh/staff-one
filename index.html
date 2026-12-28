@@ -3,46 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>서울 골목길 레이스 | SEOUL ALLEY RUN</title>
-  <meta name="description" content="실제 서울 지도 위 동네 골목길에서 출발해 숨겨진 지름길을 찾아 목표 지점까지 먼저 도달하는 실시간 서울 골목길 레이스 게임!">
+  <title>서울 골목길 3D 런너 | SEOUL ALLEY RUN 3D</title>
+  <meta name="description" content="실제 한국 골목길(을지로·북촌·연남동) 사이사이를 3D 캐릭터로 직접 뛰어다니며 비밀 지름길을 뚫고 우승하는 3인칭 3D 골목 레이스 게임!">
 
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <link rel="stylesheet" href="css/game.css?v=3d">
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <link rel="stylesheet" href="css/game.css?v=3drun">
 </head>
-<body class="relative w-screen h-screen overflow-hidden">
+<body class="relative w-screen h-screen overflow-hidden bg-slate-950">
 
-  <!-- REAL SEOUL LEAFLET MAP -->
-  <div id="map"></div>
+  <!-- FULL-SCREEN 3D SEOUL ALLEY CANVAS -->
+  <canvas id="game-canvas" class="block w-full h-full"></canvas>
 
   <!-- ========================================================================
-       1. TOP LIVE RACE HUD
+       1. TOP HUD (RANKINGS + TIMER/DISTANCE + LIVE ALLEY MINIMAP)
        ======================================================================== -->
   <header class="fixed top-3 left-3 right-3 z-20 pointer-events-none flex items-start justify-between gap-2">
-    <!-- Left: Course Info & Live 1~4th Ranking -->
-    <div class="pointer-events-auto flex flex-col gap-2 max-w-[230px] sm:max-w-[260px]">
-      <div class="hud-glass rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center text-white font-black text-sm shadow">
-          🏃
-        </div>
+    <!-- Left: Course & Live 1~4th Rankings -->
+    <div class="pointer-events-auto flex flex-col gap-2 max-w-[215px] sm:max-w-[245px]">
+      <div class="hud-glass rounded-2xl px-3 py-2 flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center text-sm shadow">🏃</div>
         <div class="min-w-0">
-          <div id="hud-course-name" class="text-xs sm:text-sm font-black text-white truncate">북촌·삼청동 한옥 골목</div>
-          <div id="hud-district" class="text-[10px] font-bold text-slate-400">서울 종로구</div>
+          <div id="hud-course-name" class="text-xs font-black text-white truncate">을지로·익선동 노포 골목</div>
+          <div id="hud-district" class="text-[10px] font-bold text-slate-400">서울 중구</div>
         </div>
       </div>
 
-      <!-- Live Standings -->
-      <div id="hud-standings" class="hud-glass rounded-2xl p-2.5 space-y-1.5 text-xs">
-        <!-- Rendered dynamically -->
-      </div>
+      <div id="hud-standings" class="hud-glass rounded-2xl p-2 space-y-1 text-xs"></div>
     </div>
 
-    <!-- Center: Timer & Goal Distance -->
+    <!-- Center: Timer, Remaining Distance, Shortcuts -->
     <div class="pointer-events-auto hidden md:flex items-center gap-4 hud-glass rounded-2xl px-5 py-2.5">
       <div class="text-center">
         <div class="text-[10px] font-bold text-slate-400">경과 시간</div>
@@ -50,158 +44,150 @@
       </div>
       <div class="w-px h-7 bg-slate-700"></div>
       <div class="text-center">
-        <div class="text-[10px] font-bold text-slate-400">목표까지 남은 거리</div>
+        <div class="text-[10px] font-bold text-slate-400">목표까지</div>
         <div id="hud-dist" class="font-mono-num text-lg font-black text-emerald-400">-- m</div>
       </div>
       <div class="w-px h-7 bg-slate-700"></div>
       <div class="text-center">
-        <div class="text-[10px] font-bold text-slate-400">지름길 발견</div>
-        <div id="hud-shortcuts" class="font-mono-num text-lg font-black text-amber-400">0 / 0</div>
+        <div class="text-[10px] font-bold text-slate-400">지름길 통과</div>
+        <div id="hud-shortcuts" class="font-mono-num text-lg font-black text-amber-400">0회</div>
       </div>
     </div>
 
-    <!-- Right: View Mode Switcher & Utility Controls -->
-    <div class="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
-      <div id="view-mode-bar" class="hud-glass rounded-xl p-1 flex items-center gap-0.5 text-[11px] font-extrabold">
-        <button type="button" data-vmode="sat3d" class="vmode-btn active">🛰 실사 3D</button>
-        <button type="button" data-vmode="sat2d" class="vmode-btn">🛰 탑뷰</button>
-        <button type="button" data-vmode="osm" class="vmode-btn">🗺 지도</button>
+    <!-- Right: Live Tactical Alley Minimap + Controls -->
+    <div class="pointer-events-auto flex flex-col items-end gap-2">
+      <div class="flex items-center gap-1.5">
+        <button id="btn-sound" type="button" title="효과음 켜기/끄기" class="hud-glass rounded-xl p-2 text-slate-200 hover:text-white">
+          <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-open-lobby" type="button" class="hud-glass rounded-xl px-3 py-2 text-xs font-extrabold text-white hover:bg-slate-800 flex items-center gap-1">
+          <i data-lucide="map" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>코스 변경</span>
+        </button>
       </div>
-      <button id="btn-center-me" type="button" title="내 위치로 3D 카메라 고정"
-        class="hud-glass rounded-xl p-2.5 text-slate-200 hover:text-white">
-        <i data-lucide="locate-fixed" class="w-4 h-4"></i>
-      </button>
-      <button id="btn-sound" type="button" title="효과음 켜기/끄기"
-        class="hud-glass rounded-xl p-2.5 text-slate-200 hover:text-white">
-        <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
-      </button>
-      <button id="btn-open-lobby" type="button"
-        class="hud-glass rounded-xl px-3 py-2.5 text-xs font-extrabold text-white hover:bg-slate-800 flex items-center gap-1.5">
-        <i data-lucide="map" class="w-3.5 h-3.5 text-amber-400"></i>
-        <span>코스</span>
-      </button>
+
+      <!-- 2D Minimap Radar -->
+      <div class="hud-glass rounded-2xl p-2 flex flex-col items-center">
+        <canvas id="minimap-canvas" width="135" height="135" class="rounded-lg border border-slate-700"></canvas>
+        <div class="flex items-center gap-2 text-[9px] font-bold text-slate-400 mt-1">
+          <span class="text-orange-400">■ 지름길</span>
+          <span class="text-emerald-400">■ 목표</span>
+          <span class="text-sky-400">● 나</span>
+        </div>
+      </div>
     </div>
   </header>
 
   <!-- Event Toast -->
   <div id="event-toast" class="event-toast"></div>
 
-  <!-- Countdown Overlay (3, 2, 1, GO!) -->
+  <!-- Countdown Overlay -->
   <div id="countdown-overlay" class="hidden fixed inset-0 z-30 pointer-events-none flex items-center justify-center">
     <div id="countdown-num" class="text-8xl font-black text-amber-400 drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)]">3</div>
   </div>
 
   <!-- ========================================================================
-       2. BOTTOM ACTION BAR (DIRECTION QUICK BUTTONS + STAMINA + BOOST)
+       2. BOTTOM STAMINA, KEYBOARD GUIDE & TOUCH CONTROLS
        ======================================================================== -->
-  <div class="fixed bottom-4 left-3 right-3 z-20 pointer-events-none flex flex-col items-center gap-2">
-    <!-- Quick Next-Branch Buttons (mirrors map pins for ultra-fast PC/mobile tapping) -->
-    <div id="bottom-choices" class="pointer-events-auto flex flex-wrap items-center justify-center gap-2 max-w-3xl">
-      <!-- Rendered dynamically when player arrives at intersection -->
+  <div class="fixed bottom-4 left-3 right-3 z-20 pointer-events-none flex items-end justify-between gap-3">
+    <!-- Left Touch / Mouse D-Pad -->
+    <div class="pointer-events-auto grid grid-cols-3 gap-1.5 w-32 sm:w-36">
+      <div></div>
+      <button id="ctrl-up" type="button" class="dpad-btn">▲</button>
+      <div></div>
+      <button id="ctrl-left" type="button" class="dpad-btn">◀</button>
+      <button id="ctrl-down" type="button" class="dpad-btn">▼</button>
+      <button id="ctrl-right" type="button" class="dpad-btn">▶</button>
     </div>
 
-    <!-- Stamina & Dash Boost Bar -->
-    <div class="pointer-events-auto hud-glass rounded-2xl px-4 py-2.5 flex items-center gap-4 w-full max-w-xl">
-      <div class="flex-1 min-w-0">
-        <div class="flex items-center justify-between text-[11px] font-extrabold mb-1">
-          <span class="text-slate-300 flex items-center gap-1">
-            <span>⚡ 스태미나</span>
-            <span id="hud-mobile-stats" class="md:hidden font-mono-num text-emerald-400 ml-1"></span>
-          </span>
-          <span id="hud-stamina-text" class="font-mono-num text-amber-400">100%</span>
-        </div>
-        <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden">
-          <div id="hud-stamina-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-100" style="width: 100%"></div>
-        </div>
-        <div class="text-[10px] text-slate-400 mt-1 truncate" id="hud-current-loc">출발 대기 중 · WASD / 방향키 / 숫자키(1~4) / 지도 클릭으로 이동</div>
+    <!-- Center Stamina Bar -->
+    <div class="pointer-events-auto hud-glass rounded-2xl px-4 py-2.5 flex-1 max-w-md hidden sm:block">
+      <div class="flex items-center justify-between text-[11px] font-extrabold mb-1">
+        <span class="text-slate-300">⚡ 스태미나</span>
+        <span id="hud-stamina-text" class="font-mono-num text-amber-400">100%</span>
       </div>
+      <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+        <div id="hud-stamina-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-100" style="width: 100%"></div>
+      </div>
+      <div class="text-[10px] text-slate-400 mt-1 text-center">
+        <code>W/A/S/D</code> 또는 <code>방향키</code> 달리기 · <code>Space</code> 점프 · <code>Shift</code> 전력질주
+      </div>
+    </div>
 
-      <button id="btn-boost" type="button"
-        class="boost-btn px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-black whitespace-nowrap flex items-center gap-1.5 flex-shrink-0">
-        <span>🔥 전력질주</span>
-        <span class="hidden sm:inline text-[10px] opacity-80 font-mono-num">(Space)</span>
+    <!-- Right Action Buttons (Jump & Dash) -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="btn-jump" type="button"
+        class="px-4 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs sm:text-sm font-black shadow-lg shadow-sky-600/30 border border-sky-400/50">
+        ⬆ 점프
+      </button>
+      <button id="btn-dash" type="button"
+        class="boost-btn px-4 py-3.5 rounded-2xl text-white text-xs sm:text-sm font-black border border-amber-300/50">
+        🔥 대시
       </button>
     </div>
   </div>
 
   <!-- ========================================================================
-       3. START LOBBY / COURSE SELECT MODAL
+       3. START LOBBY MODAL
        ======================================================================== -->
   <div id="lobby-modal" class="fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-[#0f172a] border border-slate-700/80 rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 sm:p-7 shadow-2xl">
-      <div class="flex items-center justify-between gap-3 mb-5">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center text-2xl shadow-lg shadow-orange-500/30">
-            🏃
+      <div class="flex items-center gap-3 mb-5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center text-2xl shadow-lg">🏃</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-black text-white">서울 골목길 3D 런너</h1>
+            <span class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/40 text-[10px] font-extrabold text-orange-300">3D 3인칭 골목 레이스</span>
           </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">서울 골목길 레이스</h1>
-              <span class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/40 text-[10px] font-extrabold text-orange-300">🛰 3D 실사 항공지도</span>
-            </div>
-            <p class="text-xs text-slate-400 mt-0.5">실제 서울 항공 실사 위성사진 위 3D 추격 시점으로 골목 지름길을 뚫고 우승하세요!</p>
-          </div>
+          <p class="text-xs text-slate-400 mt-0.5">사진관·전자오락실 간판과 전깃줄이 얽힌 진짜 서울 골목 사이사이를 직접 뛰어 우승하세요!</p>
         </div>
       </div>
 
-      <!-- Course Cards -->
       <div class="mb-5">
-        <div class="text-xs font-extrabold text-slate-300 mb-2.5">서울 동네 코스 선택 (실제 GPS 지도 기반)</div>
-        <div id="lobby-course-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <!-- Rendered dynamically -->
-        </div>
+        <div class="text-xs font-extrabold text-slate-300 mb-2">서울 골목 코스 선택</div>
+        <div id="lobby-course-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
       </div>
 
-      <!-- How to Play & Legend -->
       <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
         <div>
-          <div class="font-extrabold text-amber-400 mb-1">1. 골목 갈림길 선택</div>
-          <p class="text-[11px] text-slate-400 leading-relaxed">교차로에 도착하면 지도 위 핀 클릭, 숫자키(<code class="text-slate-200">1~4</code>), 또는 <code class="text-slate-200">WASD/방향키</code>로 다음 길을 고르세요.</p>
+          <div class="font-extrabold text-sky-400 mb-1">🏃 3인칭 직접 달리기</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed"><code class="text-white">WASD / 방향키</code>로 골목 코너를 돌고, <code class="text-white">Shift</code>로 전력질주 하세요.</p>
         </div>
         <div>
-          <div class="font-extrabold text-orange-400 mb-1">2. 비밀 지름길 공략</div>
-          <p class="text-[11px] text-slate-400 leading-relaxed">주황 점선 <strong class="text-orange-300">⚡ 비밀 지름길</strong>은 스태미나를 쓰지만 거리를 대폭 단축해 AI 라이벌을 역전할 수 있습니다!</p>
+          <div class="font-extrabold text-orange-400 mb-1">⚡ 비밀 지름길 아치</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">미니맵의 <strong class="text-orange-400">주황색 칸</strong>과 골목 사이 <strong class="text-orange-300">⚡ 지름길</strong> 아치를 통과하면 거리가 대폭 줄어듭니다!</p>
         </div>
         <div>
-          <div class="font-extrabold text-emerald-400 mb-1">3. 전력질주 &amp; 우승</div>
-          <p class="text-[11px] text-slate-400 leading-relaxed"><code class="text-slate-200">Space</code> 또는 전력질주 버튼으로 1.65배 가속! 배달의 고수·강남 러너·동네 토박이를 제치고 1위를 차지하세요.</p>
+          <div class="font-extrabold text-emerald-400 mb-1">⬆ 점프 &amp; 편의점 음료</div>
+          <p class="text-[11px] text-slate-400 leading-relaxed">골목의 택배박스·파란 의자는 <code class="text-white">Space</code> 점프로 넘고, 파란 음료를 먹어 스태미나를 채우세요!</p>
         </div>
       </div>
 
       <button id="btn-start-race" type="button"
         class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-600 hover:from-orange-400 hover:to-rose-500 text-white font-black text-base shadow-xl shadow-orange-600/30 transition-all">
-        🏁 레이스 시작하기
+        🏁 3D 골목길 레이스 출발!
       </button>
     </div>
   </div>
 
   <!-- ========================================================================
-       4. VICTORY / FINISH PODIUM MODAL
+       4. VICTORY PODIUM MODAL
        ======================================================================== -->
   <div id="result-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-[#0f172a] border border-slate-700 rounded-3xl w-full max-w-md p-6 text-center shadow-2xl">
       <div id="res-trophy" class="text-6xl mb-2">🏆</div>
-      <h2 id="res-title" class="text-2xl font-black text-white mb-1">1위 우승!</h2>
+      <h2 id="res-title" class="text-2xl font-black text-white mb-1">1위 골목길 챔피언!</h2>
       <p id="res-subtitle" class="text-xs text-slate-400 mb-5">--</p>
-
-      <div id="res-podium" class="space-y-2 text-left mb-5">
-        <!-- 1~4th standings -->
-      </div>
-
+      <div id="res-podium" class="space-y-2 text-left mb-5"></div>
       <div class="grid grid-cols-2 gap-2.5">
-        <button id="btn-retry-course" type="button"
-          class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold">
-          🔄 같은 코스 재도전
-        </button>
-        <button id="btn-next-course" type="button"
-          class="py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 hover:from-orange-400 hover:to-rose-500 text-white text-xs font-extrabold">
-          🗺 다음 서울 코스 →
-        </button>
+        <button id="btn-retry-course" type="button" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold">🔄 재도전</button>
+        <button id="btn-next-course" type="button" class="py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 text-white text-xs font-extrabold">🗺 다음 골목 →</button>
       </div>
     </div>
   </div>
 
-  <script src="js/seoul-maps.js?v=3d"></script>
-  <script src="js/game.js?v=3d"></script>
+  <script src="js/textures.js?v=3drun"></script>
+  <script src="js/world-builder.js?v=3drun"></script>
+  <script src="js/game3d.js?v=3drun"></script>
 </body>
 </html>
