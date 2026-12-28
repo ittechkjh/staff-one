@@ -183,8 +183,38 @@ html, body {
   box-shadow: 0 0 24px rgba(250, 204, 21, 0.8);
 }
 
-/* Leaflet Attribution compact */
-.leaflet-control-attribution {
+/* View Mode Buttons */
+.vmode-btn {
+  padding: 5px 9px;
+  border-radius: 8px;
+  color: #94a3b8;
+  transition: all 0.14s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.vmode-btn:hover {
+  color: #ffffff;
+}
+
+.vmode-btn.active {
+  background: linear-gradient(135deg, #f97316, #e11d48);
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(249, 115, 22, 0.45);
+}
+
+/* MapLibre compact attribution */
+.maplibregl-ctrl-attrib {
   font-size: 9px !important;
-  opacity: 0.75;
+  background: rgba(15, 23, 42, 0.65) !important;
+  color: #cbd5e1 !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: #93c5fd !important;
+}
+
+/* Center MapLibre custom markers properly */
+.racer-pin,
+.choice-pin {
+  transform: none;
 }

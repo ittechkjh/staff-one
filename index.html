@@ -9,11 +9,11 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <link rel="stylesheet" href="css/game.css">
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <link rel="stylesheet" href="css/game.css?v=3d">
 </head>
 <body class="relative w-screen h-screen overflow-hidden">
 
@@ -60,9 +60,14 @@
       </div>
     </div>
 
-    <!-- Right: Utility Controls -->
-    <div class="pointer-events-auto flex items-center gap-1.5">
-      <button id="btn-center-me" type="button" title="내 위치로 지도 고정"
+    <!-- Right: View Mode Switcher & Utility Controls -->
+    <div class="pointer-events-auto flex flex-wrap items-center justify-end gap-1.5">
+      <div id="view-mode-bar" class="hud-glass rounded-xl p-1 flex items-center gap-0.5 text-[11px] font-extrabold">
+        <button type="button" data-vmode="sat3d" class="vmode-btn active">🛰 실사 3D</button>
+        <button type="button" data-vmode="sat2d" class="vmode-btn">🛰 탑뷰</button>
+        <button type="button" data-vmode="osm" class="vmode-btn">🗺 지도</button>
+      </div>
+      <button id="btn-center-me" type="button" title="내 위치로 3D 카메라 고정"
         class="hud-glass rounded-xl p-2.5 text-slate-200 hover:text-white">
         <i data-lucide="locate-fixed" class="w-4 h-4"></i>
       </button>
@@ -73,7 +78,7 @@
       <button id="btn-open-lobby" type="button"
         class="hud-glass rounded-xl px-3 py-2.5 text-xs font-extrabold text-white hover:bg-slate-800 flex items-center gap-1.5">
         <i data-lucide="map" class="w-3.5 h-3.5 text-amber-400"></i>
-        <span>코스 변경</span>
+        <span>코스</span>
       </button>
     </div>
   </header>
@@ -132,9 +137,9 @@
           <div>
             <div class="flex items-center gap-2">
               <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">서울 골목길 레이스</h1>
-              <span class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/40 text-[10px] font-extrabold text-orange-300">REAL SEOUL MAP</span>
+              <span class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/40 text-[10px] font-extrabold text-orange-300">🛰 3D 실사 항공지도</span>
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">실제 서울 동네 골목에서 비밀 지름길을 뚫고 목표 지점에 가장 먼저 도착하세요!</p>
+            <p class="text-xs text-slate-400 mt-0.5">실제 서울 항공 실사 위성사진 위 3D 추격 시점으로 골목 지름길을 뚫고 우승하세요!</p>
           </div>
         </div>
       </div>
@@ -196,7 +201,7 @@
     </div>
   </div>
 
-  <script src="js/seoul-maps.js"></script>
-  <script src="js/game.js"></script>
+  <script src="js/seoul-maps.js?v=3d"></script>
+  <script src="js/game.js?v=3d"></script>
 </body>
 </html>

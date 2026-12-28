@@ -1,11 +1,11 @@
 /**
- * 서울 골목길 레이스 (SEOUL ALLEY RUN) - Real-Time Leaflet Map Race Engine
+ * 서울 골목길 레이스 (SEOUL ALLEY RUN) - 3D Photorealistic Satellite Edition (MapLibre GL JS)
  * Features:
- * - Real Seoul CartoDB Voyager street map (Leaflet)
- * - Haversine real-world meter distances & smooth 60fps GPS interpolation
- * - 3 AI rivals with distinct personalities (Shortcut Hunter, Main-Road Sprinter, Balanced Local)
- * - Secret shortcut discovery, stamina management, Spacebar dash boost, alley events
- * - Keyboard (1-4, WASD, Arrows, Space) + Click/Touch controls + Web Audio synth SFX
+ * - High-res real Seoul Aerial Satellite Photography (Esri World Imagery) + Place Labels
+ * - 3D Tilted 58° Chase Camera with smooth directional bearing rotation (like 3D Navigation / GTA!)
+ * - 1-click View Mode Switcher: 🛰 실사 3D / 🛰 실사 탑뷰 / 🗺 도로 지도 (OSM)
+ * - Glowing WebGL GeoJSON paths for main roads, neighborhood alleys, and secret shortcuts
+ * - 3 AI rivals with distinct personalities, stamina boost, alley events & Web Audio SFX
  */
 
 (function () {
@@ -19,10 +19,11 @@
 
   const state = {
     map: null,
+    mapReady: false,
+    viewMode: 'sat3d', // 'sat3d' | 'sat2d' | 'osm'
     courseIdx: 0,
     course: null,
     adj: {},
-    edgeLayers: [],
     choiceMarkers: [],
     landmarkMarkers: [],
     racers: [],
@@ -34,6 +35,8 @@
     elapsedSec: 0,
     boosting: false,
     followPlayer: true,
+    targetBearing: 0,
+    currentBearing: 0,
     soundOn: true,
     rafId: null,
     lastFrameMs: 0,
@@ -54,7 +57,7 @@
     } catch {}
   }
 
-  // Web Audio Synth SFX (zero external files)
+  // Web Audio Synth SFX
   let audioCtx = null;
   function playTone(freq, dur = 0.12, type = 'sine', vol = 0.08) {
     if (!state.soundOn) return;
@@ -82,7 +85,6 @@
     window.__raceToastTimer = setTimeout(() => el.classList.remove('show'), 2500);
   }
 
-  // Real-world Haversine distance in meters
   function haversineMeters(lat1, lng1, lat2, lng2) {
     const R = 6371000;
     const toRad = (d) => (d * Math.PI) / 180;
@@ -92,6 +94,23 @@
       Math.sin(dLat / 2) ** 2 +
       Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
     return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  // Compass bearing (0 = North, 90 = East, 180 = South, 270 = West)
+  function computeBearing(lat1, lng1, lat2, lng2) {
+    const toRad = (d) => (d * Math.PI) / 180;
+    const toDeg = (r) => (r * 180) / Math.PI;
+    const dLng = toRad(lng2 - lng1);
+    const y = Math.sin(dLng) * Math.cos(toRad(lat2));
+    const x =
+      Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) -
+      Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLng);
+    return (toDeg(Math.atan2(y, x)) + 360) % 360;
+  }
+
+  function lerpAngle(cur, target, alpha) {
+    let diff = ((target - cur + 540) % 360) - 180;
+    return (cur + diff * alpha + 360) % 360;
   }
 
   function formatTime(sec) {
@@ -130,7 +149,6 @@
     state.totalShortcuts = shortcutCount;
   }
 
-  // Dijkstra shortest path with personality weights for AI rivals
   function computeAiPath(startId, goalId, profile) {
     const dist = {};
     const prev = {};
@@ -154,7 +172,6 @@
         let mult = 1.0;
         if (edge.type === 'shortcut') mult = profile.shortcutPref;
         else if (edge.type === 'main') mult = profile.mainPref;
-        // Small random jitter so every race feels fresh
         const weight = (edge.dist / edge.speedMult) * mult * (0.94 + Math.random() * 0.14);
         if (dist[u] + weight < dist[edge.to]) {
           dist[edge.to] = dist[u] + weight;
@@ -172,34 +189,174 @@
     return path;
   }
 
-  function initMap() {
-    state.map = L.map('map', {
-      zoomControl: false,
-      attributionControl: true
-    }).setView([37.5822, 126.9840], 16);
+  function buildRoutesGeoJson() {
+    if (!state.course) return { type: 'FeatureCollection', features: [] };
+    const features = state.course.edges.map((e, i) => {
+      const a = state.course.nodes[e.from];
+      const b = state.course.nodes[e.to];
+      const key = `edge_${i}`;
+      const discovered = e.type === 'shortcut' && state.discoveredShortcuts.has(key);
+      return {
+        type: 'Feature',
+        properties: {
+          key,
+          roadType: e.type,
+          discovered: discovered ? 1 : 0
+        },
+        geometry: {
+          type: 'LineString',
+          coordinates: [
+            [a.lng, a.lat],
+            [b.lng, b.lat]
+          ]
+        }
+      };
+    });
+    return { type: 'FeatureCollection', features };
+  }
 
-    // Official OpenStreetMap real Seoul street & alley tiles (Korean labels, zero API key required)
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(state.map);
+  function refreshRouteSource() {
+    if (!state.mapReady || !state.map) return;
+    const src = state.map.getSource('seoul-routes');
+    if (src) src.setData(buildRoutesGeoJson());
+  }
+
+  function applyViewMode(mode) {
+    state.viewMode = mode;
+    document.querySelectorAll('#view-mode-bar [data-vmode]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-vmode') === mode);
+    });
+    if (!state.mapReady || !state.map) return;
+
+    const showSat = mode === 'sat3d' || mode === 'sat2d';
+    state.map.setLayoutProperty('layer-esri-sat', 'visibility', showSat ? 'visible' : 'none');
+    state.map.setLayoutProperty('layer-esri-labels', 'visibility', showSat ? 'visible' : 'none');
+    state.map.setLayoutProperty('layer-osm', 'visibility', mode === 'osm' ? 'visible' : 'none');
+
+    if (mode === 'sat3d') {
+      state.map.easeTo({ pitch: 58, zoom: 17.4, bearing: state.currentBearing, duration: 550 });
+    } else if (mode === 'sat2d') {
+      state.map.easeTo({ pitch: 0, zoom: 16.4, bearing: 0, duration: 500 });
+    } else {
+      state.map.easeTo({ pitch: 0, zoom: 16.0, bearing: 0, duration: 500 });
+    }
+  }
+
+  function initMap() {
+    const startCourse = window.SEOUL_COURSES[0];
+    state.map = new maplibregl.Map({
+      container: 'map',
+      center: [startCourse.center[1], startCourse.center[0]],
+      zoom: 17.2,
+      pitch: 58,
+      bearing: 0,
+      maxPitch: 68,
+      antialias: true,
+      style: {
+        version: 8,
+        sources: {
+          'esri-sat': {
+            type: 'raster',
+            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+            tileSize: 256,
+            maxzoom: 19,
+            attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
+          },
+          'esri-labels': {
+            type: 'raster',
+            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}'],
+            tileSize: 256,
+            maxzoom: 19
+          },
+          'osm-map': {
+            type: 'raster',
+            tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+            tileSize: 256,
+            maxzoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+          },
+          'seoul-routes': {
+            type: 'geojson',
+            data: { type: 'FeatureCollection', features: [] }
+          }
+        },
+        layers: [
+          { id: 'layer-esri-sat', type: 'raster', source: 'esri-sat', layout: { visibility: 'visible' } },
+          { id: 'layer-esri-labels', type: 'raster', source: 'esri-labels', layout: { visibility: 'visible' } },
+          { id: 'layer-osm', type: 'raster', source: 'osm-map', layout: { visibility: 'none' } },
+          // Neon Main Roads
+          {
+            id: 'route-main',
+            type: 'line',
+            source: 'seoul-routes',
+            filter: ['==', ['get', 'roadType'], 'main'],
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: { 'line-color': '#38bdf8', 'line-width': 7, 'line-opacity': 0.55 }
+          },
+          // Neighborhood Alleys
+          {
+            id: 'route-alley',
+            type: 'line',
+            source: 'seoul-routes',
+            filter: ['==', ['get', 'roadType'], 'alley'],
+            layout: { 'line-cap': 'round', 'line-join': 'round' },
+            paint: { 'line-color': '#fde047', 'line-width': 5.5, 'line-opacity': 0.78 }
+          },
+          // Hidden Secret Shortcuts (subtle dotted)
+          {
+            id: 'route-shortcut-hidden',
+            type: 'line',
+            source: 'seoul-routes',
+            filter: ['all', ['==', ['get', 'roadType'], 'shortcut'], ['==', ['get', 'discovered'], 0]],
+            layout: { 'line-cap': 'round' },
+            paint: { 'line-color': '#fb923c', 'line-width': 4, 'line-opacity': 0.45, 'line-dasharray': [2, 2.5] }
+          },
+          // Discovered Secret Shortcuts (bright glowing orange-rose)
+          {
+            id: 'route-shortcut-found',
+            type: 'line',
+            source: 'seoul-routes',
+            filter: ['all', ['==', ['get', 'roadType'], 'shortcut'], ['==', ['get', 'discovered'], 1]],
+            layout: { 'line-cap': 'round' },
+            paint: { 'line-color': '#f97316', 'line-width': 7.5, 'line-opacity': 0.96, 'line-dasharray': [2.5, 1.5] }
+          }
+        ]
+      }
+    });
+
+    state.map.on('load', () => {
+      state.mapReady = true;
+      loadCourse(state.courseIdx);
+      applyViewMode(state.viewMode);
+    });
 
     state.map.on('dragstart', () => {
       state.followPlayer = false;
     });
   }
 
-  function clearMapLayers() {
-    state.edgeLayers.forEach((o) => state.map.removeLayer(o.line));
-    state.edgeLayers = [];
-    state.choiceMarkers.forEach((m) => state.map.removeLayer(m));
+  function clearMarkers() {
+    state.choiceMarkers.forEach((m) => m.remove());
     state.choiceMarkers = [];
-    state.landmarkMarkers.forEach((m) => state.map.removeLayer(m));
+    state.landmarkMarkers.forEach((m) => m.remove());
     state.landmarkMarkers = [];
     state.racers.forEach((r) => {
-      if (r.marker) state.map.removeLayer(r.marker);
+      if (r.marker) r.marker.remove();
     });
     state.racers = [];
+  }
+
+  function createHtmlMarker(lng, lat, html, onClick = null) {
+    const el = document.createElement('div');
+    el.innerHTML = html;
+    const node = el.firstElementChild;
+    if (onClick) {
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onClick();
+      });
+    }
+    return new maplibregl.Marker({ element: node, anchor: 'center' }).setLngLat([lng, lat]).addTo(state.map);
   }
 
   function loadCourse(idx) {
@@ -214,67 +371,38 @@
     cancelAnimationFrame(state.rafId);
 
     buildGraph(state.course);
-    clearMapLayers();
+    clearMarkers();
 
-    state.map.setView(state.course.center, state.course.zoom);
-
-    // Draw real Seoul road/alley/shortcut graph lines on the map
-    state.course.edges.forEach((e, i) => {
-      const a = state.course.nodes[e.from];
-      const b = state.course.nodes[e.to];
-      const key = `edge_${i}`;
-      const isSc = e.type === 'shortcut';
-      const style =
-        e.type === 'main'
-          ? { color: '#3b82f6', weight: 6, opacity: 0.42 }
-          : e.type === 'alley'
-          ? { color: '#eab308', weight: 5, opacity: 0.65 }
-          : { color: '#f97316', weight: 4, opacity: 0.32, dashArray: '6, 8' };
-
-      const line = L.polyline([[a.lat, a.lng], [b.lat, b.lng]], style).addTo(state.map);
-      state.edgeLayers.push({ key, type: e.type, line, from: e.from, to: e.to });
-    });
-
-    // Draw Start & Goal Landmark Pins
     const sNode = state.course.nodes[state.course.startNode];
     const gNode = state.course.nodes[state.course.goalNode];
+    state.targetBearing = computeBearing(sNode.lat, sNode.lng, gNode.lat, gNode.lng);
+    state.currentBearing = state.viewMode === 'sat3d' ? state.targetBearing : 0;
 
-    const startPin = L.marker([sNode.lat, sNode.lng], {
-      interactive: false,
-      icon: L.divIcon({
-        className: '',
-        html: `<div class="landmark-pin landmark-start">🚩 출발 · ${sNode.name}</div>`,
-        iconSize: [0, 0],
-        iconAnchor: [60, 34]
-      })
-    }).addTo(state.map);
+    if (state.mapReady) {
+      refreshRouteSource();
+      state.map.jumpTo({
+        center: [sNode.lng, sNode.lat],
+        zoom: state.viewMode === 'sat3d' ? 17.4 : 16.2,
+        pitch: state.viewMode === 'sat3d' ? 58 : 0,
+        bearing: state.currentBearing
+      });
+    }
 
-    const goalPin = L.marker([gNode.lat, gNode.lng], {
-      interactive: false,
-      icon: L.divIcon({
-        className: '',
-        html: `<div class="landmark-pin landmark-goal">🏁 목표 · ${gNode.name}</div>`,
-        iconSize: [0, 0],
-        iconAnchor: [65, 34]
-      })
-    }).addTo(state.map);
+    // Start & Goal Landmarks
+    state.landmarkMarkers.push(
+      createHtmlMarker(sNode.lng, sNode.lat, `<div class="landmark-pin landmark-start" style="margin-bottom:46px">🚩 출발 · ${sNode.name}</div>`),
+      createHtmlMarker(gNode.lng, gNode.lat, `<div class="landmark-pin landmark-goal" style="margin-bottom:46px">🏁 목표 · ${gNode.name}</div>`)
+    );
 
-    state.landmarkMarkers.push(startPin, goalPin);
-
-    // Spawn Player + 3 AI Rivals at Start Node
-    const makeRacerMarker = (r) =>
-      L.marker([r.lat, r.lng], {
-        zIndexOffset: r.isPlayer ? 1000 : 500,
-        interactive: false,
-        icon: L.divIcon({
-          className: '',
-          html: `<div class="racer-pin">
-            <div class="racer-avatar" id="avatar-${r.id}" style="background:${r.color}">${r.emoji}</div>
-            <div class="racer-tag">${r.name}</div>
-          </div>`,
-          iconSize: [0, 0]
-        })
-      }).addTo(state.map);
+    const makeRacer = (r) =>
+      createHtmlMarker(
+        r.lng,
+        r.lat,
+        `<div class="racer-pin">
+          <div class="racer-avatar" id="avatar-${r.id}" style="background:${r.color}">${r.emoji}</div>
+          <div class="racer-tag">${r.name}</div>
+        </div>`
+      );
 
     const player = {
       id: 'player',
@@ -282,7 +410,7 @@
       emoji: '🏃',
       color: '#2563eb',
       isPlayer: true,
-      baseSpeed: 42, // meters/sec in game time
+      baseSpeed: 42,
       currentNode: state.course.startNode,
       targetEdge: null,
       progress: 0,
@@ -292,7 +420,7 @@
       shortcutsUsed: 0,
       finishTime: null
     };
-    player.marker = makeRacerMarker(player);
+    player.marker = makeRacer(player);
     state.racers.push(player);
 
     AI_PROFILES.forEach((prof, i) => {
@@ -313,11 +441,10 @@
         shortcutsUsed: 0,
         finishTime: null
       };
-      ai.marker = makeRacerMarker(ai);
+      ai.marker = makeRacer(ai);
       state.racers.push(ai);
     });
 
-    // Update HUD titles
     document.getElementById('hud-course-name').textContent = state.course.name;
     document.getElementById('hud-district').textContent = state.course.district;
     document.getElementById('hud-timer').textContent = '00:00.0';
@@ -333,16 +460,13 @@
       if (e.type === 'shortcut' && !state.discoveredShortcuts.has(e.key)) {
         state.discoveredShortcuts.add(e.key);
         newlyFound = e;
-        const layerObj = state.edgeLayers.find((l) => l.key === e.key);
-        if (layerObj) {
-          layerObj.line.setStyle({ color: '#f97316', weight: 6, opacity: 0.95, dashArray: '10, 6' });
-        }
       }
     });
     if (newlyFound) {
+      refreshRouteSource();
       playTone(880, 0.14, 'triangle', 0.1);
       setTimeout(() => playTone(1174, 0.16, 'triangle', 0.1), 90);
-      showToast(`⚡ 비밀 지름길 발견! ${newlyFound.label} (${newlyFound.dist}m)`);
+      showToast(`비밀 지름길 발견! ${newlyFound.label} (${newlyFound.dist}m)`);
     }
   }
 
@@ -351,20 +475,17 @@
     if (!player || player.targetEdge || player.finishTime !== null) return [];
     const edges = state.adj[player.currentNode] || [];
     const goal = state.course.nodes[state.course.goalNode];
-    // Sort choices so closer-to-goal / shortcuts appear first as [1], [2]...
     return [...edges].sort((a, b) => {
       if (a.to === state.course.goalNode) return -1;
       if (b.to === state.course.goalNode) return 1;
       const na = state.course.nodes[a.to];
       const nb = state.course.nodes[b.to];
-      const da = haversineMeters(na.lat, na.lng, goal.lat, goal.lng);
-      const db = haversineMeters(nb.lat, nb.lng, goal.lat, goal.lng);
-      return da - db;
+      return haversineMeters(na.lat, na.lng, goal.lat, goal.lng) - haversineMeters(nb.lat, nb.lng, goal.lat, goal.lng);
     });
   }
 
   function clearChoicePins() {
-    state.choiceMarkers.forEach((m) => state.map.removeLayer(m));
+    state.choiceMarkers.forEach((m) => m.remove());
     state.choiceMarkers = [];
     const bot = document.getElementById('bottom-choices');
     if (bot) bot.innerHTML = '';
@@ -383,23 +504,19 @@
       const pillClass = isGoal ? 'goal' : isSc ? 'shortcut' : '';
       const shortName = targetNode.name.replace(' (GOAL)', '');
 
-      const marker = L.marker([targetNode.lat, targetNode.lng], {
-        zIndexOffset: 900,
-        icon: L.divIcon({
-          className: '',
-          html: `<div class="choice-pin">
-            <div class="choice-pill ${pillClass}">
-              <span>[${idx + 1}]</span>
-              <span>${isSc ? '⚡ ' : isGoal ? '🏁 ' : ''}${shortName}</span>
-              <span class="opacity-85">${edge.dist}m</span>
-            </div>
-          </div>`,
-          iconSize: [0, 0]
-        })
-      }).addTo(state.map);
-
-      marker.on('click', () => choosePlayerEdge(edge));
-      state.choiceMarkers.push(marker);
+      const m = createHtmlMarker(
+        targetNode.lng,
+        targetNode.lat,
+        `<div class="choice-pin">
+          <div class="choice-pill ${pillClass}">
+            <span>[${idx + 1}]</span>
+            <span>${isSc ? '⚡ ' : isGoal ? '🏁 ' : ''}${shortName}</span>
+            <span class="opacity-85">${edge.dist}m</span>
+          </div>
+        </div>`,
+        () => choosePlayerEdge(edge)
+      );
+      state.choiceMarkers.push(m);
 
       if (bot) {
         const btn = document.createElement('button');
@@ -409,7 +526,7 @@
             ? 'bg-emerald-600 hover:bg-emerald-500 border-emerald-300'
             : isSc
             ? 'bg-gradient-to-r from-orange-500 to-rose-600 hover:from-orange-400 hover:to-rose-500 border-amber-300'
-            : 'bg-slate-800/95 hover:bg-blue-600 border-slate-600'
+            : 'bg-slate-900/95 hover:bg-blue-600 border-slate-600'
         }`;
         btn.innerHTML = `<span class="font-mono-num px-1.5 py-0.5 rounded bg-black/30 text-[10px]">${idx + 1}</span>
           <span>${isSc ? '⚡ ' : isGoal ? '🏁 ' : ''}${shortName}</span>
@@ -438,16 +555,26 @@
       playTone(440, 0.06, 'sine', 0.05);
     }
 
+    const fromNode = state.course.nodes[player.currentNode];
+    const toNode = state.course.nodes[edge.to];
+    state.targetBearing = computeBearing(fromNode.lat, fromNode.lng, toNode.lat, toNode.lng);
+
     player.targetEdge = edge;
     player.progress = 0;
     clearChoicePins();
   }
 
-  // Pick branch closest to WASD/Arrow compass vector
-  function chooseByDirection(dLat, dLng) {
+  // Screen-relative WASD/Arrows steering (automatically accounts for 3D camera bearing!)
+  function chooseByDirection(screenUp, screenRight) {
     const player = state.racers[0];
     const choices = getPlayerChoices();
     if (!player || choices.length === 0) return;
+
+    const bearingRad = ((state.viewMode === 'sat3d' ? state.currentBearing : 0) * Math.PI) / 180;
+    // Rotate screen vector into world (North=dLat, East=dLng)
+    const dLat = screenUp * Math.cos(bearingRad) - screenRight * Math.sin(bearingRad);
+    const dLng = screenUp * Math.sin(bearingRad) + screenRight * Math.cos(bearingRad);
+
     const cur = state.course.nodes[player.currentNode];
     let bestEdge = null;
     let bestDot = -Infinity;
@@ -463,9 +590,7 @@
         bestEdge = edge;
       }
     });
-    if (bestEdge && bestDot > 0.25) {
-      choosePlayerEdge(bestEdge);
-    }
+    if (bestEdge && bestDot > 0.25) choosePlayerEdge(bestEdge);
   }
 
   function updateHud() {
@@ -583,7 +708,6 @@
 
     const player = state.racers[0];
 
-    // Stamina regen / boost drain
     const isBoostActive = state.boosting && player.targetEdge && player.stamina > 2;
     if (isBoostActive) {
       player.stamina = Math.max(0, player.stamina - 36 * dt);
@@ -592,11 +716,9 @@
     }
     document.getElementById('avatar-player')?.classList.toggle('boosting', isBoostActive);
 
-    // Update all racers
     state.racers.forEach((r) => {
       if (r.finishTime !== null) return;
 
-      // AI auto-assign next edge
       if (!r.isPlayer && !r.targetEdge) {
         if (r.aiStep < r.aiPath.length) {
           r.targetEdge = r.aiPath[r.aiStep++];
@@ -629,7 +751,6 @@
           document.getElementById('hud-current-loc').textContent = `현재 위치: ${toNode.name}`;
           revealAdjacentShortcuts(r.currentNode);
 
-          // Occasional neighborhood alley bonus (+20 stamina)
           if (r.currentNode !== state.course.goalNode && Math.random() < 0.28) {
             r.stamina = Math.min(100, r.stamina + 22);
             showToast('🥤 동네 편의점 발견! 스태미나 +22% 회복!');
@@ -651,11 +772,21 @@
         r.lng = fromNode.lng + (toNode.lng - fromNode.lng) * r.progress;
       }
 
-      r.marker.setLatLng([r.lat, r.lng]);
+      r.marker.setLngLat([r.lng, r.lat]);
     });
 
-    if (state.followPlayer && player) {
-      state.map.panTo([player.lat, player.lng], { animate: false });
+    // Smooth 3D Chase Camera following Player & rotating toward running direction
+    if (state.followPlayer && player && state.mapReady) {
+      if (state.viewMode === 'sat3d') {
+        state.currentBearing = lerpAngle(state.currentBearing, state.targetBearing, Math.min(1, dt * 3.2));
+        state.map.jumpTo({
+          center: [player.lng, player.lat],
+          bearing: state.currentBearing,
+          pitch: 58
+        });
+      } else {
+        state.map.setCenter([player.lng, player.lat]);
+      }
     }
 
     updateHud();
@@ -729,6 +860,12 @@
   function bindEvents() {
     document.getElementById('btn-start-race')?.addEventListener('click', startCountdownAndRace);
 
+    document.querySelectorAll('#view-mode-bar [data-vmode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyViewMode(btn.getAttribute('data-vmode'));
+      });
+    });
+
     document.getElementById('btn-open-lobby')?.addEventListener('click', () => {
       state.running = false;
       cancelAnimationFrame(state.rafId);
@@ -746,8 +883,8 @@
     document.getElementById('btn-center-me')?.addEventListener('click', () => {
       state.followPlayer = true;
       const p = state.racers[0];
-      if (p) state.map.panTo([p.lat, p.lng]);
-      showToast('내 위치 자동 추적 ON');
+      if (p && state.mapReady) state.map.easeTo({ center: [p.lng, p.lat], duration: 300 });
+      showToast('내 위치 3D 카메라 추적 ON');
     });
 
     document.getElementById('btn-sound')?.addEventListener('click', () => {
@@ -757,7 +894,6 @@
       if (window.lucide) window.lucide.createIcons();
     });
 
-    // Boost button (pointer hold + touch)
     const boostBtn = document.getElementById('btn-boost');
     const setBoost = (on) => {
       state.boosting = on;
@@ -766,7 +902,6 @@
     boostBtn?.addEventListener('pointerdown', () => setBoost(true));
     window.addEventListener('pointerup', () => setBoost(false));
 
-    // Keyboard controls: 1~4 branch select, WASD / Arrows compass select, Space boost
     window.addEventListener('keydown', (e) => {
       if (!state.running) return;
       if (e.code === 'Space') {
@@ -793,7 +928,6 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initMap();
-    loadCourse(0);
     renderLobbyCourses();
     bindEvents();
     if (window.lucide) window.lucide.createIcons();
