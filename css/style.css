@@ -199,6 +199,26 @@ select:focus-visible {
   border-color: rgba(16, 185, 129, 0.45);
 }
 
+.ai-mode-notice {
+  padding: 6px 12px;
+  background: rgba(28, 73, 255, 0.14);
+  border-bottom: 1px solid var(--dark-border);
+  color: #bfdbfe;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.field-select {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
 /* Vault Tabs & SRS Flashcard */
 .vault-tabs {
   display: flex;

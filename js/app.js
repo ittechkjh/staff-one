@@ -123,6 +123,10 @@
   const initialProfileId = safeStorage.get('speaklive_active_profile', 'default');
   const initialProgress = loadDailyAndStreak(initialProfileId);
 
+  const ALLOWED_GEMINI_MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+  const savedGeminiModel = safeStorage.get('speaklive_gemini_model', 'gemini-4-hydrogen');
+  const initialGeminiModel = ALLOWED_GEMINI_MODELS.includes(savedGeminiModel) ? savedGeminiModel : 'gemini-4-hydrogen';
+
   const state = {
     profileId: initialProfileId,
     level: 'elementary',
@@ -154,6 +158,7 @@
     sessionWeaknesses: {},
     currentMissions: [],
     geminiApiKey: safeStorage.get('speaklive_gemini_key', ''),
+    geminiModel: initialGeminiModel,
     dailySentences: initialProgress.daily,
     streakDays: initialProgress.streak,
     weeklySentences: initialProgress.weekly,
@@ -494,6 +499,17 @@
   const settingsModal = $('settingsModal');
   const vaultModal = $('vaultModal');
   const geminiKeyInput = $('geminiKeyInput');
+  const geminiModelSelect = $('geminiModelSelect');
+  const aiModeNotice = $('aiModeNotice');
+
+  function updateAiModeNotice() {
+    if (!aiModeNotice) return;
+    if (state.geminiApiKey) {
+      aiModeNotice.textContent = `🤖 Gemini AI 프리토킹 활성화 (${state.geminiModel}) — 질문·자유 대화 실시간 응답`;
+    } else {
+      aiModeNotice.textContent = '💡 API 키 미설정: 고정 대본 모드로 진행 중 (⚙️ 설정에서 Gemini 키 입력 시 질문·자유응답 활성화)';
+    }
+  }
 
   // ==================== HELPERS ====================
   function getCurrentLevelObj() {
@@ -836,6 +852,7 @@
     classroomView.classList.remove('hidden');
     reportModal.classList.add('hidden');
     syncModeButtonsUI();
+    updateAiModeNotice();
 
     startWebcam();
     clearInterval(state.timerInterval);
@@ -1262,6 +1279,7 @@
         state.lastTutorKo = typeof aiReply.ko === 'string' ? aiReply.ko.trim() : '';
         updateSubtitles();
         appendChatMessage('tutor', state.lastTutorEn, state.lastTutorKo);
+        state.conversationHistory.push({ role: 'tutor', text: state.lastTutorEn });
         renderHints(aiReply.hints || []);
         speakEnglish(state.lastTutorEn);
         state.isProcessingTurn = false;
@@ -1291,24 +1309,56 @@
     const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
     try {
       const lvl = getCurrentLevelObj();
-      const prompt = `You are ${getCurrentTutor().name}, a friendly US native English video tutor for a Korean ${lvl.label} student practicing "${topic.enTitle}". Feedback strictness: ${state.feedbackStrength}.
-Student just said: "${userText}"
-Reply strictly in raw JSON (no markdown fences) with keys: "en" (1-2 natural US English sentences at ${lvl.label} level), "ko" (Korean translation), "hints" (array of 2 objects with "en" and "ko" for student's next reply).`;
+      const model = ALLOWED_GEMINI_MODELS.includes(state.geminiModel) ? state.geminiModel : 'gemini-4-hydrogen';
+      const recentHistory = state.conversationHistory
+        .slice(-10)
+        .map((m) => `${m.role === 'tutor' ? 'Tutor' : 'Student'}: ${m.text}`)
+        .join('\n');
+
+      const prompt = `You are ${getCurrentTutor().name}, a friendly US native English video tutor for a Korean ${lvl.label} student practicing "${topic.enTitle}"${state.reverseRoleplay ? ' (Reverse Roleplay: the student leads as staff/guide/interviewer and you act as the customer/guest)' : ''}.
+Feedback strictness: ${state.feedbackStrength}.
+
+Recent conversation history:
+${recentHistory || '(Start of conversation)'}
+
+Latest student message: "${userText}"
+
+CRITICAL INSTRUCTION:
+- If the student asks a question or asks back, you MUST first answer their question directly and accurately, and then naturally continue the conversation in the current roleplay context.
+- Keep your reply natural, encouraging, and appropriate for ${lvl.label} US English (1-3 sentences).
+
+Reply strictly in raw JSON (no markdown fences) with keys:
+- "en": your English reply
+- "ko": natural Korean translation of your reply
+- "hints": array of 2 objects with "en" and "ko" suggesting the student's next reply.`;
 
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: controller ? controller.signal : undefined,
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json' }
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.6,
+              maxOutputTokens: 512
+            }
           })
         }
       );
       if (!res.ok) {
-        showMotivationToast('⚠️ Gemini 응답 오류 — 기본 미국 원어민 튜터로 이어갑니다');
+        let shortErr = res.statusText || '요청 실패';
+        try {
+          const errJson = await res.json();
+          if (errJson?.error?.message) {
+            shortErr = String(errJson.error.message).slice(0, 60);
+          }
+        } catch {
+          // ignore JSON parse error on error body
+        }
+        showMotivationToast(`⚠️ Gemini 오류 (HTTP ${res.status}): ${shortErr}`);
         return null;
       }
       const data = await res.json();
@@ -1318,7 +1368,7 @@ Reply strictly in raw JSON (no markdown fences) with keys: "en" (1-2 natural US 
       return JSON.parse(cleaned);
     } catch (err) {
       const msg = err && err.name === 'AbortError'
-        ? '⏱️ Gemini 응답 시간 초과 — 기본 튜터로 자동 전환했어요'
+        ? '⏱️ Gemini 응답 시간 초과 (12초) — 기본 튜터로 자동 전환했어요'
         : '⚠️ Gemini 연결 실패 — 기본 튜터로 자동 전환했어요';
       showMotivationToast(msg);
       return null;
@@ -1767,20 +1817,27 @@ Reply strictly in raw JSON (no markdown fences) with keys: "en" (1-2 natural US 
   // Settings Modal
   $('btnOpenSettings').addEventListener('click', () => {
     geminiKeyInput.value = state.geminiApiKey;
+    if (geminiModelSelect) geminiModelSelect.value = state.geminiModel;
     settingsModal.classList.remove('hidden');
   });
   $('btnCloseSettings').addEventListener('click', () => settingsModal.classList.add('hidden'));
   $('btnSaveSettings').addEventListener('click', () => {
     state.geminiApiKey = geminiKeyInput.value.trim();
+    if (geminiModelSelect && ALLOWED_GEMINI_MODELS.includes(geminiModelSelect.value)) {
+      state.geminiModel = geminiModelSelect.value;
+    }
     safeStorage.set('speaklive_gemini_key', state.geminiApiKey);
+    safeStorage.set('speaklive_gemini_model', state.geminiModel);
+    updateAiModeNotice();
     settingsModal.classList.add('hidden');
-    showMotivationToast('⚙️ 설정이 저장되었습니다.');
+    showMotivationToast(`⚙️ 설정 저장 완료 (모델: ${state.geminiModel})`);
   });
   $('btnClearKey').addEventListener('click', () => {
     state.geminiApiKey = '';
     geminiKeyInput.value = '';
     safeStorage.remove('speaklive_gemini_key');
-    showMotivationToast('⚙️ API 키가 초기화되었습니다.');
+    updateAiModeNotice();
+    showMotivationToast('⚙️ API 키가 초기화되었습니다 (고정 대본 모드).');
   });
 
   // Backdrop click & ESC key to close all modals (including reportModal)
