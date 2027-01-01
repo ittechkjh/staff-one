@@ -216,13 +216,14 @@
 
     const tutor = getCurrentTutor();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = tutor.lang;
+    utter.lang = 'en-US';
     utter.rate = state.speechRate;
     utter.pitch = tutor.pitch;
 
     const voices = window.speechSynthesis.getVoices();
-    const preferred = voices.find((v) => v.lang.startsWith(tutor.lang) && /Google|Samantha|Daniel|Zira|Aria|Natural/i.test(v.name))
-      || voices.find((v) => v.lang.startsWith(tutor.lang))
+    const preferred = voices.find((v) => v.lang === 'en-US' && /Google US English|Samantha|Aria|Jenny|Zira|Natural/i.test(v.name))
+      || voices.find((v) => v.lang === 'en-US')
+      || voices.find((v) => v.lang.startsWith('en-US'))
       || voices.find((v) => v.lang.startsWith('en'));
     if (preferred) utter.voice = preferred;
 
