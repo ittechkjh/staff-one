@@ -58,6 +58,16 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
+  function getWeekKey() {
+    const d = new Date();
+    const utc = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dayNum = utc.getUTCDay() || 7;
+    utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((utc - yearStart) / 86400000) + 1) / 7);
+    return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+  }
+
   function getProfilePrefix(profileId) {
     return `speaklive_${profileId || 'default'}_`;
   }
@@ -83,10 +93,14 @@
   function loadDailyAndStreak(profileId) {
     const p = getProfilePrefix(profileId);
     const today = getTodayKey();
+    const thisWeek = getWeekKey();
     const lastDay = safeStorage.get(`${p}last_day`, profileId === 'default' ? safeStorage.get('speaklive_last_day', '') : '');
+    const lastWeek = safeStorage.get(`${p}last_week`, '');
     let daily = safeStorage.getNumber(`${p}daily_sentences`, profileId === 'default' ? safeStorage.getNumber('speaklive_daily_sentences', 0) : 0);
     let streak = Math.max(1, safeStorage.getNumber(`${p}streak_days`, profileId === 'default' ? safeStorage.getNumber('speaklive_streak_days', 1) : 1));
-    const weekly = safeStorage.getNumber(`${p}weekly_sentences`, profileId === 'default' ? safeStorage.getNumber('speaklive_weekly_sentences', 0) : 0);
+    let weekly = safeStorage.getNumber(`${p}weekly_sentences`, profileId === 'default' ? safeStorage.getNumber('speaklive_weekly_sentences', 0) : 0);
+    const savedStrength = safeStorage.get(`${p}feedback_strength`, 'balanced');
+    const feedbackStrength = ['soft', 'balanced', 'strict'].includes(savedStrength) ? savedStrength : 'balanced';
 
     if (lastDay && lastDay !== today) {
       const prev = new Date(lastDay);
@@ -97,8 +111,13 @@
       safeStorage.set(`${p}daily_sentences`, 0);
       safeStorage.set(`${p}streak_days`, streak);
     }
+    if (lastWeek && lastWeek !== thisWeek) {
+      weekly = 0;
+      safeStorage.set(`${p}weekly_sentences`, 0);
+    }
     safeStorage.set(`${p}last_day`, today);
-    return { daily, streak, weekly };
+    safeStorage.set(`${p}last_week`, thisWeek);
+    return { daily, streak, weekly, feedbackStrength };
   }
 
   const initialProfileId = safeStorage.get('speaklive_active_profile', 'default');
@@ -123,7 +142,7 @@
     subtitlesOn: true,
     koreanOn: true,
     hintsOn: true,
-    feedbackStrength: 'balanced',
+    feedbackStrength: initialProgress.feedbackStrength,
     speechRate: 0.85,
     lastTutorEn: '',
     lastTutorKo: '',
@@ -191,7 +210,11 @@
     state.dailySentences = prog.daily;
     state.streakDays = prog.streak;
     state.weeklySentences = prog.weekly;
+    state.feedbackStrength = prog.feedbackStrength;
     state.savedVault = loadSafeVault(state.profileId);
+
+    const fbSel = $('feedbackStrengthSelect');
+    if (fbSel) fbSel.value = state.feedbackStrength;
 
     if (state.profileId === 'elem') state.level = 'elementary';
     else if (state.profileId === 'mid') state.level = 'middle';
@@ -380,7 +403,10 @@
       const row = document.createElement('div');
       row.className = 'rep-exp-item';
 
-      const textWrap = document.createElement('div');
+      const textBtn = document.createElement('button');
+      textBtn.type = 'button';
+      textBtn.className = 'rep-exp-text-btn';
+      textBtn.setAttribute('aria-label', `${item.en} 발음 듣기`);
       const strong = document.createElement('strong');
       strong.textContent = item.en;
       const span = document.createElement('span');
@@ -388,8 +414,9 @@
         ? ' · 🔔 오늘 복습'
         : ` · ${item.intervalDays}일 주기`;
       span.textContent = `${item.ko}${dueTxt}`;
-      textWrap.appendChild(strong);
-      textWrap.appendChild(span);
+      textBtn.appendChild(strong);
+      textBtn.appendChild(span);
+      textBtn.addEventListener('click', () => speakEnglish(item.en, true));
 
       const actionWrap = document.createElement('div');
       actionWrap.style.display = 'flex';
@@ -400,28 +427,23 @@
       listenBtn.type = 'button';
       listenBtn.className = 'btn-ghost-sm';
       listenBtn.textContent = '🔊';
+      listenBtn.setAttribute('aria-label', '다시 듣기');
       listenBtn.title = '다시 듣기';
-      listenBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        speakEnglish(item.en, true);
-      });
+      listenBtn.addEventListener('click', () => speakEnglish(item.en, true));
 
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.className = 'btn-ghost-sm';
       delBtn.textContent = '🗑️';
+      delBtn.setAttribute('aria-label', '표현 삭제');
       delBtn.title = '삭제';
-      delBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        removeExpressionFromVault(idx);
-      });
+      delBtn.addEventListener('click', () => removeExpressionFromVault(idx));
 
       actionWrap.appendChild(listenBtn);
       actionWrap.appendChild(delBtn);
 
-      row.appendChild(textWrap);
+      row.appendChild(textBtn);
       row.appendChild(actionWrap);
-      row.addEventListener('click', () => speakEnglish(item.en, true));
       list.appendChild(row);
     });
   }
@@ -1008,29 +1030,43 @@
   }
 
   async function tryGeminiTutorReply(userText, topic) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
     try {
       const lvl = getCurrentLevelObj();
-      const prompt = `You are ${getCurrentTutor().name}, a friendly US native English video tutor for a Korean ${lvl.label} student practicing "${topic.enTitle}".
+      const prompt = `You are ${getCurrentTutor().name}, a friendly US native English video tutor for a Korean ${lvl.label} student practicing "${topic.enTitle}". Feedback strictness: ${state.feedbackStrength}.
 Student just said: "${userText}"
-Reply strictly in JSON with keys: "en" (1-2 natural US English sentences at ${lvl.label} level), "ko" (Korean translation), "hints" (array of 2 objects with "en" and "ko" for student's next reply).`;
+Reply strictly in raw JSON (no markdown fences) with keys: "en" (1-2 natural US English sentences at ${lvl.label} level), "ko" (Korean translation), "hints" (array of 2 objects with "en" and "ko" for student's next reply).`;
 
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: controller ? controller.signal : undefined,
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: { responseMimeType: 'application/json' }
           })
         }
       );
-      if (!res.ok) return null;
+      if (!res.ok) {
+        showMotivationToast('⚠️ Gemini 응답 오류 — 기본 미국 원어민 튜터로 이어갑니다');
+        return null;
+      }
       const data = await res.json();
       const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      return raw ? JSON.parse(raw) : null;
-    } catch {
+      if (!raw) return null;
+      const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      return JSON.parse(cleaned);
+    } catch (err) {
+      const msg = err && err.name === 'AbortError'
+        ? '⏱️ Gemini 응답 시간 초과 — 기본 튜터로 자동 전환했어요'
+        : '⚠️ Gemini 연결 실패 — 기본 튜터로 자동 전환했어요';
+      showMotivationToast(msg);
       return null;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
   }
 
@@ -1044,11 +1080,13 @@ Reply strictly in JSON with keys: "en" (1-2 natural US English sentences at ${lv
     enDiv.textContent = enText;
     bubble.appendChild(enDiv);
 
-    if (sender === 'tutor' && koText) {
-      const koSpan = document.createElement('span');
-      koSpan.className = 'msg-ko';
-      koSpan.textContent = koText;
-      bubble.appendChild(koSpan);
+    if (sender === 'tutor') {
+      if (koText) {
+        const koSpan = document.createElement('span');
+        koSpan.className = 'msg-ko';
+        koSpan.textContent = koText;
+        bubble.appendChild(koSpan);
+      }
 
       const replay = document.createElement('button');
       replay.type = 'button';
@@ -1070,7 +1108,7 @@ Reply strictly in JSON with keys: "en" (1-2 natural US English sentences at ${lv
       saveBtn.className = 'msg-replay-btn';
       saveBtn.style.marginLeft = '6px';
       saveBtn.textContent = '⭐ 표현 저장';
-      saveBtn.addEventListener('click', () => saveExpressionToVault(enText, koText));
+      saveBtn.addEventListener('click', () => saveExpressionToVault(enText, koText || '미국 원어민 튜터 표현'));
       bubble.appendChild(saveBtn);
     }
 
@@ -1125,8 +1163,10 @@ Reply strictly in JSON with keys: "en" (1-2 natural US English sentences at ${lv
     const expBox = $('repExpressions');
     expBox.innerHTML = '';
     (topic.keyExpressions || []).forEach((exp) => {
-      const item = document.createElement('div');
+      const item = document.createElement('button');
+      item.type = 'button';
       item.className = 'rep-exp-item';
+      item.setAttribute('aria-label', `${exp.en} 발음 듣기`);
 
       const wrap = document.createElement('div');
       const strong = document.createElement('strong');
@@ -1277,6 +1317,16 @@ Reply strictly in JSON with keys: "en" (1-2 natural US English sentences at ${lv
   const btnStartCustom = $('btnStartCustomRoleplay');
   if (btnStartCustom) btnStartCustom.addEventListener('click', startCustomRoleplay);
 
+  const customScenarioInput = $('customScenarioInput');
+  if (customScenarioInput) {
+    customScenarioInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        startCustomRoleplay();
+      }
+    });
+  }
+
   const chkHF = $('chkHandsFreeLobby');
   if (chkHF) chkHF.addEventListener('change', (e) => {
     state.handsFreeMode = e.target.checked;
@@ -1324,6 +1374,7 @@ Reply strictly in JSON with keys: "en" (1-2 natural US English sentences at ${lv
     feedbackStrengthSelect.value = state.feedbackStrength;
     feedbackStrengthSelect.addEventListener('change', (e) => {
       state.feedbackStrength = e.target.value;
+      safeStorage.set(`${getProfilePrefix(state.profileId)}feedback_strength`, state.feedbackStrength);
       showMotivationToast(`✨ AI 교정 강도: ${e.target.options[e.target.selectedIndex].text}`);
     });
   }

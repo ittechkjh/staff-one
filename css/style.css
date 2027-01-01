@@ -43,6 +43,14 @@ body {
   display: none !important;
 }
 
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2.5px solid var(--speak-blue);
+  outline-offset: 2px;
+}
+
 /* ==================== TOP NAV ==================== */
 .top-nav {
   position: sticky;
@@ -1743,6 +1751,10 @@ body {
 
 .rep-expressions { display: flex; flex-direction: column; gap: 7px; }
 .rep-exp-item {
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1751,6 +1763,17 @@ body {
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 9px 12px;
+  cursor: pointer;
+}
+.rep-exp-text-btn {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  color: inherit;
   cursor: pointer;
 }
 .rep-exp-item strong { display: block; font-size: 13px; }
@@ -1803,7 +1826,7 @@ body {
   .nav-inner { padding: 10px 14px; }
   .brand-pill { display: none; }
   .brand-name { font-size: 17px; }
-  .profile-select { font-size: 11px; padding: 5px 7px; max-width: 106px; }
+  .profile-select { font-size: 12px; padding: 6px 9px; max-width: 124px; }
   .streak-pill { display: none; }
 
   .lobby-main { padding: 16px 14px 136px; }

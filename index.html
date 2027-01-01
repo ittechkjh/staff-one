@@ -4,10 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SpeakLive | 초·중·고 미국 원어민 AI 화상 영어</title>
+  <meta name="description" content="초등·중등·고등 수준별 100% 미국 영어 1:1 화상 회화. 핸즈프리·지하철 모드, 실시간 AI 표현 교정, SRS 플래시카드 복습까지 무료로 시작하세요." />
+  <meta name="theme-color" content="#1c49ff" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="SpeakLive | 초·중·고 미국 원어민 AI 화상 영어" />
+  <meta property="og:description" content="눈치 보지 않고 입이 트이는 초·중·고 맞춤 미국 원어민 AI 화상 영어. 실시간 교정과 SRS 복습을 지금 시작하세요." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231c49ff'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-size='36' font-weight='800'%3ES%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
 </head>
 <body>
   <!-- ==================== 1. SPEAK-STYLE LANDING & LEVEL SELECTOR ==================== -->
@@ -20,15 +26,15 @@
           <span class="brand-pill">미국 영어 AI 화상</span>
         </div>
         <div class="nav-right">
-          <select id="profileSelect" class="profile-select" title="가족/학습자 프로필 전환">
+          <select id="profileSelect" class="profile-select" aria-label="가족 및 학습자 프로필 전환" title="가족/학습자 프로필 전환">
             <option value="default">👤 기본 프로필</option>
             <option value="elem">🌱 초등 자녀</option>
             <option value="mid">📘 중등 학습자</option>
             <option value="adult">🎓 고등·성인</option>
           </select>
-          <button id="btnOpenVault" class="btn-ghost-sm" title="저장한 미국 영어 표현 & SRS 플래시카드">📚 표현장 <span id="vaultCountBadge">0</span></button>
+          <button id="btnOpenVault" class="btn-ghost-sm" aria-label="내 미국 영어 표현장 열기" title="저장한 미국 영어 표현 & SRS 플래시카드">📚 표현장 <span id="vaultCountBadge">0</span></button>
           <span class="streak-pill" id="dailyStreakPill">🔥 오늘 0문장</span>
-          <button id="btnOpenSettings" class="btn-ghost-sm" title="API/음성 설정">⚙️ 설정</button>
+          <button id="btnOpenSettings" class="btn-ghost-sm" aria-label="설정 열기" title="API/음성 설정">⚙️ 설정</button>
         </div>
       </div>
     </header>
@@ -117,7 +123,7 @@
         </div>
         <div class="wt-footer">
           <span id="wtStreakText">연속 학습 1일차 · 오늘 0문장 발화</span>
-          <span id="wtNextBadge">다음 배지까지 5문장!</span>
+          <span id="wtNextBadge">다음 배지(10문장)까지 10문장!</span>
         </div>
       </section>
 
@@ -126,7 +132,7 @@
         <div class="pillar-card">
           <div class="pillar-ico">🇺🇸</div>
           <h3>전 레벨 100% 미국 영어</h3>
-          <p>초·중·고 전 과정이 미국 원어민 발음(en-US)으로 제공되며, 0.75x~1.12x 속도 조절이 가능합니다.</p>
+          <p>초·중·고 전 과정이 미국 원어민 발음(en-US)으로 제공되며, 0.75x~1.08x 속도 조절이 가능합니다.</p>
         </div>
         <div class="pillar-card">
           <div class="pillar-ico">⚡</div>
@@ -382,11 +388,11 @@
         <button id="btnModeSubway" class="btn-class-chip" title="지하철·조용한 곳 무음 텍스트 연습">🚇 지하철</button>
         <label class="speed-control" title="미국 원어민 말하기 속도">
           <span>속도</span>
-          <select id="speedSelect">
+          <select id="speedSelect" aria-label="미국 원어민 말하기 속도">
             <option value="0.75">0.75x</option>
             <option value="0.85">0.85x</option>
             <option value="0.98">1.0x</option>
-            <option value="1.08">1.1x</option>
+            <option value="1.08">1.08x</option>
           </select>
         </label>
         <button id="btnToggleSub" class="btn-class-chip active">자막</button>
@@ -438,27 +444,27 @@
 
         <!-- Bottom Speak-Style Call Dock -->
         <div class="call-dock">
-          <button id="btnToggleCam" class="dock-btn" title="내 카메라 켜기/끄기">
+          <button id="btnToggleCam" class="dock-btn" aria-label="내 카메라 켜기 또는 끄기" title="내 카메라 켜기/끄기">
             <span class="dock-ico">📷</span>
             <span class="dock-txt">카메라</span>
           </button>
 
-          <button id="btnReplayTutor" class="dock-btn" title="다시 듣기">
+          <button id="btnReplayTutor" class="dock-btn" aria-label="튜터 문장 다시 듣기" title="다시 듣기">
             <span class="dock-ico">🔊</span>
             <span class="dock-txt">다시듣기</span>
           </button>
 
-          <button id="btnSpeakMic" class="dock-btn-mic" title="탭하고 영어로 말하기">
+          <button id="btnSpeakMic" class="dock-btn-mic" aria-label="영어로 말하기 음성 인식 시작" title="탭하고 영어로 말하기">
             <span class="dock-ico">🎙️</span>
             <span id="micBtnLabel" class="dock-txt">말하기</span>
           </button>
 
-          <button id="btnToggleHints" class="dock-btn active" title="추천 답변 힌트">
+          <button id="btnToggleHints" class="dock-btn active" aria-label="추천 답변 힌트 토글" title="추천 답변 힌트">
             <span class="dock-ico">💡</span>
             <span class="dock-txt">힌트</span>
           </button>
 
-          <button id="btnEndCall" class="dock-btn danger" title="수업 종료 및 리포트">
+          <button id="btnEndCall" class="dock-btn danger" aria-label="수업 종료 및 리포트 보기" title="수업 종료 및 리포트">
             <span class="dock-ico">📞</span>
             <span class="dock-txt">종료</span>
           </button>
@@ -505,11 +511,11 @@
   </div>
 
   <!-- ==================== 3. LESSON SUMMARY REPORT MODAL ==================== -->
-  <div id="reportModal" class="modal-backdrop hidden">
+  <div id="reportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
     <div class="modal-card report-card">
       <div class="report-head">
         <span class="report-trophy">🏆</span>
-        <h2>오늘의 화상 영어 리포트</h2>
+        <h2 id="reportModalTitle">오늘의 화상 영어 리포트</h2>
         <p id="reportSubtitle">초등 수준 · 자기소개와 첫인사 완료!</p>
       </div>
 
@@ -555,11 +561,11 @@
   </div>
 
   <!-- ==================== 4. SETTINGS MODAL ==================== -->
-  <div id="settingsModal" class="modal-backdrop hidden">
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="modal-card settings-card">
       <div class="modal-head-row">
-        <h3>⚙️ AI 화상 영어 설정</h3>
-        <button id="btnCloseSettings" class="btn-close-x">✕</button>
+        <h3 id="settingsModalTitle">⚙️ AI 화상 영어 설정</h3>
+        <button id="btnCloseSettings" class="btn-close-x" aria-label="설정 창 닫기">✕</button>
       </div>
       <div class="settings-body">
         <p class="settings-desc">
@@ -579,11 +585,11 @@
   </div>
 
   <!-- ==================== 5. SAVED EXPRESSIONS VAULT & SRS FLASHCARD MODAL ==================== -->
-  <div id="vaultModal" class="modal-backdrop hidden">
+  <div id="vaultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="vaultModalTitle">
     <div class="modal-card settings-card">
       <div class="modal-head-row">
-        <h3>📚 내 미국 영어 표현장 &amp; SRS 복습</h3>
-        <button id="btnCloseVault" class="btn-close-x">✕</button>
+        <h3 id="vaultModalTitle">📚 내 미국 영어 표현장 &amp; SRS 복습</h3>
+        <button id="btnCloseVault" class="btn-close-x" aria-label="표현장 창 닫기">✕</button>
       </div>
       <div class="vault-tabs">
         <button type="button" id="tabVaultList" class="vault-tab active">📋 저장 목록</button>
@@ -600,9 +606,9 @@
   </div>
 
   <!-- Milestone Toast -->
-  <div id="motivationToast" class="motivation-toast hidden"></div>
+  <div id="motivationToast" class="motivation-toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="js/curriculum.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/curriculum.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>
