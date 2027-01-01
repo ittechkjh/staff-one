@@ -134,6 +134,182 @@ body {
   color: var(--speak-blue);
 }
 
+.profile-select {
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--ink);
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.panel-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mini-dark-select {
+  background: var(--dark-card);
+  color: #e2e8f0;
+  border: 1px solid var(--dark-border);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Situation Mission Checklist */
+.mission-bar {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #0b1020;
+  border-bottom: 1px solid var(--dark-border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mission-pill {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #94a3b8;
+  border: 1px solid var(--dark-border);
+  white-space: nowrap;
+}
+
+.mission-pill.done {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+/* Vault Tabs & SRS Flashcard */
+.vault-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.vault-tab {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.vault-tab.active {
+  background: var(--speak-blue);
+  border-color: var(--speak-blue);
+  color: #fff;
+}
+
+.srs-due-pill {
+  display: inline-block;
+  margin-left: 4px;
+  background: rgba(255, 255, 255, 0.25);
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.srs-card-area {
+  text-align: center;
+}
+
+.srs-card {
+  background: var(--bg-soft);
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  padding: 22px 18px;
+  margin-bottom: 12px;
+}
+
+.srs-prompt-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--speak-blue);
+  margin-bottom: 8px;
+}
+
+.srs-ko-prompt {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+
+.srs-en-answer {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--speak-blue);
+  background: var(--speak-blue-soft);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.srs-rate-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.srs-rate-btn {
+  padding: 9px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.srs-rate-btn:hover {
+  border-color: var(--speak-blue);
+  background: var(--speak-blue-soft);
+  color: var(--speak-blue);
+}
+
+/* CAFP Weakness Box in Report */
+.weakness-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weakness-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.weakness-item.good {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+
 /* ==================== HERO (SPEAK STYLE) ==================== */
 .lobby-main {
   max-width: 1140px;
@@ -1626,8 +1802,9 @@ body {
 @media (max-width: 640px) {
   .nav-inner { padding: 10px 14px; }
   .brand-pill { display: none; }
-  .brand-name { font-size: 18px; }
-  .streak-pill { font-size: 11px; padding: 5px 9px; }
+  .brand-name { font-size: 17px; }
+  .profile-select { font-size: 11px; padding: 5px 7px; max-width: 106px; }
+  .streak-pill { display: none; }
 
   .lobby-main { padding: 16px 14px 136px; }
   .eyebrow-tag { font-size: 11.5px; padding: 5px 11px; }

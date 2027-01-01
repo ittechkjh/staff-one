@@ -58,20 +58,35 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 
-  function loadSafeVault() {
-    const raw = safeStorage.getJSON('speaklive_vault', []);
+  function getProfilePrefix(profileId) {
+    return `speaklive_${profileId || 'default'}_`;
+  }
+
+  function loadSafeVault(profileId) {
+    const p = getProfilePrefix(profileId);
+    let raw = safeStorage.getJSON(`${p}vault`, null);
+    if (raw === null && profileId === 'default') {
+      raw = safeStorage.getJSON('speaklive_vault', []);
+    }
     if (!Array.isArray(raw)) return [];
     return raw
       .filter((item) => item && typeof item.en === 'string' && item.en.trim())
-      .map((item) => ({ en: item.en.trim(), ko: typeof item.ko === 'string' ? item.ko : '' }))
-      .slice(0, 60);
+      .map((item) => ({
+        en: item.en.trim(),
+        ko: typeof item.ko === 'string' ? item.ko : '',
+        intervalDays: Number.isFinite(Number(item.intervalDays)) ? Number(item.intervalDays) : 0,
+        nextReviewAt: Number.isFinite(Number(item.nextReviewAt)) ? Number(item.nextReviewAt) : 0
+      }))
+      .slice(0, 80);
   }
 
-  function loadDailyAndStreak() {
+  function loadDailyAndStreak(profileId) {
+    const p = getProfilePrefix(profileId);
     const today = getTodayKey();
-    const lastDay = safeStorage.get('speaklive_last_day', '');
-    let daily = safeStorage.getNumber('speaklive_daily_sentences', 0);
-    let streak = Math.max(1, safeStorage.getNumber('speaklive_streak_days', 1));
+    const lastDay = safeStorage.get(`${p}last_day`, profileId === 'default' ? safeStorage.get('speaklive_last_day', '') : '');
+    let daily = safeStorage.getNumber(`${p}daily_sentences`, profileId === 'default' ? safeStorage.getNumber('speaklive_daily_sentences', 0) : 0);
+    let streak = Math.max(1, safeStorage.getNumber(`${p}streak_days`, profileId === 'default' ? safeStorage.getNumber('speaklive_streak_days', 1) : 1));
+    const weekly = safeStorage.getNumber(`${p}weekly_sentences`, profileId === 'default' ? safeStorage.getNumber('speaklive_weekly_sentences', 0) : 0);
 
     if (lastDay && lastDay !== today) {
       const prev = new Date(lastDay);
@@ -79,16 +94,18 @@
       const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
       daily = 0;
       streak = diffDays === 1 ? streak + 1 : 1;
-      safeStorage.set('speaklive_daily_sentences', 0);
-      safeStorage.set('speaklive_streak_days', streak);
+      safeStorage.set(`${p}daily_sentences`, 0);
+      safeStorage.set(`${p}streak_days`, streak);
     }
-    safeStorage.set('speaklive_last_day', today);
-    return { daily, streak };
+    safeStorage.set(`${p}last_day`, today);
+    return { daily, streak, weekly };
   }
 
-  const initialProgress = loadDailyAndStreak();
+  const initialProfileId = safeStorage.get('speaklive_active_profile', 'default');
+  const initialProgress = loadDailyAndStreak(initialProfileId);
 
   const state = {
+    profileId: initialProfileId,
     level: 'elementary',
     tutorId: 'emma',
     topicId: 'elem-intro',
@@ -100,11 +117,13 @@
     pendingTurnTimer: null,
     pendingReportTimer: null,
     handsFreeTimer: null,
+    lipSyncInterval: null,
     sessionId: 0,
     isProcessingTurn: false,
     subtitlesOn: true,
     koreanOn: true,
     hintsOn: true,
+    feedbackStrength: 'balanced',
     speechRate: 0.85,
     lastTutorEn: '',
     lastTutorKo: '',
@@ -113,23 +132,78 @@
     isListening: false,
     recognition: null,
     conversationHistory: [],
+    sessionWeaknesses: {},
+    currentMissions: [],
     geminiApiKey: safeStorage.get('speaklive_gemini_key', ''),
     dailySentences: initialProgress.daily,
     streakDays: initialProgress.streak,
-    weeklySentences: safeStorage.getNumber('speaklive_weekly_sentences', 0),
+    weeklySentences: initialProgress.weekly,
     handsFreeMode: false,
     subwayMode: false,
     customTopic: null,
-    savedVault: loadSafeVault()
+    savedVault: loadSafeVault(initialProfileId),
+    srsRevealed: false
   };
 
   function clearAllPendingTimers() {
     clearTimeout(state.pendingTurnTimer);
     clearTimeout(state.pendingReportTimer);
     clearTimeout(state.handsFreeTimer);
+    clearInterval(state.lipSyncInterval);
     state.pendingTurnTimer = null;
     state.pendingReportTimer = null;
     state.handsFreeTimer = null;
+    state.lipSyncInterval = null;
+    setTutorMouthOpen(false);
+  }
+
+  function setTutorMouthOpen(open) {
+    const mouth = document.getElementById('tutorMouth');
+    if (!mouth) return;
+    mouth.setAttribute('d', open ? 'M95 120 Q110 144 125 120 Q110 128 95 120 Z' : 'M95 122 Q110 136 125 122');
+    mouth.setAttribute('fill', open ? '#9f1239' : 'none');
+  }
+
+  function startLipSync() {
+    clearInterval(state.lipSyncInterval);
+    let toggle = false;
+    state.lipSyncInterval = setInterval(() => {
+      toggle = !toggle;
+      setTutorMouthOpen(toggle);
+    }, 155);
+  }
+
+  function stopLipSync() {
+    clearInterval(state.lipSyncInterval);
+    state.lipSyncInterval = null;
+    setTutorMouthOpen(false);
+  }
+
+  function getDueSrsItems() {
+    const now = Date.now();
+    return state.savedVault.filter((item) => !item.nextReviewAt || item.nextReviewAt <= now);
+  }
+
+  function switchProfile(newProfileId) {
+    state.profileId = newProfileId || 'default';
+    safeStorage.set('speaklive_active_profile', state.profileId);
+    const prog = loadDailyAndStreak(state.profileId);
+    state.dailySentences = prog.daily;
+    state.streakDays = prog.streak;
+    state.weeklySentences = prog.weekly;
+    state.savedVault = loadSafeVault(state.profileId);
+
+    if (state.profileId === 'elem') state.level = 'elementary';
+    else if (state.profileId === 'mid') state.level = 'middle';
+    else if (state.profileId === 'adult') state.level = 'high';
+
+    const recTutor = window.SPEAKLIVE_TUTORS.find((t) => t.recommendedLevel === state.level);
+    if (recTutor) state.tutorId = recTutor.id;
+    state.customTopic = null;
+
+    updateDailyStreakUI();
+    renderLobby();
+    showMotivationToast('👤 학습 프로필이 전환되었습니다!');
   }
 
   function updateDailyStreakUI() {
@@ -166,9 +240,14 @@
     const cleanEn = String(en ?? '').trim();
     if (!cleanEn) return;
     if (!state.savedVault.some((item) => item.en === cleanEn)) {
-      state.savedVault.unshift({ en: cleanEn, ko: String(ko || '미국 원어민 추천 표현').trim() });
-      state.savedVault = state.savedVault.slice(0, 60);
-      safeStorage.set('speaklive_vault', JSON.stringify(state.savedVault));
+      state.savedVault.unshift({
+        en: cleanEn,
+        ko: String(ko || '미국 원어민 추천 표현').trim(),
+        intervalDays: 0,
+        nextReviewAt: 0
+      });
+      state.savedVault = state.savedVault.slice(0, 80);
+      safeStorage.set(`${getProfilePrefix(state.profileId)}vault`, JSON.stringify(state.savedVault));
       updateDailyStreakUI();
       showMotivationToast('⭐ 내 미국 영어 표현장에 저장했어요!');
     } else {
@@ -179,13 +258,112 @@
   function removeExpressionFromVault(index) {
     if (index < 0 || index >= state.savedVault.length) return;
     state.savedVault.splice(index, 1);
-    safeStorage.set('speaklive_vault', JSON.stringify(state.savedVault));
+    safeStorage.set(`${getProfilePrefix(state.profileId)}vault`, JSON.stringify(state.savedVault));
     updateDailyStreakUI();
     renderVaultModal();
+    renderSrsFlashcard();
+  }
+
+  function rateSrsItem(en, days) {
+    const target = state.savedVault.find((item) => item.en === en);
+    if (!target) return;
+    target.intervalDays = days;
+    target.nextReviewAt = Date.now() + days * 24 * 60 * 60 * 1000;
+    safeStorage.set(`${getProfilePrefix(state.profileId)}vault`, JSON.stringify(state.savedVault));
+    state.srsRevealed = false;
+    showMotivationToast(`🃏 복습 완료! ${days}일 뒤에 다시 복습할게요.`);
+    renderVaultModal();
+    renderSrsFlashcard();
+  }
+
+  function renderSrsFlashcard() {
+    const area = document.getElementById('srsCardArea');
+    const dueBadge = document.getElementById('srsDueBadge');
+    const due = getDueSrsItems();
+    if (dueBadge) dueBadge.textContent = String(due.length);
+    if (!area) return;
+    area.innerHTML = '';
+
+    if (state.savedVault.length === 0) {
+      const msg = document.createElement('div');
+      msg.className = 'rep-comment';
+      msg.textContent = '표현장에 저장된 문장이 없어요. 먼저 수업 중 ⭐ 표현 저장을 눌러 문장을 모아보세요!';
+      area.appendChild(msg);
+      return;
+    }
+
+    if (due.length === 0) {
+      const msg = document.createElement('div');
+      msg.className = 'rep-comment';
+      msg.textContent = '🎉 오늘 복습할 SRS 카드를 모두 완료했어요! 내일 또는 새 표현을 저장한 뒤 다시 도전하세요.';
+      area.appendChild(msg);
+      return;
+    }
+
+    const current = due[0];
+    const card = document.createElement('div');
+    card.className = 'srs-card';
+
+    const label = document.createElement('div');
+    label.className = 'srs-prompt-label';
+    label.textContent = `남은 복습 카드 ${due.length}장 · 영어로 말해보세요!`;
+    card.appendChild(label);
+
+    const koPrompt = document.createElement('div');
+    koPrompt.className = 'srs-ko-prompt';
+    koPrompt.textContent = current.ko || '이 상황을 미국 영어로 어떻게 말할까요?';
+    card.appendChild(koPrompt);
+
+    if (!state.srsRevealed) {
+      const revealBtn = document.createElement('button');
+      revealBtn.type = 'button';
+      revealBtn.className = 'btn-primary';
+      revealBtn.textContent = '🔊 정답 확인 & 미국식 발음 듣기';
+      revealBtn.addEventListener('click', () => {
+        state.srsRevealed = true;
+        speakEnglish(current.en, true, 0.92);
+        renderSrsFlashcard();
+      });
+      card.appendChild(revealBtn);
+    } else {
+      const ans = document.createElement('div');
+      ans.className = 'srs-en-answer';
+      ans.textContent = current.en;
+      card.appendChild(ans);
+
+      const shadowBtn = document.createElement('button');
+      shadowBtn.type = 'button';
+      shadowBtn.className = 'btn-ghost-sm';
+      shadowBtn.style.marginBottom = '12px';
+      shadowBtn.textContent = '🗣️ 0.8x 천천히 따라 말하기';
+      shadowBtn.addEventListener('click', () => speakEnglish(current.en, true, 0.78));
+      card.appendChild(shadowBtn);
+
+      const rateRow = document.createElement('div');
+      rateRow.className = 'srs-rate-row';
+      [
+        { label: '어려움\n(1일)', days: 1 },
+        { label: '보통\n(3일)', days: 3 },
+        { label: '쉬움\n(7일)', days: 7 },
+        { label: '완벽\n(14일)', days: 14 }
+      ].forEach((opt) => {
+        const rb = document.createElement('button');
+        rb.type = 'button';
+        rb.className = 'srs-rate-btn';
+        rb.textContent = opt.label;
+        rb.addEventListener('click', () => rateSrsItem(current.en, opt.days));
+        rateRow.appendChild(rb);
+      });
+      card.appendChild(rateRow);
+    }
+
+    area.appendChild(card);
   }
 
   function renderVaultModal() {
     const list = document.getElementById('vaultList');
+    const dueBadge = document.getElementById('srsDueBadge');
+    if (dueBadge) dueBadge.textContent = String(getDueSrsItems().length);
     if (!list) return;
     list.innerHTML = '';
 
@@ -197,6 +375,7 @@
       return;
     }
 
+    const now = Date.now();
     state.savedVault.forEach((item, idx) => {
       const row = document.createElement('div');
       row.className = 'rep-exp-item';
@@ -205,7 +384,10 @@
       const strong = document.createElement('strong');
       strong.textContent = item.en;
       const span = document.createElement('span');
-      span.textContent = item.ko;
+      const dueTxt = !item.nextReviewAt || item.nextReviewAt <= now
+        ? ' · 🔔 오늘 복습'
+        : ` · ${item.intervalDays}일 주기`;
+      span.textContent = `${item.ko}${dueTxt}`;
       textWrap.appendChild(strong);
       textWrap.appendChild(span);
 
@@ -425,7 +607,7 @@
     $('btnToggleCam').classList.toggle('active', isOn);
   }
 
-  function speakEnglish(text, forceAudio = false) {
+  function speakEnglish(text, forceAudio = false, overrideRate = null) {
     if (state.subwayMode && !forceAudio) {
       tutorStatusText.textContent = '🚇 지하철 무음 모드';
       return;
@@ -433,12 +615,13 @@
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     clearTimeout(state.handsFreeTimer);
+    stopLipSync();
 
     const tutor = getCurrentTutor();
     const mySession = state.sessionId;
     const utter = new SpeechSynthesisUtterance(String(text ?? ''));
     utter.lang = 'en-US';
-    utter.rate = state.speechRate;
+    utter.rate = overrideRate !== null ? overrideRate : state.speechRate;
     utter.pitch = tutor.pitch;
 
     const voices = window.speechSynthesis.getVoices();
@@ -451,13 +634,17 @@
     utter.onstart = () => {
       if (state.sessionId !== mySession) return;
       tutorVideoFrame.classList.add('speaking');
-      tutorStatusText.textContent = state.handsFreeMode ? '🎧 핸즈프리 말하는 중...' : '말하는 중...';
+      startLipSync();
+      tutorStatusText.textContent = overrideRate !== null
+        ? '🗣️ 0.8x 섀도잉 듣기...'
+        : (state.handsFreeMode ? '🎧 핸즈프리 말하는 중...' : '말하는 중...');
     };
     utter.onend = () => {
       tutorVideoFrame.classList.remove('speaking');
+      stopLipSync();
       if (state.sessionId !== mySession) return;
       tutorStatusText.textContent = '듣는 중';
-      if (state.handsFreeMode && !state.subwayMode && !classroomView.classList.contains('hidden') && reportModal.classList.contains('hidden')) {
+      if (overrideRate === null && state.handsFreeMode && !state.subwayMode && !classroomView.classList.contains('hidden') && reportModal.classList.contains('hidden')) {
         state.handsFreeTimer = setTimeout(() => {
           if (state.sessionId === mySession && state.handsFreeMode && !state.isListening && !state.isProcessingTurn && state.recognition) {
             toggleVoiceInput();
@@ -467,6 +654,7 @@
     };
     utter.onerror = () => {
       tutorVideoFrame.classList.remove('speaking');
+      stopLipSync();
       if (state.sessionId === mySession) tutorStatusText.textContent = '대기 중';
     };
 
@@ -544,12 +732,53 @@
     }
   }
 
+  function initMissionsForTopic(topic) {
+    state.currentMissions = [
+      { id: 1, label: '① 첫인사 및 상황 시작', done: false },
+      { id: 2, label: '② 완전한 문장(5단어+) 말하기', done: false },
+      { id: 3, label: `③ "${topic.title}" 3턴 이상 완주`, done: false }
+    ];
+    renderMissionBar();
+  }
+
+  function renderMissionBar() {
+    const bar = $('missionChecklistBar');
+    if (!bar) return;
+    bar.innerHTML = '';
+    state.currentMissions.forEach((m) => {
+      const pill = document.createElement('span');
+      pill.className = `mission-pill${m.done ? ' done' : ''}`;
+      pill.textContent = `${m.done ? '✓ ' : '○ '}${m.label}`;
+      bar.appendChild(pill);
+    });
+  }
+
+  function updateMissionProgress(wordCount) {
+    let changed = false;
+    if (!state.currentMissions[0].done && state.totalUserTurns >= 1) {
+      state.currentMissions[0].done = true;
+      changed = true;
+    }
+    if (!state.currentMissions[1].done && wordCount >= 5) {
+      state.currentMissions[1].done = true;
+      changed = true;
+      showMotivationToast('🎯 미션 달성: 완전한 영어 문장 말하기!');
+    }
+    if (!state.currentMissions[2].done && state.totalUserTurns >= 3) {
+      state.currentMissions[2].done = true;
+      changed = true;
+      showMotivationToast('🏆 미션 올클리어! 3턴 이상 대화를 이어갔어요!');
+    }
+    if (changed) renderMissionBar();
+  }
+
   // ==================== CLASSROOM FLOW & AI FEEDBACK ====================
   function enterClassroom() {
     clearAllPendingTimers();
     stopListeningSafe();
     state.sessionId++;
     state.isProcessingTurn = false;
+    state.sessionWeaknesses = {};
 
     const lvl = getCurrentLevelObj();
     const tutor = getCurrentTutor();
@@ -561,6 +790,7 @@
     state.callSeconds = 0;
     state.speechRate = lvl.defaultSpeed;
     state.conversationHistory = [];
+    initMissionsForTopic(topic);
 
     speedSelect.value = String(state.speechRate);
     classLevelPill.textContent = `${lvl.emoji} ${lvl.label}`;
@@ -633,12 +863,19 @@
     });
   }
 
+  function recordWeakness(category) {
+    if (!category) return;
+    state.sessionWeaknesses[category] = (state.sessionWeaknesses[category] || 0) + 1;
+  }
+
   function analyzeUserEnglish(text) {
     const clean = text.trim();
     const words = clean.split(/\s+/).filter(Boolean);
     const lower = clean.toLowerCase();
+    const mode = state.feedbackStrength;
 
     if (/\bi\s+like\s+play\b/i.test(lower)) {
+      recordWeakness('동사 형태 (like + -ing)');
       return {
         tip: '문법 교정 · like 뒤에는 -ing 형태가 자연스러워요!',
         wrong: clean,
@@ -646,6 +883,7 @@
       };
     }
     if (/\bi\s+go\s+to\s+home\b/i.test(lower)) {
+      recordWeakness('전치사 습관 (go home)');
       return {
         tip: '미국식 표현 교정 · home 앞에는 to를 빼고 말해요!',
         wrong: clean,
@@ -653,13 +891,23 @@
       };
     }
     if (/\bi\s+am\s+agree\b/i.test(lower)) {
+      recordWeakness('be동사 중복 (I agree)');
       return {
         tip: '문법 교정 · agree는 동사라서 am 없이 바로 써요!',
         wrong: clean,
         right: clean.replace(/i\s+am\s+agree/i, 'I agree')
       };
     }
+    if (/\b(i want|give me)\s+(?!a\b|an\b|the\b|some\b|to\b|my\b)/i.test(lower) && words.length <= 5) {
+      recordWeakness('공손한 요청 / 관사 (a/an)');
+      return {
+        tip: '미국식 공손 표현 · "Could I get a ...?"가 훨씬 자연스러워요!',
+        wrong: clean,
+        right: clean.replace(/^(i want|give me)\s+/i, 'Could I get a ')
+      };
+    }
     if (words.length <= 2) {
+      recordWeakness('단답형 답변 (문장 확장)');
       return {
         tip: '스픽 팁 · 한 문장으로 길게 말해보세요!',
         wrong: clean,
@@ -668,7 +916,16 @@
           : `I think ${clean} is really great.`
       };
     }
-    if (state.level === 'high' && words.length < 7) {
+    if (mode === 'strict' && words.length < 8) {
+      recordWeakness('원어민 어휘 확장 (Strict)');
+      return {
+        tip: '엄격 교정 · 미국 원어민처럼 완곡 표현을 덧붙여 보세요!',
+        wrong: clean,
+        right: `Actually, ${clean.charAt(0).toLowerCase() + clean.slice(1)} — what do you think?`
+      };
+    }
+    if (mode !== 'soft' && state.level === 'high' && words.length < 7) {
+      recordWeakness('고급 연결어 활용');
       return {
         tip: '미국 원어민 업그레이드 표현',
         wrong: clean,
@@ -696,10 +953,12 @@
     state.totalWordsSpoken += wordCount;
     state.dailySentences++;
     state.weeklySentences++;
-    safeStorage.set('speaklive_daily_sentences', state.dailySentences);
-    safeStorage.set('speaklive_weekly_sentences', state.weeklySentences);
-    safeStorage.set('speaklive_last_day', getTodayKey());
+    const p = getProfilePrefix(state.profileId);
+    safeStorage.set(`${p}daily_sentences`, state.dailySentences);
+    safeStorage.set(`${p}weekly_sentences`, state.weeklySentences);
+    safeStorage.set(`${p}last_day`, getTodayKey());
     updateDailyStreakUI();
+    updateMissionProgress(wordCount);
 
     if (state.weeklySentences % 5 === 0) {
       showMotivationToast(`🏆 누적 ${state.weeklySentences}문장 돌파! 정말 잘하고 있어요!`);
@@ -798,6 +1057,14 @@ Reply strictly in JSON with keys: "en" (1-2 natural US English sentences at ${lv
       replay.addEventListener('click', () => speakEnglish(enText, true));
       bubble.appendChild(replay);
 
+      const shadowBtn = document.createElement('button');
+      shadowBtn.type = 'button';
+      shadowBtn.className = 'msg-replay-btn';
+      shadowBtn.style.marginLeft = '6px';
+      shadowBtn.textContent = '🗣️ 0.8x 섀도잉';
+      shadowBtn.addEventListener('click', () => speakEnglish(enText, true, 0.78));
+      bubble.appendChild(shadowBtn);
+
       const saveBtn = document.createElement('button');
       saveBtn.type = 'button';
       saveBtn.className = 'msg-replay-btn';
@@ -819,11 +1086,13 @@ Reply strictly in JSON with keys: "en" (1-2 natural US English sentences at ${lv
         ${feedback.wrong ? `<div class="fb-diff-wrong">${escapeHtml(feedback.wrong)}</div>` : ''}
         <div class="fb-diff-right">${escapeHtml(feedback.right)}</div>
         <div class="fb-actions">
-          <button type="button" class="fb-mini-btn fb-listen">🔊 교정 문장 듣기</button>
-          <button type="button" class="fb-mini-btn fb-save">⭐ 표현장에 저장</button>
+          <button type="button" class="fb-mini-btn fb-listen">🔊 1.0x 듣기</button>
+          <button type="button" class="fb-mini-btn fb-shadow">🗣️ 0.8x 섀도잉</button>
+          <button type="button" class="fb-mini-btn fb-save">⭐ 표현장</button>
         </div>
       `;
-      fb.querySelector('.fb-listen').addEventListener('click', () => speakEnglish(cleanRight, true));
+      fb.querySelector('.fb-listen').addEventListener('click', () => speakEnglish(cleanRight, true, 1.0));
+      fb.querySelector('.fb-shadow').addEventListener('click', () => speakEnglish(cleanRight, true, 0.78));
       fb.querySelector('.fb-save').addEventListener('click', () => saveExpressionToVault(cleanRight, feedback.tip));
       row.appendChild(fb);
     }
@@ -875,6 +1144,30 @@ Reply strictly in JSON with keys: "en" (1-2 natural US English sentences at ${lv
       item.addEventListener('click', () => speakEnglish(exp.en, true));
       expBox.appendChild(item);
     });
+
+    const weaknessBox = $('repWeaknessBox');
+    if (weaknessBox) {
+      weaknessBox.innerHTML = '';
+      const entries = Object.entries(state.sessionWeaknesses);
+      if (entries.length === 0) {
+        const good = document.createElement('div');
+        good.className = 'weakness-item good';
+        good.textContent = '✓ 문법·표현 오류 없이 아주 깔끔하게 말했어요! 다음엔 엄격(Strict) 교정 모드에 도전해 보세요.';
+        weaknessBox.appendChild(good);
+      } else {
+        entries.sort((a, b) => b[1] - a[1]).forEach(([cat, cnt]) => {
+          const item = document.createElement('div');
+          item.className = 'weakness-item';
+          const left = document.createElement('span');
+          left.textContent = `📌 ${cat}`;
+          const right = document.createElement('strong');
+          right.textContent = `${cnt}회 감지`;
+          item.appendChild(left);
+          item.appendChild(right);
+          weaknessBox.appendChild(item);
+        });
+      }
+    }
 
     $('repTutorComment').textContent =
       state.totalUserTurns >= 3
@@ -1020,9 +1313,48 @@ Reply strictly in JSON with keys: "en" (1-2 natural US English sentences at ${lv
     showMotivationToast(state.subwayMode ? '🚇 지하철 무음 모드 ON (자막+힌트 연습)' : '🚇 지하철 모드 OFF (음성 복원)');
   });
 
+  const profileSelect = $('profileSelect');
+  if (profileSelect) {
+    profileSelect.value = state.profileId;
+    profileSelect.addEventListener('change', (e) => switchProfile(e.target.value));
+  }
+
+  const feedbackStrengthSelect = $('feedbackStrengthSelect');
+  if (feedbackStrengthSelect) {
+    feedbackStrengthSelect.value = state.feedbackStrength;
+    feedbackStrengthSelect.addEventListener('change', (e) => {
+      state.feedbackStrength = e.target.value;
+      showMotivationToast(`✨ AI 교정 강도: ${e.target.options[e.target.selectedIndex].text}`);
+    });
+  }
+
+  const tabVaultList = $('tabVaultList');
+  const tabVaultSRS = $('tabVaultSRS');
+  const vaultListPane = $('vaultListPane');
+  const vaultSrsPane = $('vaultSrsPane');
+
+  if (tabVaultList && tabVaultSRS) {
+    tabVaultList.addEventListener('click', () => {
+      tabVaultList.classList.add('active');
+      tabVaultSRS.classList.remove('active');
+      vaultListPane.classList.remove('hidden');
+      vaultSrsPane.classList.add('hidden');
+      renderVaultModal();
+    });
+    tabVaultSRS.addEventListener('click', () => {
+      tabVaultSRS.classList.add('active');
+      tabVaultList.classList.remove('active');
+      vaultSrsPane.classList.remove('hidden');
+      vaultListPane.classList.add('hidden');
+      state.srsRevealed = false;
+      renderSrsFlashcard();
+    });
+  }
+
   const btnOpenVault = $('btnOpenVault');
   if (btnOpenVault) btnOpenVault.addEventListener('click', () => {
     renderVaultModal();
+    renderSrsFlashcard();
     if (vaultModal) vaultModal.classList.remove('hidden');
   });
   const btnCloseVault = $('btnCloseVault');

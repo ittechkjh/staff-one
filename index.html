@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=6" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
 </head>
 <body>
   <!-- ==================== 1. SPEAK-STYLE LANDING & LEVEL SELECTOR ==================== -->
@@ -20,7 +20,13 @@
           <span class="brand-pill">미국 영어 AI 화상</span>
         </div>
         <div class="nav-right">
-          <button id="btnOpenVault" class="btn-ghost-sm" title="저장한 미국 영어 표현 복습">📚 표현장 <span id="vaultCountBadge">0</span></button>
+          <select id="profileSelect" class="profile-select" title="가족/학습자 프로필 전환">
+            <option value="default">👤 기본 프로필</option>
+            <option value="elem">🌱 초등 자녀</option>
+            <option value="mid">📘 중등 학습자</option>
+            <option value="adult">🎓 고등·성인</option>
+          </select>
+          <button id="btnOpenVault" class="btn-ghost-sm" title="저장한 미국 영어 표현 & SRS 플래시카드">📚 표현장 <span id="vaultCountBadge">0</span></button>
           <span class="streak-pill" id="dailyStreakPill">🔥 오늘 0문장</span>
           <button id="btnOpenSettings" class="btn-ghost-sm" title="API/음성 설정">⚙️ 설정</button>
         </div>
@@ -463,8 +469,18 @@
       <aside class="learning-panel">
         <div class="panel-header">
           <h3>💬 실시간 대화 &amp; AI 표현 교정</h3>
-          <span id="sttSupportBadge" class="stt-badge">US 음성인식</span>
+          <div class="panel-header-right">
+            <select id="feedbackStrengthSelect" class="mini-dark-select" title="AI 교정 강도">
+              <option value="soft">교정: 부드럽게</option>
+              <option value="balanced" selected>교정: 균형</option>
+              <option value="strict">교정: 엄격(원어민급)</option>
+            </select>
+            <span id="sttSupportBadge" class="stt-badge">US 음성인식</span>
+          </div>
         </div>
+
+        <!-- Situation Mission Checklist (3 Goals) -->
+        <div id="missionChecklistBar" class="mission-bar"></div>
 
         <div id="chatLog" class="chat-log"></div>
 
@@ -522,6 +538,11 @@
       </div>
 
       <div class="report-section">
+        <h4>📊 약점 패턴 분석 &amp; 다음 코칭 (CAFP 스타일)</h4>
+        <div id="repWeaknessBox" class="weakness-box"></div>
+      </div>
+
+      <div class="report-section">
         <h4>📝 AI 튜터 피드백</h4>
         <p id="repTutorComment" class="rep-comment"></p>
       </div>
@@ -557,22 +578,31 @@
     </div>
   </div>
 
-  <!-- ==================== 5. SAVED EXPRESSIONS VAULT MODAL ==================== -->
+  <!-- ==================== 5. SAVED EXPRESSIONS VAULT & SRS FLASHCARD MODAL ==================== -->
   <div id="vaultModal" class="modal-backdrop hidden">
     <div class="modal-card settings-card">
       <div class="modal-head-row">
-        <h3>📚 내 미국 영어 표현장</h3>
+        <h3>📚 내 미국 영어 표현장 &amp; SRS 복습</h3>
         <button id="btnCloseVault" class="btn-close-x">✕</button>
       </div>
-      <p class="settings-desc">수업 중 ⭐ 저장한 원어민 표현과 교정 문장을 언제든 다시 들으며 복습할 수 있어요.</p>
-      <div id="vaultList" class="rep-expressions"></div>
+      <div class="vault-tabs">
+        <button type="button" id="tabVaultList" class="vault-tab active">📋 저장 목록</button>
+        <button type="button" id="tabVaultSRS" class="vault-tab">🃏 SRS 플래시카드 <span id="srsDueBadge" class="srs-due-pill">0</span></button>
+      </div>
+      <div id="vaultListPane">
+        <p class="settings-desc">수업 중 ⭐ 저장한 미국 원어민 표현과 교정 문장을 복습하고 에빙하우스 주기로 암기하세요.</p>
+        <div id="vaultList" class="rep-expressions"></div>
+      </div>
+      <div id="vaultSrsPane" class="hidden">
+        <div id="srsCardArea" class="srs-card-area"></div>
+      </div>
     </div>
   </div>
 
   <!-- Milestone Toast -->
   <div id="motivationToast" class="motivation-toast hidden"></div>
 
-  <script src="js/curriculum.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/curriculum.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>
