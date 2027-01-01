@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
 </head>
 <body>
   <!-- ==================== 1. SPEAK-STYLE LANDING & LEVEL SELECTOR ==================== -->
@@ -20,7 +20,8 @@
           <span class="brand-pill">미국 영어 AI 화상</span>
         </div>
         <div class="nav-right">
-          <span class="streak-pill" id="dailyStreakPill">🔥 오늘 0문장 발화</span>
+          <button id="btnOpenVault" class="btn-ghost-sm" title="저장한 미국 영어 표현 복습">📚 표현장 <span id="vaultCountBadge">0</span></button>
+          <span class="streak-pill" id="dailyStreakPill">🔥 오늘 0문장</span>
           <button id="btnOpenSettings" class="btn-ghost-sm" title="API/음성 설정">⚙️ 설정</button>
         </div>
       </div>
@@ -84,6 +85,33 @@
               <span>🎙️ 탭해서 영어로 말하기</span>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Weekly 1,100-Sentence Speaking Tracker (Speak Motivation System) -->
+      <section class="weekly-tracker-card">
+        <div class="wt-top">
+          <div>
+            <span class="wt-badge">🔥 스픽 몰입 학습 트래커</span>
+            <h3>이번 주 말하기 목표 <strong id="weeklyCountText">0</strong> / 1,100문장</h3>
+          </div>
+          <div class="wt-modes">
+            <label class="mode-toggle-chip" title="말이 끝나면 마이크가 자동으로 켜지는 핸즈프리 통화">
+              <input type="checkbox" id="chkHandsFreeLobby" />
+              <span>🎧 핸즈프리 모드</span>
+            </label>
+            <label class="mode-toggle-chip" title="소리 없이 지하철·도서관에서 터치로 연습">
+              <input type="checkbox" id="chkSubwayLobby" />
+              <span>🚇 지하철 모드</span>
+            </label>
+          </div>
+        </div>
+        <div class="wt-bar-bg">
+          <div class="wt-bar-fill" id="weeklyBarFill" style="width: 2%;"></div>
+        </div>
+        <div class="wt-footer">
+          <span id="wtStreakText">연속 학습 1일차 · 오늘 0문장 발화</span>
+          <span id="wtNextBadge">다음 배지까지 5문장!</span>
         </div>
       </section>
 
@@ -292,13 +320,28 @@
           <div class="tutor-grid" id="tutorGrid"></div>
         </div>
 
-        <!-- Step 3: Everyday Topics -->
+        <!-- Step 3: Everyday Topics + Custom Roleplay -->
         <div class="builder-block">
           <div class="block-head">
             <span class="step-pill">STEP 3</span>
             <h2 id="topicSectionTitle">🌱 초등 수준 일상 회화 주제를 선택하세요</h2>
           </div>
           <div class="topic-grid" id="topicGrid"></div>
+
+          <!-- Custom Roleplay Creator -->
+          <div class="custom-roleplay-box">
+            <div class="cr-head">
+              <span>✨ 원하는 상황이 없나요? <strong>나만의 미국 영어 상황 직접 만들기</strong></span>
+            </div>
+            <div class="cr-row">
+              <input
+                type="text"
+                id="customScenarioInput"
+                placeholder="예: 뉴욕 스타벅스에서 디카페인 주문하기, 미국 공항 입국심사 통과하기..."
+              />
+              <button id="btnStartCustomRoleplay" class="btn-cr-start">바로 롤플레이 시작 →</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -329,6 +372,8 @@
         <span id="turnCounter" class="turn-counter">1 / 6턴</span>
       </div>
       <div class="class-right">
+        <button id="btnModeHandsFree" class="btn-class-chip" title="튜터 말이 끝나면 자동으로 마이크 ON">🎧 핸즈프리</button>
+        <button id="btnModeSubway" class="btn-class-chip" title="지하철·조용한 곳 무음 텍스트 연습">🚇 지하철</button>
         <label class="speed-control" title="미국 원어민 말하기 속도">
           <span>속도</span>
           <select id="speedSelect">
@@ -512,7 +557,22 @@
     </div>
   </div>
 
-  <script src="js/curriculum.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <!-- ==================== 5. SAVED EXPRESSIONS VAULT MODAL ==================== -->
+  <div id="vaultModal" class="modal-backdrop hidden">
+    <div class="modal-card settings-card">
+      <div class="modal-head-row">
+        <h3>📚 내 미국 영어 표현장</h3>
+        <button id="btnCloseVault" class="btn-close-x">✕</button>
+      </div>
+      <p class="settings-desc">수업 중 ⭐ 저장한 원어민 표현과 교정 문장을 언제든 다시 들으며 복습할 수 있어요.</p>
+      <div id="vaultList" class="rep-expressions"></div>
+    </div>
+  </div>
+
+  <!-- Milestone Toast -->
+  <div id="motivationToast" class="motivation-toast hidden"></div>
+
+  <script src="js/curriculum.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

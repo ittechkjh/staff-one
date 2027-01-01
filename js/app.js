@@ -24,12 +24,78 @@
     recognition: null,
     conversationHistory: [],
     geminiApiKey: localStorage.getItem('speaklive_gemini_key') || '',
-    dailySentences: Number(localStorage.getItem('speaklive_daily_sentences') || 0)
+    dailySentences: Number(localStorage.getItem('speaklive_daily_sentences') || 0),
+    weeklySentences: Number(localStorage.getItem('speaklive_weekly_sentences') || 0),
+    handsFreeMode: false,
+    subwayMode: false,
+    customTopic: null,
+    savedVault: JSON.parse(localStorage.getItem('speaklive_vault') || '[]')
   };
 
   function updateDailyStreakUI() {
     const el = document.getElementById('dailyStreakPill');
-    if (el) el.textContent = `🔥 오늘 ${state.dailySentences}문장 발화`;
+    if (el) el.textContent = `🔥 오늘 ${state.dailySentences}문장`;
+
+    const wText = document.getElementById('weeklyCountText');
+    const wFill = document.getElementById('weeklyBarFill');
+    const wStreak = document.getElementById('wtStreakText');
+    const wNext = document.getElementById('wtNextBadge');
+    const vBadge = document.getElementById('vaultCountBadge');
+
+    if (wText) wText.textContent = state.weeklySentences.toLocaleString();
+    if (wFill) wFill.style.width = `${Math.max(2, Math.min(100, (state.weeklySentences / 1100) * 100))}%`;
+    if (wStreak) wStreak.textContent = `연속 학습 1일차 · 오늘 ${state.dailySentences}문장 발화`;
+    if (wNext) {
+      const nextMilestone = Math.ceil((state.weeklySentences + 1) / 10) * 10;
+      const remain = nextMilestone - state.weeklySentences;
+      wNext.textContent = `다음 배지(${nextMilestone}문장)까지 ${remain}문장!`;
+    }
+    if (vBadge) vBadge.textContent = state.savedVault.length;
+  }
+
+  function showMotivationToast(msg) {
+    const toast = document.getElementById('motivationToast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.remove('hidden');
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.add('hidden'), 2800);
+  }
+
+  function saveExpressionToVault(en, ko) {
+    if (!en) return;
+    if (!state.savedVault.some((item) => item.en === en)) {
+      state.savedVault.unshift({ en, ko: ko || '미국 원어민 추천 표현' });
+      localStorage.setItem('speaklive_vault', JSON.stringify(state.savedVault.slice(0, 60)));
+      updateDailyStreakUI();
+      showMotivationToast('⭐ 내 미국 영어 표현장에 저장했어요!');
+    } else {
+      showMotivationToast('✓ 이미 표현장에 저장된 문장이에요!');
+    }
+  }
+
+  function renderVaultModal() {
+    const list = document.getElementById('vaultList');
+    if (!list) return;
+    if (state.savedVault.length === 0) {
+      list.innerHTML = '<div class="rep-comment">아직 저장한 표현이 없어요. 화상 수업 중 튜터 문장이나 교정 카드의 ⭐ 저장 버튼을 눌러보세요!</div>';
+      return;
+    }
+    list.innerHTML = state.savedVault.map((item, idx) => `
+      <div class="rep-exp-item" data-vidx="${idx}">
+        <div>
+          <strong>${escapeHtml(item.en)}</strong>
+          <span>${escapeHtml(item.ko)}</span>
+        </div>
+        <span>🔊</span>
+      </div>
+    `).join('');
+    list.querySelectorAll('.rep-exp-item').forEach((el) => {
+      el.addEventListener('click', () => {
+        const exp = state.savedVault[Number(el.dataset.vidx)];
+        if (exp) speakEnglish(exp.en, true);
+      });
+    });
   }
 
   // DOM References
@@ -80,6 +146,7 @@
     return window.SPEAKLIVE_TUTORS.find((t) => t.id === state.tutorId) || window.SPEAKLIVE_TUTORS[0];
   }
   function getCurrentTopic() {
+    if (state.customTopic) return state.customTopic;
     const lvl = getCurrentLevelObj();
     return lvl.topics.find((t) => t.id === state.topicId) || lvl.topics[0];
   }
@@ -216,7 +283,11 @@
     $('btnToggleCam').classList.toggle('active', isOn);
   }
 
-  function speakEnglish(text) {
+  function speakEnglish(text, forceAudio = false) {
+    if (state.subwayMode && !forceAudio) {
+      tutorStatusText.textContent = '🚇 지하철 무음 모드';
+      return;
+    }
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
 
@@ -235,11 +306,19 @@
 
     utter.onstart = () => {
       tutorVideoFrame.classList.add('speaking');
-      tutorStatusText.textContent = '말하는 중...';
+      tutorStatusText.textContent = state.handsFreeMode ? '🎧 핸즈프리 말하는 중...' : '말하는 중...';
     };
     utter.onend = () => {
       tutorVideoFrame.classList.remove('speaking');
       tutorStatusText.textContent = '듣는 중';
+      // 🎧 핸즈프리 모드: 튜터 발화가 끝나면 자동으로 마이크 ON!
+      if (state.handsFreeMode && !state.subwayMode && !classroomView.classList.contains('hidden') && reportModal.classList.contains('hidden')) {
+        setTimeout(() => {
+          if (state.handsFreeMode && !state.isListening && state.recognition) {
+            toggleVoiceInput();
+          }
+        }, 450);
+      }
     };
     utter.onerror = () => {
       tutorVideoFrame.classList.remove('speaking');
@@ -337,6 +416,7 @@
     lobbyView.classList.add('hidden');
     classroomView.classList.remove('hidden');
     reportModal.classList.add('hidden');
+    syncModeButtonsUI();
 
     startWebcam();
     clearInterval(state.timerInterval);
@@ -446,8 +526,14 @@
     state.totalUserTurns++;
     state.totalWordsSpoken += wordCount;
     state.dailySentences++;
+    state.weeklySentences++;
     localStorage.setItem('speaklive_daily_sentences', String(state.dailySentences));
+    localStorage.setItem('speaklive_weekly_sentences', String(state.weeklySentences));
     updateDailyStreakUI();
+
+    if (state.weeklySentences % 5 === 0) {
+      showMotivationToast(`🏆 누적 ${state.weeklySentences}문장 돌파! 정말 잘하고 있어요!`);
+    }
 
     const feedback = analyzeUserEnglish(clean);
     appendChatMessage('user', clean, null, feedback);
@@ -527,20 +613,35 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
       const replay = document.createElement('button');
       replay.className = 'msg-replay-btn';
       replay.textContent = '🔊 다시 듣기';
-      replay.addEventListener('click', () => speakEnglish(enText));
+      replay.addEventListener('click', () => speakEnglish(enText, true));
       bubble.appendChild(replay);
+
+      const saveBtn = document.createElement('button');
+      saveBtn.className = 'msg-replay-btn';
+      saveBtn.style.marginLeft = '6px';
+      saveBtn.textContent = '⭐ 표현 저장';
+      saveBtn.addEventListener('click', () => saveExpressionToVault(enText, koText));
+      bubble.appendChild(saveBtn);
     }
 
     row.appendChild(bubble);
 
     if (feedback) {
+      const score = Math.min(99, 82 + Math.min(16, enText.split(/\s+/).length * 2));
+      const cleanRight = feedback.right.replace(/\s*✓$/, '');
       const fb = document.createElement('div');
       fb.className = 'feedback-card';
       fb.innerHTML = `
-        <div class="fb-head">✨ ${escapeHtml(feedback.tip)}</div>
+        <div class="fb-head">✨ ${escapeHtml(feedback.tip)} <span class="fb-score-pill">전달력 ${score}%</span></div>
         ${feedback.wrong ? `<div class="fb-diff-wrong">${escapeHtml(feedback.wrong)}</div>` : ''}
         <div class="fb-diff-right">${escapeHtml(feedback.right)}</div>
+        <div class="fb-actions">
+          <button type="button" class="fb-mini-btn fb-listen">🔊 교정 문장 듣기</button>
+          <button type="button" class="fb-mini-btn fb-save">⭐ 표현장에 저장</button>
+        </div>
       `;
+      fb.querySelector('.fb-listen').addEventListener('click', () => speakEnglish(cleanRight, true));
+      fb.querySelector('.fb-save').addEventListener('click', () => saveExpressionToVault(cleanRight, feedback.tip));
       row.appendChild(fb);
     }
 
@@ -615,10 +716,124 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
     });
   });
 
-  $('btnStartCall').addEventListener('click', enterClassroom);
+  function syncModeButtonsUI() {
+    const chkHF = $('chkHandsFreeLobby');
+    const chkSub = $('chkSubwayLobby');
+    const btnHF = $('btnModeHandsFree');
+    const btnSub = $('btnModeSubway');
+    if (chkHF) chkHF.checked = state.handsFreeMode;
+    if (chkSub) chkSub.checked = state.subwayMode;
+    if (btnHF) btnHF.classList.toggle('active', state.handsFreeMode);
+    if (btnSub) btnSub.classList.toggle('active', state.subwayMode);
+  }
+
+  function startCustomRoleplay() {
+    const input = $('customScenarioInput');
+    const scenario = input ? input.value.trim() : '';
+    if (!scenario) {
+      showMotivationToast('✨ 연습하고 싶은 상황을 입력해 주세요! (예: 뉴욕 카페 주문)');
+      if (input) input.focus();
+      return;
+    }
+    state.customTopic = {
+      id: 'custom-roleplay',
+      icon: '✨',
+      title: scenario,
+      enTitle: `Custom Roleplay: ${scenario}`,
+      desc: '나만의 맞춤형 미국 영어 롤플레이',
+      keyExpressions: [
+        { en: "Excuse me, could you help me with this?", ko: "실례합니다, 이것 좀 도와주실 수 있나요?" },
+        { en: "I'd really appreciate it!", ko: "정말 감사하겠습니다!" },
+        { en: "Could you say that one more time, please?", ko: "한 번만 다시 말씀해 주시겠어요?" }
+      ],
+      turns: [
+        {
+          tutorEn: `Hi! Welcome to our custom US English roleplay! Today we're practicing: "${scenario}". How would you like to start?`,
+          tutorKo: `안녕! 나만의 미국 영어 롤플레이에 온 걸 환영해! 오늘 상황은 "${scenario}"이야. 어떻게 시작해 볼까?`,
+          hints: [
+            { en: "Hi there! Excuse me, could you help me for a second?", ko: "안녕하세요! 실례지만 잠시 도와주실 수 있나요?" },
+            { en: "Hello! I'm ready to practice this situation in English.", ko: "안녕하세요! 이 상황을 영어로 연습할 준비가 됐어요." }
+          ]
+        },
+        {
+          tutorEn: "Of course! I'd be happy to help. Could you tell me a bit more about what you need?",
+          tutorKo: "물론이죠! 기꺼이 도와드릴게요. 어떤 게 필요하신지 조금 더 말씀해 주시겠어요?",
+          hints: [
+            { en: "Sure! I'm looking for the best option for today.", ko: "네! 오늘 가장 좋은 옵션을 찾고 있어요." },
+            { en: "Actually, it's my first time here. What do you recommend?", ko: "사실 여기 처음 왔어요. 어떤 걸 추천하시나요?" }
+          ]
+        },
+        {
+          tutorEn: "That makes total sense! Let me take care of that for you right away. Is there anything else you'd like to ask?",
+          tutorKo: "완전 이해했어요! 바로 처리해 드릴게요. 더 궁금하거나 요청하실 게 있나요?",
+          hints: [
+            { en: "No, that's everything! Thank you so much for your help.", ko: "아니요, 그게 다예요! 도와주셔서 정말 감사합니다." },
+            { en: "Yes, how long will it take from here?", ko: "네, 여기서 얼마나 걸릴까요?" }
+          ]
+        },
+        {
+          tutorEn: "Awesome! You handled this custom scenario like a true native speaker. Great job!",
+          tutorKo: "멋져요! 직접 만든 상황을 진짜 원어민처럼 매끄럽게 해냈어요. 정말 잘했어요!",
+          hints: [
+            { en: "Thank you! Practicing my own situation was super helpful!", ko: "감사합니다! 제 상황을 직접 연습하니 정말 도움이 됐어요!" }
+          ]
+        }
+      ]
+    };
+    enterClassroom();
+  }
+
+  $('btnStartCall').addEventListener('click', () => { state.customTopic = null; enterClassroom(); });
   const btnHeroStart = $('btnHeroStart');
-  if (btnHeroStart) btnHeroStart.addEventListener('click', enterClassroom);
-  $('btnReplayTutor').addEventListener('click', () => speakEnglish(state.lastTutorEn));
+  if (btnHeroStart) btnHeroStart.addEventListener('click', () => { state.customTopic = null; enterClassroom(); });
+
+  const btnStartCustom = $('btnStartCustomRoleplay');
+  if (btnStartCustom) btnStartCustom.addEventListener('click', startCustomRoleplay);
+
+  const chkHF = $('chkHandsFreeLobby');
+  if (chkHF) chkHF.addEventListener('change', (e) => {
+    state.handsFreeMode = e.target.checked;
+    if (state.handsFreeMode) state.subwayMode = false;
+    syncModeButtonsUI();
+    if (state.handsFreeMode) showMotivationToast('🎧 핸즈프리 모드 ON — 튜터 발화 후 마이크가 자동 켜집니다');
+  });
+
+  const chkSub = $('chkSubwayLobby');
+  if (chkSub) chkSub.addEventListener('change', (e) => {
+    state.subwayMode = e.target.checked;
+    if (state.subwayMode) state.handsFreeMode = false;
+    syncModeButtonsUI();
+    if (state.subwayMode) showMotivationToast('🚇 지하철 무음 모드 ON — 소리 없이 터치로 연습합니다');
+  });
+
+  const btnModeHF = $('btnModeHandsFree');
+  if (btnModeHF) btnModeHF.addEventListener('click', () => {
+    state.handsFreeMode = !state.handsFreeMode;
+    if (state.handsFreeMode) state.subwayMode = false;
+    syncModeButtonsUI();
+    showMotivationToast(state.handsFreeMode ? '🎧 핸즈프리 ON (자동 마이크 전환)' : '🎧 핸즈프리 OFF');
+  });
+
+  const btnModeSub = $('btnModeSubway');
+  if (btnModeSub) btnModeSub.addEventListener('click', () => {
+    state.subwayMode = !state.subwayMode;
+    if (state.subwayMode) {
+      state.handsFreeMode = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+    syncModeButtonsUI();
+    showMotivationToast(state.subwayMode ? '🚇 지하철 무음 모드 ON (자막+힌트 연습)' : '🚇 지하철 모드 OFF (음성 복원)');
+  });
+
+  const btnOpenVault = $('btnOpenVault');
+  if (btnOpenVault) btnOpenVault.addEventListener('click', () => {
+    renderVaultModal();
+    $('vaultModal').classList.remove('hidden');
+  });
+  const btnCloseVault = $('btnCloseVault');
+  if (btnCloseVault) btnCloseVault.addEventListener('click', () => $('vaultModal').classList.add('hidden'));
+
+  $('btnReplayTutor').addEventListener('click', () => speakEnglish(state.lastTutorEn, true));
   $('btnSpeakMic').addEventListener('click', toggleVoiceInput);
   $('btnToggleCam').addEventListener('click', () => {
     if (state.camEnabled) stopWebcam();

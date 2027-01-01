@@ -355,6 +355,200 @@ body {
   font-weight: 800;
 }
 
+/* ==================== WEEKLY 1,100-SENTENCE TRACKER & MODES ==================== */
+.weekly-tracker-card {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #fff;
+  border-radius: 22px;
+  padding: 22px 24px;
+  margin-bottom: 28px;
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.16);
+}
+
+.wt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.wt-badge {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #93c5fd;
+  background: rgba(28, 73, 255, 0.28);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.wt-top h3 {
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.wt-top h3 strong {
+  color: #60a5fa;
+  font-size: 22px;
+}
+
+.wt-modes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mode-toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  user-select: none;
+}
+
+.mode-toggle-chip:has(input:checked) {
+  background: var(--speak-blue);
+  border-color: #60a5fa;
+  box-shadow: 0 6px 16px rgba(28, 73, 255, 0.4);
+}
+
+.mode-toggle-chip input {
+  accent-color: #fff;
+  cursor: pointer;
+}
+
+.wt-bar-bg {
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.wt-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1c49ff, #38bdf8, #34d399);
+  transition: width 0.35s ease;
+}
+
+.wt-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+/* Custom Roleplay Box */
+.custom-roleplay-box {
+  margin-top: 16px;
+  background: var(--speak-blue-soft);
+  border: 1.5px dashed #93c5fd;
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+
+.cr-head {
+  font-size: 13.5px;
+  color: #1e3a8a;
+  margin-bottom: 10px;
+}
+
+.cr-row {
+  display: flex;
+  gap: 10px;
+}
+
+.cr-row input {
+  flex: 1;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.cr-row input:focus {
+  border-color: var(--speak-blue);
+}
+
+.btn-cr-start {
+  background: var(--speak-blue);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  padding: 0 18px;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Inline Feedback Action Buttons & Pronunciation Score */
+.fb-score-pill {
+  display: inline-block;
+  margin-left: 6px;
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+}
+
+.fb-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.fb-mini-btn {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fb-mini-btn:hover {
+  background: var(--speak-blue);
+  border-color: var(--speak-blue);
+  color: #fff;
+}
+
+/* Motivation Toast */
+.motivation-toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 120;
+  background: #0f172a;
+  color: #fff;
+  border: 1px solid #38bdf8;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+  white-space: nowrap;
+}
+
 /* ==================== PILLARS ==================== */
 .pillars-grid {
   display: grid;
@@ -1456,7 +1650,17 @@ body {
   .class-level-pill, .turn-counter { display: none; }
   .class-topic-title { font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
   .call-timer { font-size: 12px; padding: 3px 7px; }
-  .class-right { width: 100%; justify-content: space-between; gap: 6px; }
+  .class-right {
+    width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 5px;
+    padding-bottom: 2px;
+  }
+  .cr-row { flex-direction: column; }
+  .btn-cr-start { padding: 11px 16px; }
+  .wt-footer { flex-direction: column; gap: 3px; }
   .speed-control span { display: none; }
   .speed-control select { font-size: 11.5px; padding: 4px 6px; }
   .btn-class-chip, .btn-end-sm { font-size: 11.5px; padding: 4px 10px; }
