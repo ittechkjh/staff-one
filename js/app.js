@@ -209,6 +209,12 @@
   const savedGeminiModel = safeStorage.get('speaklive_gemini_model', 'gemini-2.5-flash-lite');
   const initialGeminiModel = ALLOWED_GEMINI_MODELS.includes(savedGeminiModel) ? savedGeminiModel : 'gemini-2.5-flash-lite';
 
+  const savedGeminiKey = safeStorage.get('speaklive_gemini_key', '');
+  const savedAiAudioPref = safeStorage.get('speaklive_ai_audio_mode', '');
+  const initialAiAudioMode = savedAiAudioPref === ''
+    ? Boolean(savedGeminiKey)
+    : savedAiAudioPref === '1';
+
   const state = {
     profileId: initialProfileId,
     level: 'elementary',
@@ -226,6 +232,8 @@
     sttBufferFinal: '',
     sttBufferInterim: '',
     lipSyncInterval: null,
+    micMeterRaf: null,
+    micAudioCtx: null,
     sessionId: 0,
     isProcessingTurn: false,
     subtitlesOn: true,
@@ -242,7 +250,7 @@
     conversationHistory: [],
     sessionWeaknesses: {},
     currentMissions: [],
-    geminiApiKey: safeStorage.get('speaklive_gemini_key', ''),
+    geminiApiKey: savedGeminiKey,
     geminiModel: initialGeminiModel,
     lastLatencyMs: 0,
     apiUsage: loadApiUsage(),
@@ -251,7 +259,7 @@
     weeklySentences: initialProgress.weekly,
     handsFreeMode: false,
     subwayMode: false,
-    aiAudioMode: false,
+    aiAudioMode: initialAiAudioMode,
     aiAudioRecorder: null,
     aiAudioStream: null,
     aiAudioChunks: [],
@@ -278,6 +286,7 @@
     state.sttSilenceTimer = null;
     state.lipSyncInterval = null;
     setTutorMouthOpen(false);
+    stopMicMeter();
   }
 
   function setTutorMouthOpen(open) {
@@ -846,32 +855,32 @@
     };
 
     rec.onresult = (e) => {
-      let finalChunk = '';
-      let interimChunk = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
+      // Rebuild cleanly from index 0 to prevent Android Chrome duplicate-word bugs
+      let finalAll = '';
+      let interimAll = '';
+      for (let i = 0; i < e.results.length; i++) {
         const resList = e.results[i];
-        // Pick highest-confidence clean English alternative among up to 5 candidates
         let best = resList[0];
         for (let a = 1; a < resList.length; a++) {
           if ((resList[a].confidence || 0) > (best.confidence || 0) && /[a-zA-Z]/.test(resList[a].transcript)) {
             best = resList[a];
           }
         }
-        const seg = best ? best.transcript : '';
-        if (resList.isFinal) finalChunk += `${seg} `;
-        else interimChunk += seg;
+        const seg = best ? best.transcript.trim() : '';
+        if (!seg) continue;
+        if (resList.isFinal) finalAll += `${seg} `;
+        else interimAll += `${seg} `;
       }
-      if (finalChunk) state.sttBufferFinal = `${state.sttBufferFinal} ${finalChunk}`.trim();
-      state.sttBufferInterim = interimChunk.trim();
+      state.sttBufferFinal = finalAll.trim();
+      state.sttBufferInterim = interimAll.trim();
 
       const preview = `${state.sttBufferFinal} ${state.sttBufferInterim}`.trim();
       if (preview) {
         updateLiveSttBar(true, `🎙️ "${preview}"`);
-        // 1.35초 침묵 감지 시 문장 완성으로 판단해 빠르게 자동 전송!
         clearTimeout(state.sttSilenceTimer);
         state.sttSilenceTimer = setTimeout(() => {
           flushSttTranscript();
-        }, 1350);
+        }, 1400);
       }
     };
 
@@ -934,8 +943,74 @@
     });
   }
 
+  function stopMicMeter() {
+    if (state.micMeterRaf) {
+      cancelAnimationFrame(state.micMeterRaf);
+      state.micMeterRaf = null;
+    }
+    if (state.micAudioCtx) {
+      try { state.micAudioCtx.close(); } catch { /* ignore */ }
+      state.micAudioCtx = null;
+    }
+    const fill = $('micMeterFill');
+    if (fill) fill.style.width = '8%';
+  }
+
+  function startMicMeterWithVAD(stream, onAutoSilenceStop) {
+    stopMicMeter();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    try {
+      const ctx = new AudioCtx();
+      state.micAudioCtx = ctx;
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      source.connect(analyser);
+
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      const fill = $('micMeterFill');
+      let heardSpeech = false;
+      let silenceStart = 0;
+
+      const tick = () => {
+        if (!state.isListening) {
+          stopMicMeter();
+          return;
+        }
+        analyser.getByteTimeDomainData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = (data[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / data.length);
+        const pct = Math.min(100, Math.max(8, Math.round(rms * 420)));
+        if (fill) fill.style.width = `${pct}%`;
+
+        // Auto-detect speech end (after speaking, 1.7s silence -> auto send!)
+        if (rms > 0.025) {
+          heardSpeech = true;
+          silenceStart = 0;
+        } else if (heardSpeech) {
+          if (!silenceStart) silenceStart = performance.now();
+          else if (performance.now() - silenceStart > 1700) {
+            stopMicMeter();
+            if (onAutoSilenceStop) onAutoSilenceStop();
+            return;
+          }
+        }
+        state.micMeterRaf = requestAnimationFrame(tick);
+      };
+      state.micMeterRaf = requestAnimationFrame(tick);
+    } catch {
+      // ignore AudioContext restriction
+    }
+  }
+
   async function toggleAiAudioRecording() {
     if (state.aiAudioRecorder && state.aiAudioRecorder.state === 'recording') {
+      stopMicMeter();
       state.aiAudioRecorder.stop();
       return;
     }
@@ -951,10 +1026,18 @@
     try {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       clearTimeout(state.handsFreeTimer);
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        }
+      });
       const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
         ? 'audio/webm;codecs=opus'
-        : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+        : (MediaRecorder.isTypeSupported('audio/webm')
+          ? 'audio/webm'
+          : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : ''));
       const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
 
       state.aiAudioStream = stream;
@@ -964,13 +1047,20 @@
       btnSpeakMic.classList.add('listening');
       micLiveIndicator.classList.add('listening');
       micBtnLabel.textContent = '전송하기';
-      updateLiveSttBar(true, '✨ AI 고정밀 음성 녹음 중... 말 끝나면 [지금 전송] 또는 마이크 버튼을 누르세요!');
+      updateLiveSttBar(true, '✨ AI 고정밀 음성 듣는 중... 영어로 말씀하시면 끝나자마자 자동 인식해요!');
+
+      startMicMeterWithVAD(stream, () => {
+        if (state.aiAudioRecorder && state.aiAudioRecorder.state === 'recording') {
+          state.aiAudioRecorder.stop();
+        }
+      });
 
       recorder.ondataavailable = (e) => {
         if (e.data && e.data.size > 0) state.aiAudioChunks.push(e.data);
       };
 
       recorder.onstop = async () => {
+        stopMicMeter();
         if (state.aiAudioStream) {
           state.aiAudioStream.getTracks().forEach((t) => t.stop());
           state.aiAudioStream = null;
@@ -981,7 +1071,7 @@
         const blob = new Blob(state.aiAudioChunks, { type: recorder.mimeType || 'audio/webm' });
         state.aiAudioChunks = [];
         if (blob.size < 800) {
-          showMotivationToast('🎙️ 음성이 너무 짧아요. 한 문장 이상 말씀해 보세요!');
+          showMotivationToast('🎙️ 음성이 너무 짧아요. 마이크 가까이에서 한 문장 말씀해 보세요!');
           return;
         }
         await sendAudioDirectlyToGemini(blob);
@@ -989,6 +1079,7 @@
 
       recorder.start();
     } catch {
+      stopMicMeter();
       stopListeningUI();
       showMotivationToast('🎙️ 마이크 권한을 허용해 주세요!');
     }
@@ -998,11 +1089,14 @@
     if (state.isProcessingTurn || classroomView.classList.contains('hidden')) return;
     state.isProcessingTurn = true;
     const mySession = state.sessionId;
-    tutorStatusText.textContent = '✨ AI가 목소리 분석 중...';
+    tutorStatusText.textContent = '✨ AI가 목소리 인식 중...';
 
     try {
       const b64 = await blobToBase64(audioBlob);
-      const cleanMime = (audioBlob.type || 'audio/webm').split(';')[0];
+      const rawMime = (audioBlob.type || 'audio/webm').split(';')[0].trim();
+      const cleanMime = /^(audio\/webm|audio\/mp4|audio\/ogg|audio\/wav|audio\/mpeg)$/i.test(rawMime)
+        ? rawMime
+        : 'audio/webm';
       const topic = getCurrentTopic();
       const lvl = getCurrentLevelObj();
       const recentHistory = state.conversationHistory
@@ -1010,11 +1104,13 @@
         .map((m) => `${m.role === 'tutor' ? 'T' : 'S'}: ${m.text}`)
         .join('\n');
 
-      const prompt = `Listen to the Korean student's English audio carefully (even with Korean accent).
-Role: ${getCurrentTutor().name} (US English tutor). Level: ${lvl.label}. Topic: "${topic.enTitle}".
-History:
+      const prompt = `You are ${getCurrentTutor().name}, a US English tutor. Level: ${lvl.label}. Topic: "${topic.enTitle}".
+Tutor just asked: "${state.lastTutorEn}"
+Recent history:
 ${recentHistory || '(start)'}
-1) Transcribe what the student said in "heard" (accurate English).
+
+Listen VERY carefully to the Korean student's English audio (be forgiving of Korean accent, slight pronunciation errors, or short pauses, and use the conversation context above to understand what they meant).
+1) Put the exact English words they spoke in "heard". (If they spoke Korean or mixed Korean+English, transcribe it naturally into the English they intended).
 2) If they asked a question, answer it directly first, then continue naturally in 1-2 short US English sentences in "en".
 3) Return raw JSON only: {"heard":"...","en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"en":"...","ko":"..."}]}`;
 
@@ -1036,7 +1132,7 @@ ${recentHistory || '(start)'}
             }],
             generationConfig: {
               responseMimeType: 'application/json',
-              temperature: 0.5,
+              temperature: 0.4,
               maxOutputTokens: 320,
               thinkingConfig: { thinkingBudget: 0 }
             }
@@ -2160,6 +2256,7 @@ Return raw JSON only: {"en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"
       return;
     }
     state.aiAudioMode = !state.aiAudioMode;
+    safeStorage.set('speaklive_ai_audio_mode', state.aiAudioMode ? '1' : '0');
     syncModeButtonsUI();
     showMotivationToast(state.aiAudioMode
       ? '✨ AI 고정밀 음성 ON — Gemini가 내 목소리를 직접 들어 인식률이 대폭 올라가요!'
@@ -2445,14 +2542,19 @@ Return raw JSON only: {"en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"
   $('btnCloseSettings').addEventListener('click', () => settingsModal.classList.add('hidden'));
   $('btnSaveSettings').addEventListener('click', () => {
     state.geminiApiKey = geminiKeyInput.value.trim();
+    if (state.geminiApiKey) {
+      state.aiAudioMode = true;
+      safeStorage.set('speaklive_ai_audio_mode', '1');
+    }
     if (geminiModelSelect && ALLOWED_GEMINI_MODELS.includes(geminiModelSelect.value)) {
       state.geminiModel = geminiModelSelect.value;
     }
     safeStorage.set('speaklive_gemini_key', state.geminiApiKey);
     safeStorage.set('speaklive_gemini_model', state.geminiModel);
+    syncModeButtonsUI();
     updateAiModeNotice();
     settingsModal.classList.add('hidden');
-    showMotivationToast(`⚙️ 설정 저장 완료 (모델: ${state.geminiModel})`);
+    showMotivationToast(`⚙️ 설정 저장 완료 (✨ AI 고정밀 음성 자동 활성화!)`);
   });
   $('btnClearKey').addEventListener('click', () => {
     state.geminiApiKey = '';

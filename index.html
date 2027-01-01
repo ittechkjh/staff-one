@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=15" />
+  <link rel="stylesheet" href="css/style.css?v=16" />
 </head>
 <body>
   <!-- ==================== 1. SPEAK-STYLE LANDING & LEVEL SELECTOR ==================== -->
@@ -521,9 +521,12 @@
           <div id="hintChips" class="hint-chips"></div>
         </div>
 
-        <!-- Live Interim Speech Preview Bar -->
+        <!-- Live Interim Speech Preview Bar + Real-Time Mic Volume Meter -->
         <div id="liveSttBar" class="live-stt-bar hidden" aria-live="polite">
           <span class="stt-live-dot"></span>
+          <div class="mic-meter-wrap" title="실시간 마이크 입력 크기">
+            <div id="micMeterFill" class="mic-meter-fill"></div>
+          </div>
           <span id="liveSttText">듣고 있어요... 영어로 편하게 말씀하세요</span>
           <button type="button" id="btnSendSttNow" class="btn-stt-send">지금 전송</button>
         </div>
@@ -692,7 +695,7 @@
   <!-- Milestone Toast -->
   <div id="motivationToast" class="motivation-toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="js/curriculum.js?v=15"></script>
-  <script src="js/app.js?v=15"></script>
+  <script src="js/curriculum.js?v=16"></script>
+  <script src="js/app.js?v=16"></script>
 </body>
 </html>

@@ -1957,6 +1957,23 @@ select:focus-visible {
   animation: blink 1s infinite;
 }
 
+.mic-meter-wrap {
+  width: 44px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.mic-meter-fill {
+  width: 8%;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #34d399, #fbbf24, #ef4444);
+  transition: width 0.08s linear;
+}
+
 #liveSttText {
   flex: 1;
   min-width: 0;
