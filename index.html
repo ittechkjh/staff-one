@@ -1,193 +1,328 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>서울 골목길 3D 런너 | SEOUL ALLEY RUN 3D</title>
-  <meta name="description" content="실제 한국 골목길(을지로·북촌·연남동) 사이사이를 3D 캐릭터로 직접 뛰어다니며 비밀 지름길을 뚫고 우승하는 3인칭 3D 골목 레이스 게임!">
-
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-  <link rel="stylesheet" href="css/game.css?v=3drun">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpeakLive | 초·중·고 맞춤 1:1 화상 영어 회화</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="relative w-screen h-screen overflow-hidden bg-slate-950">
-
-  <!-- FULL-SCREEN 3D SEOUL ALLEY CANVAS -->
-  <canvas id="game-canvas" class="block w-full h-full"></canvas>
-
-  <!-- ========================================================================
-       1. TOP HUD (RANKINGS + TIMER/DISTANCE + LIVE ALLEY MINIMAP)
-       ======================================================================== -->
-  <header class="fixed top-3 left-3 right-3 z-20 pointer-events-none flex items-start justify-between gap-2">
-    <!-- Left: Course & Live 1~4th Rankings -->
-    <div class="pointer-events-auto flex flex-col gap-2 max-w-[215px] sm:max-w-[245px]">
-      <div class="hud-glass rounded-2xl px-3 py-2 flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center text-sm shadow">🏃</div>
-        <div class="min-w-0">
-          <div id="hud-course-name" class="text-xs font-black text-white truncate">을지로·익선동 노포 골목</div>
-          <div id="hud-district" class="text-[10px] font-bold text-slate-400">서울 중구</div>
+<body>
+  <!-- ==================== 1. LOBBY / LEVEL & TOPIC SELECTION ==================== -->
+  <div id="lobbyView" class="lobby-view">
+    <header class="top-nav">
+      <div class="nav-inner">
+        <div class="brand">
+          <span class="brand-icon">🎥</span>
+          <span class="brand-name">SpeakLive</span>
+          <span class="brand-tag">초·중·고 화상 영어</span>
+        </div>
+        <div class="nav-right">
+          <span class="status-pill"><span class="dot-green"></span>원어민 AI 튜터 대기 중</span>
+          <button id="btnOpenSettings" class="btn-outline-sm" title="음성/API 설정">⚙️ 설정</button>
         </div>
       </div>
+    </header>
 
-      <div id="hud-standings" class="hud-glass rounded-2xl p-2 space-y-1 text-xs"></div>
-    </div>
-
-    <!-- Center: Timer, Remaining Distance, Shortcuts -->
-    <div class="pointer-events-auto hidden md:flex items-center gap-4 hud-glass rounded-2xl px-5 py-2.5">
-      <div class="text-center">
-        <div class="text-[10px] font-bold text-slate-400">경과 시간</div>
-        <div id="hud-timer" class="font-mono-num text-lg font-black text-white">00:00.0</div>
-      </div>
-      <div class="w-px h-7 bg-slate-700"></div>
-      <div class="text-center">
-        <div class="text-[10px] font-bold text-slate-400">목표까지</div>
-        <div id="hud-dist" class="font-mono-num text-lg font-black text-emerald-400">-- m</div>
-      </div>
-      <div class="w-px h-7 bg-slate-700"></div>
-      <div class="text-center">
-        <div class="text-[10px] font-bold text-slate-400">지름길 통과</div>
-        <div id="hud-shortcuts" class="font-mono-num text-lg font-black text-amber-400">0회</div>
-      </div>
-    </div>
-
-    <!-- Right: Live Tactical Alley Minimap + Controls -->
-    <div class="pointer-events-auto flex flex-col items-end gap-2">
-      <div class="flex items-center gap-1.5">
-        <button id="btn-sound" type="button" title="효과음 켜기/끄기" class="hud-glass rounded-xl p-2 text-slate-200 hover:text-white">
-          <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
-        </button>
-        <button id="btn-open-lobby" type="button" class="hud-glass rounded-xl px-3 py-2 text-xs font-extrabold text-white hover:bg-slate-800 flex items-center gap-1">
-          <i data-lucide="map" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>코스 변경</span>
-        </button>
-      </div>
-
-      <!-- 2D Minimap Radar -->
-      <div class="hud-glass rounded-2xl p-2 flex flex-col items-center">
-        <canvas id="minimap-canvas" width="135" height="135" class="rounded-lg border border-slate-700"></canvas>
-        <div class="flex items-center gap-2 text-[9px] font-bold text-slate-400 mt-1">
-          <span class="text-orange-400">■ 지름길</span>
-          <span class="text-emerald-400">■ 목표</span>
-          <span class="text-sky-400">● 나</span>
+    <main class="lobby-main">
+      <!-- Hero -->
+      <section class="hero-card">
+        <div class="hero-text">
+          <div class="hero-badge">1:1 실시간 화상 · 음성 인식 · 즉시 표현 교정</div>
+          <h1>내 수준에 딱 맞는<br /><span class="highlight">초·중·고 일상 화상 영어</span></h1>
+          <p>웹캠과 마이크로 원어민 튜터와 얼굴을 보며 일상 영어를 연습하세요. 수준별 말하기 속도, 자막, 한글 해석, 추천 답변 힌트와 실시간 교정 피드백까지 무료로 제공합니다.</p>
         </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Event Toast -->
-  <div id="event-toast" class="event-toast"></div>
-
-  <!-- Countdown Overlay -->
-  <div id="countdown-overlay" class="hidden fixed inset-0 z-30 pointer-events-none flex items-center justify-center">
-    <div id="countdown-num" class="text-8xl font-black text-amber-400 drop-shadow-[0_6px_28px_rgba(0,0,0,0.85)]">3</div>
-  </div>
-
-  <!-- ========================================================================
-       2. BOTTOM STAMINA, KEYBOARD GUIDE & TOUCH CONTROLS
-       ======================================================================== -->
-  <div class="fixed bottom-4 left-3 right-3 z-20 pointer-events-none flex items-end justify-between gap-3">
-    <!-- Left Touch / Mouse D-Pad -->
-    <div class="pointer-events-auto grid grid-cols-3 gap-1.5 w-32 sm:w-36">
-      <div></div>
-      <button id="ctrl-up" type="button" class="dpad-btn">▲</button>
-      <div></div>
-      <button id="ctrl-left" type="button" class="dpad-btn">◀</button>
-      <button id="ctrl-down" type="button" class="dpad-btn">▼</button>
-      <button id="ctrl-right" type="button" class="dpad-btn">▶</button>
-    </div>
-
-    <!-- Center Stamina Bar -->
-    <div class="pointer-events-auto hud-glass rounded-2xl px-4 py-2.5 flex-1 max-w-md hidden sm:block">
-      <div class="flex items-center justify-between text-[11px] font-extrabold mb-1">
-        <span class="text-slate-300">⚡ 스태미나</span>
-        <span id="hud-stamina-text" class="font-mono-num text-amber-400">100%</span>
-      </div>
-      <div class="h-2.5 rounded-full bg-slate-800 overflow-hidden">
-        <div id="hud-stamina-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-100" style="width: 100%"></div>
-      </div>
-      <div class="text-[10px] text-slate-400 mt-1 text-center">
-        <code>W/A/S/D</code> 또는 <code>방향키</code> 달리기 · <code>Space</code> 점프 · <code>Shift</code> 전력질주
-      </div>
-    </div>
-
-    <!-- Right Action Buttons (Jump & Dash) -->
-    <div class="pointer-events-auto flex items-center gap-2">
-      <button id="btn-jump" type="button"
-        class="px-4 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white text-xs sm:text-sm font-black shadow-lg shadow-sky-600/30 border border-sky-400/50">
-        ⬆ 점프
-      </button>
-      <button id="btn-dash" type="button"
-        class="boost-btn px-4 py-3.5 rounded-2xl text-white text-xs sm:text-sm font-black border border-amber-300/50">
-        🔥 대시
-      </button>
-    </div>
-  </div>
-
-  <!-- ========================================================================
-       3. START LOBBY MODAL
-       ======================================================================== -->
-  <div id="lobby-modal" class="fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-[#0f172a] border border-slate-700/80 rounded-3xl w-full max-w-2xl max-h-[92vh] overflow-y-auto p-6 sm:p-7 shadow-2xl">
-      <div class="flex items-center gap-3 mb-5">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 flex items-center justify-center text-2xl shadow-lg">🏃</div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-xl sm:text-2xl font-black text-white">서울 골목길 3D 런너</h1>
-            <span class="px-2 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/40 text-[10px] font-extrabold text-orange-300">3D 3인칭 골목 레이스</span>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <strong>3단계</strong>
+            <span>초·중·고 맞춤 난이도</span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5">사진관·전자오락실 간판과 전깃줄이 얽힌 진짜 서울 골목 사이사이를 직접 뛰어 우승하세요!</p>
+          <div class="stat-box">
+            <strong>12+</strong>
+            <span>실전 일상 회화 주제</span>
+          </div>
+          <div class="stat-box">
+            <strong>실시간</strong>
+            <span>음성인식 &amp; 교정 리포트</span>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="mb-5">
-        <div class="text-xs font-extrabold text-slate-300 mb-2">서울 골목 코스 선택</div>
-        <div id="lobby-course-list" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-      </div>
+      <!-- Step 1: Level Selector -->
+      <section class="section-block">
+        <div class="section-header">
+          <span class="step-num">STEP 1</span>
+          <h2>학습 수준을 선택하세요</h2>
+        </div>
+        <div class="level-grid" id="levelGrid">
+          <button class="level-card active" data-level="elementary">
+            <div class="level-top">
+              <span class="level-emoji">🌱</span>
+              <span class="level-badge elem">초등 수준</span>
+            </div>
+            <h3>초등 기초 일상 영어</h3>
+            <p>짧고 쉬운 문장 · 천천히 또박또박 발음(0.85x) · 한글 해석 &amp; 추천 답변 힌트 제공</p>
+            <div class="level-meta">CEFR A1 · 기초 어휘 500</div>
+          </button>
 
-      <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-        <div>
-          <div class="font-extrabold text-sky-400 mb-1">🏃 3인칭 직접 달리기</div>
-          <p class="text-[11px] text-slate-400 leading-relaxed"><code class="text-white">WASD / 방향키</code>로 골목 코너를 돌고, <code class="text-white">Shift</code>로 전력질주 하세요.</p>
-        </div>
-        <div>
-          <div class="font-extrabold text-orange-400 mb-1">⚡ 비밀 지름길 아치</div>
-          <p class="text-[11px] text-slate-400 leading-relaxed">미니맵의 <strong class="text-orange-400">주황색 칸</strong>과 골목 사이 <strong class="text-orange-300">⚡ 지름길</strong> 아치를 통과하면 거리가 대폭 줄어듭니다!</p>
-        </div>
-        <div>
-          <div class="font-extrabold text-emerald-400 mb-1">⬆ 점프 &amp; 편의점 음료</div>
-          <p class="text-[11px] text-slate-400 leading-relaxed">골목의 택배박스·파란 의자는 <code class="text-white">Space</code> 점프로 넘고, 파란 음료를 먹어 스태미나를 채우세요!</p>
-        </div>
-      </div>
+          <button class="level-card" data-level="middle">
+            <div class="level-top">
+              <span class="level-emoji">📘</span>
+              <span class="level-badge mid">중등 수준</span>
+            </div>
+            <h3>중등 실전 일상 회화</h3>
+            <p>카페·길찾기·취미·쇼핑 등 실생활 표현 · 자연스러운 속도(1.0x) · 문법 교정 피드백</p>
+            <div class="level-meta">CEFR A2–B1 · 실전 패턴</div>
+          </button>
 
-      <button id="btn-start-race" type="button"
-        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-orange-500 to-rose-600 hover:from-orange-400 hover:to-rose-500 text-white font-black text-base shadow-xl shadow-orange-600/30 transition-all">
-        🏁 3D 골목길 레이스 출발!
-      </button>
+          <button class="level-card" data-level="high">
+            <div class="level-top">
+              <span class="level-emoji">🎓</span>
+              <span class="level-badge high">고등 수준</span>
+            </div>
+            <h3>고등 심화 · 의견 말하기</h3>
+            <p>진로·SNS·해외여행 트러블·환경 등 심화 일상 · 원어민 속도(1.08x) · 고급 표현 업그레이드</p>
+            <div class="level-meta">CEFR B1–B2 · 원어민 패러프레이징</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 2: Tutor Selector -->
+      <section class="section-block">
+        <div class="section-header">
+          <span class="step-num">STEP 2</span>
+          <h2>함께할 원어민 튜터를 선택하세요</h2>
+        </div>
+        <div class="tutor-grid" id="tutorGrid"></div>
+      </section>
+
+      <!-- Step 3: Everyday Topic Selector -->
+      <section class="section-block">
+        <div class="section-header">
+          <span class="step-num">STEP 3</span>
+          <h2 id="topicSectionTitle">초등 일상 회화 주제를 선택하세요</h2>
+        </div>
+        <div class="topic-grid" id="topicGrid"></div>
+      </section>
+
+      <!-- Launch CTA -->
+      <div class="launch-bar">
+        <div class="launch-summary">
+          <span id="selectedSummaryText">🌱 초등 수준 · Emma (미국) · 자기소개와 첫인사</span>
+        </div>
+        <button id="btnStartCall" class="btn-primary-lg">
+          🎥 1:1 화상 영어 수업 입장하기
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== 2. LIVE 1:1 VIDEO CLASSROOM ==================== -->
+  <div id="classroomView" class="classroom-view hidden">
+    <!-- Top Bar -->
+    <header class="class-topbar">
+      <div class="class-left">
+        <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+        <span id="classLevelPill" class="class-level-pill">초등 수준</span>
+        <span id="classTopicTitle" class="class-topic-title">자기소개와 첫인사</span>
+      </div>
+      <div class="class-center">
+        <span id="callTimer" class="call-timer">00:00</span>
+        <span id="turnCounter" class="turn-counter">대화 0 / 6턴</span>
+      </div>
+      <div class="class-right">
+        <label class="speed-control" title="튜터 말하기 속도">
+          <span>속도</span>
+          <select id="speedSelect">
+            <option value="0.75">0.75x (매우 느림)</option>
+            <option value="0.85">0.85x (초등 추천)</option>
+            <option value="1.0">1.0x (보통)</option>
+            <option value="1.12">1.12x (원어민)</option>
+          </select>
+        </label>
+        <button id="btnToggleSub" class="btn-class-chip active">자막 ON</button>
+        <button id="btnToggleKo" class="btn-class-chip active">해석 ON</button>
+        <button id="btnEndCallTop" class="btn-end-sm">수업 종료</button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <div class="class-body">
+      <!-- Left: Video Stage -->
+      <section class="video-stage">
+        <div class="tutor-video-frame" id="tutorVideoFrame">
+          <!-- Studio Background & Animated Tutor -->
+          <div class="studio-bg">
+            <div class="studio-window"></div>
+            <div class="studio-plant"></div>
+            <div class="studio-bookshelf"></div>
+          </div>
+
+          <div class="tutor-avatar-wrap" id="tutorAvatarWrap">
+            <div class="tutor-portrait" id="tutorPortrait">
+              <!-- Dynamic SVG Tutor rendered by JS -->
+            </div>
+            <div class="audio-wave" id="tutorAudioWave">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="tutor-nametag">
+            <span id="tutorVideoName">Emma · 미국 튜터</span>
+            <span id="tutorStatusText" class="tutor-speaking-badge">대기 중</span>
+          </div>
+
+          <!-- Live Subtitle Overlay -->
+          <div class="subtitle-overlay" id="subtitleOverlay">
+            <div id="subtitleEn" class="sub-en">Hello! Nice to meet you!</div>
+            <div id="subtitleKo" class="sub-ko">안녕! 만나서 반가워!</div>
+          </div>
+
+          <!-- PiP Self Webcam View -->
+          <div class="self-pip" id="selfPip">
+            <video id="localVideo" autoplay muted playsinline></video>
+            <div id="camOffFallback" class="cam-off-fallback">
+              <div class="self-avatar">🧑‍🎓</div>
+              <span>카메라 꺼짐</span>
+            </div>
+            <div class="pip-label">
+              <span>나 (Student)</span>
+              <span id="micLiveIndicator" class="mic-dot"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Call Controls -->
+        <div class="call-dock">
+          <button id="btnToggleCam" class="dock-btn" title="내 카메라 켜기/끄기">
+            <span class="dock-ico">📷</span>
+            <span class="dock-txt">카메라</span>
+          </button>
+
+          <button id="btnReplayTutor" class="dock-btn" title="튜터 문장 다시 듣기">
+            <span class="dock-ico">🔊</span>
+            <span class="dock-txt">다시 듣기</span>
+          </button>
+
+          <button id="btnSpeakMic" class="dock-btn-mic" title="클릭하고 영어로 말하기">
+            <span class="mic-pulse"></span>
+            <span class="dock-ico">🎙️</span>
+            <span id="micBtnLabel" class="dock-txt">영어로 말하기</span>
+          </button>
+
+          <button id="btnToggleHints" class="dock-btn active" title="추천 답변 힌트 보기">
+            <span class="dock-ico">💡</span>
+            <span class="dock-txt">답변 힌트</span>
+          </button>
+
+          <button id="btnEndCall" class="dock-btn danger" title="수업 종료 및 리포트 보기">
+            <span class="dock-ico">📞</span>
+            <span class="dock-txt">종료</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Live Transcript, Hints & AI Feedback -->
+      <aside class="learning-panel">
+        <div class="panel-header">
+          <h3>💬 실시간 대화 &amp; AI 표현 교정</h3>
+          <span id="sttSupportBadge" class="stt-badge">음성인식 지원</span>
+        </div>
+
+        <div id="chatLog" class="chat-log"></div>
+
+        <!-- Level-tailored Reply Hints -->
+        <div id="hintTray" class="hint-tray">
+          <div class="hint-title">💡 이렇게 말해 보세요 (클릭하면 바로 말하기)</div>
+          <div id="hintChips" class="hint-chips"></div>
+        </div>
+
+        <!-- Text Fallback Input -->
+        <form id="chatForm" class="chat-input-bar">
+          <input
+            type="text"
+            id="userTextInput"
+            placeholder="마이크가 없다면 영어로 직접 입력해 보세요..."
+            autocomplete="off"
+          />
+          <button type="submit" class="btn-send">전송</button>
+        </form>
+      </aside>
     </div>
   </div>
 
-  <!-- ========================================================================
-       4. VICTORY PODIUM MODAL
-       ======================================================================== -->
-  <div id="result-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-[#0f172a] border border-slate-700 rounded-3xl w-full max-w-md p-6 text-center shadow-2xl">
-      <div id="res-trophy" class="text-6xl mb-2">🏆</div>
-      <h2 id="res-title" class="text-2xl font-black text-white mb-1">1위 골목길 챔피언!</h2>
-      <p id="res-subtitle" class="text-xs text-slate-400 mb-5">--</p>
-      <div id="res-podium" class="space-y-2 text-left mb-5"></div>
-      <div class="grid grid-cols-2 gap-2.5">
-        <button id="btn-retry-course" type="button" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-extrabold">🔄 재도전</button>
-        <button id="btn-next-course" type="button" class="py-3 rounded-xl bg-gradient-to-r from-orange-500 to-rose-600 text-white text-xs font-extrabold">🗺 다음 골목 →</button>
+  <!-- ==================== 3. LESSON SUMMARY REPORT MODAL ==================== -->
+  <div id="reportModal" class="modal-backdrop hidden">
+    <div class="modal-card report-card">
+      <div class="report-head">
+        <span class="report-trophy">🏆</span>
+        <h2>오늘의 화상 영어 수업 리포트</h2>
+        <p id="reportSubtitle">초등 수준 · 자기소개와 첫인사 완료!</p>
+      </div>
+
+      <div class="report-metrics">
+        <div class="metric-tile">
+          <span class="m-label">수업 시간</span>
+          <strong id="repTime">00:00</strong>
+        </div>
+        <div class="metric-tile">
+          <span class="m-label">대화 턴</span>
+          <strong id="repTurns">0회</strong>
+        </div>
+        <div class="metric-tile">
+          <span class="m-label">말한 영어 단어</span>
+          <strong id="repWords">0단어</strong>
+        </div>
+        <div class="metric-tile accent">
+          <span class="m-label">종합 점수</span>
+          <strong id="repScore">92점</strong>
+        </div>
+      </div>
+
+      <div class="report-section">
+        <h4>✨ 오늘 배운 핵심 표현 복습 (클릭해서 다시 듣기)</h4>
+        <div id="repExpressions" class="rep-expressions"></div>
+      </div>
+
+      <div class="report-section">
+        <h4>📝 AI 튜터 한마디</h4>
+        <p id="repTutorComment" class="rep-comment"></p>
+      </div>
+
+      <div class="report-actions">
+        <button id="btnRetryLesson" class="btn-outline">🔄 같은 주제 다시 연습</button>
+        <button id="btnBackToLobby" class="btn-primary">🏠 다른 레벨/주제 선택하기</button>
       </div>
     </div>
   </div>
 
-  <script src="js/textures.js?v=3drun"></script>
-  <script src="js/world-builder.js?v=3drun"></script>
-  <script src="js/game3d.js?v=3drun"></script>
+  <!-- ==================== 4. SETTINGS MODAL (Optional Gemini API Key) ==================== -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card settings-card">
+      <div class="modal-head-row">
+        <h3>⚙️ 화상 영어 설정</h3>
+        <button id="btnCloseSettings" class="btn-close-x">✕</button>
+      </div>
+      <div class="settings-body">
+        <p class="settings-desc">
+          기본 내장 AI 대화 엔진은 <strong>API 키 없이 무료로 즉시 작동</strong>합니다.<br />
+          만약 더 자유로운 프리토킹을 원하시면 본인의 Google Gemini API 키를 선택 입력할 수 있습니다 (브라우저 로컬에만 저장).
+        </p>
+        <label class="field-label">
+          <span>Google Gemini API Key (선택 사항)</span>
+          <input type="password" id="geminiKeyInput" placeholder="AIza... (비워두면 기본 내장 튜터 사용)" />
+        </label>
+        <div class="settings-actions">
+          <button id="btnClearKey" class="btn-outline-sm">키 초기화</button>
+          <button id="btnSaveSettings" class="btn-primary-sm">저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/curriculum.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>
