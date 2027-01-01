@@ -1,8 +1,93 @@
 /* =====================================================================
- * SpeakLive — 1:1 화상 영어 메인 앱 (웹캠 PiP + 원어민 TTS + 음성인식 STT + AI 피드백)
+ * SpeakLive — 1:1 화상 영어 메인 앱 (웹캠 PiP + 미국 영어 TTS/STT + 실시간 AI 교정)
  * ===================================================================== */
 
 (() => {
+  // ==================== SAFE STORAGE & XSS HELPERS ====================
+  const safeStorage = {
+    get(key, fallback = '') {
+      try {
+        const v = window.localStorage.getItem(key);
+        return v === null ? fallback : v;
+      } catch {
+        return fallback;
+      }
+    },
+    set(key, val) {
+      try {
+        window.localStorage.setItem(key, String(val));
+      } catch {
+        // Ignore quota / private-browsing storage restrictions
+      }
+    },
+    remove(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch {
+        // Ignore storage errors
+      }
+    },
+    getNumber(key, fallback = 0) {
+      const n = Number(this.get(key, String(fallback)));
+      return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
+    },
+    getJSON(key, fallback) {
+      try {
+        const raw = this.get(key, '');
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        return parsed ?? fallback;
+      } catch {
+        return fallback;
+      }
+    }
+  };
+
+  function escapeHtml(str) {
+    return String(str ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c]));
+  }
+
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function loadSafeVault() {
+    const raw = safeStorage.getJSON('speaklive_vault', []);
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter((item) => item && typeof item.en === 'string' && item.en.trim())
+      .map((item) => ({ en: item.en.trim(), ko: typeof item.ko === 'string' ? item.ko : '' }))
+      .slice(0, 60);
+  }
+
+  function loadDailyAndStreak() {
+    const today = getTodayKey();
+    const lastDay = safeStorage.get('speaklive_last_day', '');
+    let daily = safeStorage.getNumber('speaklive_daily_sentences', 0);
+    let streak = Math.max(1, safeStorage.getNumber('speaklive_streak_days', 1));
+
+    if (lastDay && lastDay !== today) {
+      const prev = new Date(lastDay);
+      const curr = new Date(today);
+      const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+      daily = 0;
+      streak = diffDays === 1 ? streak + 1 : 1;
+      safeStorage.set('speaklive_daily_sentences', 0);
+      safeStorage.set('speaklive_streak_days', streak);
+    }
+    safeStorage.set('speaklive_last_day', today);
+    return { daily, streak };
+  }
+
+  const initialProgress = loadDailyAndStreak();
+
   const state = {
     level: 'elementary',
     tutorId: 'emma',
@@ -12,6 +97,11 @@
     totalWordsSpoken: 0,
     callSeconds: 0,
     timerInterval: null,
+    pendingTurnTimer: null,
+    pendingReportTimer: null,
+    handsFreeTimer: null,
+    sessionId: 0,
+    isProcessingTurn: false,
     subtitlesOn: true,
     koreanOn: true,
     hintsOn: true,
@@ -23,14 +113,24 @@
     isListening: false,
     recognition: null,
     conversationHistory: [],
-    geminiApiKey: localStorage.getItem('speaklive_gemini_key') || '',
-    dailySentences: Number(localStorage.getItem('speaklive_daily_sentences') || 0),
-    weeklySentences: Number(localStorage.getItem('speaklive_weekly_sentences') || 0),
+    geminiApiKey: safeStorage.get('speaklive_gemini_key', ''),
+    dailySentences: initialProgress.daily,
+    streakDays: initialProgress.streak,
+    weeklySentences: safeStorage.getNumber('speaklive_weekly_sentences', 0),
     handsFreeMode: false,
     subwayMode: false,
     customTopic: null,
-    savedVault: JSON.parse(localStorage.getItem('speaklive_vault') || '[]')
+    savedVault: loadSafeVault()
   };
+
+  function clearAllPendingTimers() {
+    clearTimeout(state.pendingTurnTimer);
+    clearTimeout(state.pendingReportTimer);
+    clearTimeout(state.handsFreeTimer);
+    state.pendingTurnTimer = null;
+    state.pendingReportTimer = null;
+    state.handsFreeTimer = null;
+  }
 
   function updateDailyStreakUI() {
     const el = document.getElementById('dailyStreakPill');
@@ -44,13 +144,13 @@
 
     if (wText) wText.textContent = state.weeklySentences.toLocaleString();
     if (wFill) wFill.style.width = `${Math.max(2, Math.min(100, (state.weeklySentences / 1100) * 100))}%`;
-    if (wStreak) wStreak.textContent = `연속 학습 1일차 · 오늘 ${state.dailySentences}문장 발화`;
+    if (wStreak) wStreak.textContent = `연속 학습 ${state.streakDays}일차 · 오늘 ${state.dailySentences}문장 발화`;
     if (wNext) {
       const nextMilestone = Math.ceil((state.weeklySentences + 1) / 10) * 10;
       const remain = nextMilestone - state.weeklySentences;
       wNext.textContent = `다음 배지(${nextMilestone}문장)까지 ${remain}문장!`;
     }
-    if (vBadge) vBadge.textContent = state.savedVault.length;
+    if (vBadge) vBadge.textContent = String(state.savedVault.length);
   }
 
   function showMotivationToast(msg) {
@@ -63,10 +163,12 @@
   }
 
   function saveExpressionToVault(en, ko) {
-    if (!en) return;
-    if (!state.savedVault.some((item) => item.en === en)) {
-      state.savedVault.unshift({ en, ko: ko || '미국 원어민 추천 표현' });
-      localStorage.setItem('speaklive_vault', JSON.stringify(state.savedVault.slice(0, 60)));
+    const cleanEn = String(en ?? '').trim();
+    if (!cleanEn) return;
+    if (!state.savedVault.some((item) => item.en === cleanEn)) {
+      state.savedVault.unshift({ en: cleanEn, ko: String(ko || '미국 원어민 추천 표현').trim() });
+      state.savedVault = state.savedVault.slice(0, 60);
+      safeStorage.set('speaklive_vault', JSON.stringify(state.savedVault));
       updateDailyStreakUI();
       showMotivationToast('⭐ 내 미국 영어 표현장에 저장했어요!');
     } else {
@@ -74,27 +176,71 @@
     }
   }
 
+  function removeExpressionFromVault(index) {
+    if (index < 0 || index >= state.savedVault.length) return;
+    state.savedVault.splice(index, 1);
+    safeStorage.set('speaklive_vault', JSON.stringify(state.savedVault));
+    updateDailyStreakUI();
+    renderVaultModal();
+  }
+
   function renderVaultModal() {
     const list = document.getElementById('vaultList');
     if (!list) return;
+    list.innerHTML = '';
+
     if (state.savedVault.length === 0) {
-      list.innerHTML = '<div class="rep-comment">아직 저장한 표현이 없어요. 화상 수업 중 튜터 문장이나 교정 카드의 ⭐ 저장 버튼을 눌러보세요!</div>';
+      const empty = document.createElement('div');
+      empty.className = 'rep-comment';
+      empty.textContent = '아직 저장한 표현이 없어요. 화상 수업 중 튜터 문장이나 교정 카드의 ⭐ 저장 버튼을 눌러보세요!';
+      list.appendChild(empty);
       return;
     }
-    list.innerHTML = state.savedVault.map((item, idx) => `
-      <div class="rep-exp-item" data-vidx="${idx}">
-        <div>
-          <strong>${escapeHtml(item.en)}</strong>
-          <span>${escapeHtml(item.ko)}</span>
-        </div>
-        <span>🔊</span>
-      </div>
-    `).join('');
-    list.querySelectorAll('.rep-exp-item').forEach((el) => {
-      el.addEventListener('click', () => {
-        const exp = state.savedVault[Number(el.dataset.vidx)];
-        if (exp) speakEnglish(exp.en, true);
+
+    state.savedVault.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'rep-exp-item';
+
+      const textWrap = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = item.en;
+      const span = document.createElement('span');
+      span.textContent = item.ko;
+      textWrap.appendChild(strong);
+      textWrap.appendChild(span);
+
+      const actionWrap = document.createElement('div');
+      actionWrap.style.display = 'flex';
+      actionWrap.style.gap = '6px';
+      actionWrap.style.flexShrink = '0';
+
+      const listenBtn = document.createElement('button');
+      listenBtn.type = 'button';
+      listenBtn.className = 'btn-ghost-sm';
+      listenBtn.textContent = '🔊';
+      listenBtn.title = '다시 듣기';
+      listenBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        speakEnglish(item.en, true);
       });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn-ghost-sm';
+      delBtn.textContent = '🗑️';
+      delBtn.title = '삭제';
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        removeExpressionFromVault(idx);
+      });
+
+      actionWrap.appendChild(listenBtn);
+      actionWrap.appendChild(delBtn);
+
+      row.appendChild(textWrap);
+      row.appendChild(actionWrap);
+      row.addEventListener('click', () => speakEnglish(item.en, true));
+      list.appendChild(row);
     });
   }
 
@@ -136,11 +282,12 @@
 
   const reportModal = $('reportModal');
   const settingsModal = $('settingsModal');
+  const vaultModal = $('vaultModal');
   const geminiKeyInput = $('geminiKeyInput');
 
   // ==================== HELPERS ====================
   function getCurrentLevelObj() {
-    return window.SPEAKLIVE_LEVELS[state.level];
+    return window.SPEAKLIVE_LEVELS[state.level] || window.SPEAKLIVE_LEVELS.elementary;
   }
   function getCurrentTutor() {
     return window.SPEAKLIVE_TUTORS.find((t) => t.id === state.tutorId) || window.SPEAKLIVE_TUTORS[0];
@@ -167,31 +314,22 @@
           </linearGradient>
         </defs>
         <rect width="220" height="220" fill="url(#bgG)"/>
-        <!-- Shoulders -->
-        <path d="M35 225 C40 165, 180 165, 185 225 Z" fill="${tutor.shirt}"/>
-        <!-- Neck -->
-        <rect x="94" y="138" width="32" height="32" rx="12" fill="${tutor.skin}"/>
-        <!-- Back Hair -->
-        <ellipse cx="110" cy="96" rx="58" ry="62" fill="${tutor.hair}"/>
-        <!-- Face -->
-        <ellipse cx="110" cy="102" rx="44" ry="50" fill="${tutor.skin}"/>
-        <!-- Front Hair -->
-        <path d="M65 92 C70 46, 150 46, 155 92 C142 74, 122 68, 110 68 C92 68, 76 76, 65 92 Z" fill="${tutor.hair}"/>
-        <!-- Eyes -->
+        <path d="M35 225 C40 165, 180 165, 185 225 Z" fill="${escapeHtml(tutor.shirt)}"/>
+        <rect x="94" y="138" width="32" height="32" rx="12" fill="${escapeHtml(tutor.skin)}"/>
+        <ellipse cx="110" cy="96" rx="58" ry="62" fill="${escapeHtml(tutor.hair)}"/>
+        <ellipse cx="110" cy="102" rx="44" ry="50" fill="${escapeHtml(tutor.skin)}"/>
+        <path d="M65 92 C70 46, 150 46, 155 92 C142 74, 122 68, 110 68 C92 68, 76 76, 65 92 Z" fill="${escapeHtml(tutor.hair)}"/>
         <circle cx="93" cy="98" r="5" fill="#1e293b"/>
         <circle cx="127" cy="98" r="5" fill="#1e293b"/>
         <circle cx="95" cy="96" r="1.6" fill="#fff"/>
         <circle cx="129" cy="96" r="1.6" fill="#fff"/>
-        <!-- Cheeks -->
         <ellipse cx="81" cy="112" rx="8" ry="4.5" fill="#f43f5e" opacity="0.22"/>
         <ellipse cx="139" cy="112" rx="8" ry="4.5" fill="#f43f5e" opacity="0.22"/>
-        <!-- Headset Mic -->
         <path d="M62 100 C62 56, 158 56, 158 100" fill="none" stroke="#334155" stroke-width="5"/>
         <rect x="57" y="92" width="10" height="22" rx="5" fill="#334155"/>
         <rect x="153" y="92" width="10" height="22" rx="5" fill="#334155"/>
         <path d="M155 110 Q145 130 124 128" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
         <circle cx="122" cy="128" r="4" fill="#0f172a"/>
-        <!-- Smile Mouth -->
         <path id="tutorMouth" d="M95 122 Q110 136 125 122" fill="none" stroke="#9f1239" stroke-width="4" stroke-linecap="round"/>
       </svg>
     `;
@@ -199,19 +337,17 @@
 
   // ==================== LOBBY RENDERING ====================
   function renderLobby() {
-    // Levels
     levelGrid.querySelectorAll('.level-card').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.level === state.level);
     });
 
-    // Tutors
     tutorGrid.innerHTML = window.SPEAKLIVE_TUTORS.map((t) => `
-      <button class="tutor-card ${t.id === state.tutorId ? 'active' : ''}" data-tutor="${t.id}">
-        <div class="tutor-thumb" style="background:${t.accentBg}">${t.emoji}</div>
+      <button class="tutor-card ${t.id === state.tutorId ? 'active' : ''}" data-tutor="${escapeHtml(t.id)}">
+        <div class="tutor-thumb" style="background:${escapeHtml(t.accentBg)}">${escapeHtml(t.emoji)}</div>
         <div class="tutor-info">
-          <h4>${t.name}</h4>
-          <span class="tutor-accent">${t.country}</span>
-          <p>${t.bio}</p>
+          <h4>${escapeHtml(t.name)}</h4>
+          <span class="tutor-accent">${escapeHtml(t.country)}</span>
+          <p>${escapeHtml(t.bio)}</p>
         </div>
       </button>
     `).join('');
@@ -223,7 +359,6 @@
       });
     });
 
-    // Topics for selected level
     const lvl = getCurrentLevelObj();
     topicSectionTitle.textContent = `${lvl.emoji} ${lvl.label} 일상 회화 주제를 선택하세요`;
     if (!lvl.topics.some((t) => t.id === state.topicId)) {
@@ -231,24 +366,25 @@
     }
 
     topicGrid.innerHTML = lvl.topics.map((tp) => `
-      <button class="topic-card ${tp.id === state.topicId ? 'active' : ''}" data-topic="${tp.id}">
-        <span class="topic-icon">${tp.icon}</span>
-        <h4>${tp.title}</h4>
-        <span class="topic-en">${tp.enTitle}</span>
-        <p>${tp.desc}</p>
+      <button class="topic-card ${tp.id === state.topicId ? 'active' : ''}" data-topic="${escapeHtml(tp.id)}">
+        <span class="topic-icon">${escapeHtml(tp.icon)}</span>
+        <h4>${escapeHtml(tp.title)}</h4>
+        <span class="topic-en">${escapeHtml(tp.enTitle)}</span>
+        <p>${escapeHtml(tp.desc)}</p>
       </button>
     `).join('');
 
     topicGrid.querySelectorAll('.topic-card').forEach((btn) => {
       btn.addEventListener('click', () => {
+        state.customTopic = null;
         state.topicId = btn.dataset.topic;
         renderLobby();
       });
     });
 
     const tutor = getCurrentTutor();
-    const topic = getCurrentTopic();
-    selectedSummaryText.textContent = `${lvl.emoji} ${lvl.label} · ${tutor.name} (${tutor.country}) · ${topic.title}`;
+    const selectedLobbyTopic = lvl.topics.find((t) => t.id === state.topicId) || lvl.topics[0];
+    selectedSummaryText.textContent = `${lvl.emoji} ${lvl.label} · ${tutor.name} (${tutor.country}) · ${selectedLobbyTopic.title}`;
   }
 
   // ==================== WEBCAM & SPEECH SYNTHESIS (TTS) ====================
@@ -258,8 +394,14 @@
       return;
     }
     try {
-      state.mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-      localVideo.srcObject = state.mediaStream;
+      const mySession = state.sessionId;
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      if (state.sessionId !== mySession || classroomView.classList.contains('hidden')) {
+        stream.getTracks().forEach((tr) => tr.stop());
+        return;
+      }
+      state.mediaStream = stream;
+      localVideo.srcObject = stream;
       state.camEnabled = true;
       updateCameraUI(true);
     } catch {
@@ -290,9 +432,11 @@
     }
     if (!('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
+    clearTimeout(state.handsFreeTimer);
 
     const tutor = getCurrentTutor();
-    const utter = new SpeechSynthesisUtterance(text);
+    const mySession = state.sessionId;
+    const utter = new SpeechSynthesisUtterance(String(text ?? ''));
     utter.lang = 'en-US';
     utter.rate = state.speechRate;
     utter.pitch = tutor.pitch;
@@ -305,16 +449,17 @@
     if (preferred) utter.voice = preferred;
 
     utter.onstart = () => {
+      if (state.sessionId !== mySession) return;
       tutorVideoFrame.classList.add('speaking');
       tutorStatusText.textContent = state.handsFreeMode ? '🎧 핸즈프리 말하는 중...' : '말하는 중...';
     };
     utter.onend = () => {
       tutorVideoFrame.classList.remove('speaking');
+      if (state.sessionId !== mySession) return;
       tutorStatusText.textContent = '듣는 중';
-      // 🎧 핸즈프리 모드: 튜터 발화가 끝나면 자동으로 마이크 ON!
       if (state.handsFreeMode && !state.subwayMode && !classroomView.classList.contains('hidden') && reportModal.classList.contains('hidden')) {
-        setTimeout(() => {
-          if (state.handsFreeMode && !state.isListening && state.recognition) {
+        state.handsFreeTimer = setTimeout(() => {
+          if (state.sessionId === mySession && state.handsFreeMode && !state.isListening && !state.isProcessingTurn && state.recognition) {
             toggleVoiceInput();
           }
         }, 450);
@@ -322,7 +467,7 @@
     };
     utter.onerror = () => {
       tutorVideoFrame.classList.remove('speaking');
-      tutorStatusText.textContent = '대기 중';
+      if (state.sessionId === mySession) tutorStatusText.textContent = '대기 중';
     };
 
     window.speechSynthesis.speak(utter);
@@ -351,21 +496,27 @@
     };
 
     rec.onresult = (e) => {
-      const transcript = e.results[0][0].transcript.trim();
+      const transcript = e.results?.[0]?.[0]?.transcript?.trim();
       if (transcript) {
         handleUserReply(transcript);
       }
     };
 
-    rec.onerror = () => {
-      stopListeningUI();
-    };
-
-    rec.onend = () => {
-      stopListeningUI();
-    };
+    rec.onerror = () => stopListeningUI();
+    rec.onend = () => stopListeningUI();
 
     state.recognition = rec;
+  }
+
+  function stopListeningSafe() {
+    if (state.recognition && state.isListening) {
+      try {
+        state.recognition.stop();
+      } catch {
+        // Ignore stop errors
+      }
+    }
+    stopListeningUI();
   }
 
   function stopListeningUI() {
@@ -381,10 +532,10 @@
       return;
     }
     if (state.isListening) {
-      state.recognition.stop();
-      stopListeningUI();
+      stopListeningSafe();
     } else {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      clearTimeout(state.handsFreeTimer);
       try {
         state.recognition.start();
       } catch {
@@ -395,6 +546,11 @@
 
   // ==================== CLASSROOM FLOW & AI FEEDBACK ====================
   function enterClassroom() {
+    clearAllPendingTimers();
+    stopListeningSafe();
+    state.sessionId++;
+    state.isProcessingTurn = false;
+
     const lvl = getCurrentLevelObj();
     const tutor = getCurrentTutor();
     const topic = getCurrentTopic();
@@ -453,19 +609,27 @@
   }
 
   function renderHints(hints) {
-    hintTray.classList.toggle('hidden', !state.hintsOn || hints.length === 0);
-    hintChips.innerHTML = hints.map((h, i) => `
-      <button class="hint-chip" data-idx="${i}">
-        <strong>${h.en}</strong>
-        <span>${h.ko}</span>
-      </button>
-    `).join('');
+    const safeHints = Array.isArray(hints)
+      ? hints.filter((h) => h && typeof h.en === 'string' && h.en.trim())
+      : [];
 
-    hintChips.querySelectorAll('.hint-chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const chosen = hints[Number(chip.dataset.idx)];
-        if (chosen) handleUserReply(chosen.en);
-      });
+    hintTray.classList.toggle('hidden', !state.hintsOn || safeHints.length === 0);
+    hintChips.innerHTML = '';
+
+    safeHints.forEach((h) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hint-chip';
+
+      const strong = document.createElement('strong');
+      strong.textContent = h.en;
+      const span = document.createElement('span');
+      span.textContent = h.ko || '';
+
+      btn.appendChild(strong);
+      btn.appendChild(span);
+      btn.addEventListener('click', () => handleUserReply(h.en));
+      hintChips.appendChild(btn);
     });
   }
 
@@ -519,16 +683,22 @@
   }
 
   async function handleUserReply(text) {
-    const clean = text.trim();
-    if (!clean) return;
+    const clean = String(text ?? '').trim();
+    if (!clean || state.isProcessingTurn || classroomView.classList.contains('hidden')) return;
 
+    state.isProcessingTurn = true;
+    clearAllPendingTimers();
+    stopListeningSafe();
+
+    const mySession = state.sessionId;
     const wordCount = clean.split(/\s+/).filter(Boolean).length;
     state.totalUserTurns++;
     state.totalWordsSpoken += wordCount;
     state.dailySentences++;
     state.weeklySentences++;
-    localStorage.setItem('speaklive_daily_sentences', String(state.dailySentences));
-    localStorage.setItem('speaklive_weekly_sentences', String(state.weeklySentences));
+    safeStorage.set('speaklive_daily_sentences', state.dailySentences);
+    safeStorage.set('speaklive_weekly_sentences', state.weeklySentences);
+    safeStorage.set('speaklive_last_day', getTodayKey());
     updateDailyStreakUI();
 
     if (state.weeklySentences % 5 === 0) {
@@ -542,39 +712,48 @@
     const topic = getCurrentTopic();
     const nextIdx = state.turnIndex + 1;
 
-    // Optional Gemini Free-Talk Mode if user provided their own API Key
+    // Optional Gemini Free-Talk Mode
     if (state.geminiApiKey) {
       tutorStatusText.textContent = '답변 생각 중...';
       const aiReply = await tryGeminiTutorReply(clean, topic);
-      if (aiReply) {
+      if (state.sessionId !== mySession) return;
+      if (aiReply && typeof aiReply.en === 'string' && aiReply.en.trim()) {
         state.turnIndex = nextIdx;
         turnCounter.textContent = `프리토킹 ${state.totalUserTurns}턴`;
-        state.lastTutorEn = aiReply.en;
-        state.lastTutorKo = aiReply.ko;
+        state.lastTutorEn = aiReply.en.trim();
+        state.lastTutorKo = typeof aiReply.ko === 'string' ? aiReply.ko.trim() : '';
         updateSubtitles();
-        appendChatMessage('tutor', aiReply.en, aiReply.ko);
+        appendChatMessage('tutor', state.lastTutorEn, state.lastTutorKo);
         renderHints(aiReply.hints || []);
-        speakEnglish(aiReply.en);
+        speakEnglish(state.lastTutorEn);
+        state.isProcessingTurn = false;
         return;
       }
     }
 
-    // Built-in Curriculum Flow
+    // Built-in Curriculum Flow with tracked cancellable timers
     if (nextIdx < topic.turns.length) {
       state.turnIndex = nextIdx;
-      setTimeout(() => deliverTutorTurn(nextIdx), 550);
+      state.pendingTurnTimer = setTimeout(() => {
+        if (state.sessionId !== mySession) return;
+        deliverTutorTurn(nextIdx);
+        state.isProcessingTurn = false;
+      }, 550);
     } else {
-      // Completed all turns -> show lesson report
-      setTimeout(() => showLessonReport(), 900);
+      state.pendingReportTimer = setTimeout(() => {
+        if (state.sessionId !== mySession) return;
+        state.isProcessingTurn = false;
+        showLessonReport();
+      }, 900);
     }
   }
 
   async function tryGeminiTutorReply(userText, topic) {
     try {
       const lvl = getCurrentLevelObj();
-      const prompt = `You are ${getCurrentTutor().name}, a friendly native English video tutor for a Korean ${lvl.label} student practicing "${topic.enTitle}".
+      const prompt = `You are ${getCurrentTutor().name}, a friendly US native English video tutor for a Korean ${lvl.label} student practicing "${topic.enTitle}".
 Student just said: "${userText}"
-Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} level), "ko" (Korean translation), "hints" (array of 2 objects with "en" and "ko" for student's next reply).`;
+Reply strictly in JSON with keys: "en" (1-2 natural US English sentences at ${lvl.label} level), "ko" (Korean translation), "hints" (array of 2 objects with "en" and "ko" for student's next reply).`;
 
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
@@ -602,7 +781,9 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
 
     const bubble = document.createElement('div');
     bubble.className = 'msg-bubble';
-    bubble.innerHTML = `<div>${escapeHtml(enText)}</div>`;
+    const enDiv = document.createElement('div');
+    enDiv.textContent = enText;
+    bubble.appendChild(enDiv);
 
     if (sender === 'tutor' && koText) {
       const koSpan = document.createElement('span');
@@ -611,12 +792,14 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
       bubble.appendChild(koSpan);
 
       const replay = document.createElement('button');
+      replay.type = 'button';
       replay.className = 'msg-replay-btn';
       replay.textContent = '🔊 다시 듣기';
       replay.addEventListener('click', () => speakEnglish(enText, true));
       bubble.appendChild(replay);
 
       const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
       saveBtn.className = 'msg-replay-btn';
       saveBtn.style.marginLeft = '6px';
       saveBtn.textContent = '⭐ 표현 저장';
@@ -649,13 +832,12 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
     chatLog.scrollTop = chatLog.scrollHeight;
   }
 
-  function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
-
   // ==================== LESSON REPORT ====================
   function showLessonReport() {
+    clearAllPendingTimers();
     clearInterval(state.timerInterval);
+    stopListeningSafe();
+    state.isProcessingTurn = false;
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     stopWebcam();
 
@@ -672,21 +854,26 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
     $('repScore').textContent = `${baseScore}점`;
 
     const expBox = $('repExpressions');
-    expBox.innerHTML = topic.keyExpressions.map((exp, i) => `
-      <div class="rep-exp-item" data-idx="${i}">
-        <div>
-          <strong>${exp.en}</strong>
-          <span>${exp.ko}</span>
-        </div>
-        <span>🔊</span>
-      </div>
-    `).join('');
+    expBox.innerHTML = '';
+    (topic.keyExpressions || []).forEach((exp) => {
+      const item = document.createElement('div');
+      item.className = 'rep-exp-item';
 
-    expBox.querySelectorAll('.rep-exp-item').forEach((item) => {
-      item.addEventListener('click', () => {
-        const exp = topic.keyExpressions[Number(item.dataset.idx)];
-        if (exp) speakEnglish(exp.en);
-      });
+      const wrap = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = exp.en;
+      const span = document.createElement('span');
+      span.textContent = exp.ko;
+      wrap.appendChild(strong);
+      wrap.appendChild(span);
+
+      const ico = document.createElement('span');
+      ico.textContent = '🔊';
+
+      item.appendChild(wrap);
+      item.appendChild(ico);
+      item.addEventListener('click', () => speakEnglish(exp.en, true));
+      expBox.appendChild(item);
     });
 
     $('repTutorComment').textContent =
@@ -698,17 +885,24 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
   }
 
   function exitToLobby() {
+    clearAllPendingTimers();
     clearInterval(state.timerInterval);
+    stopListeningSafe();
+    state.sessionId++;
+    state.isProcessingTurn = false;
+    state.customTopic = null;
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     stopWebcam();
     reportModal.classList.add('hidden');
     classroomView.classList.add('hidden');
     lobbyView.classList.remove('hidden');
+    renderLobby();
   }
 
   // ==================== EVENT BINDINGS ====================
   levelGrid.querySelectorAll('.level-card').forEach((btn) => {
     btn.addEventListener('click', () => {
+      state.customTopic = null;
       state.level = btn.dataset.level;
       const recTutor = window.SPEAKLIVE_TUTORS.find((t) => t.recommendedLevel === state.level);
       if (recTutor) state.tutorId = recTutor.id;
@@ -742,40 +936,40 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
       enTitle: `Custom Roleplay: ${scenario}`,
       desc: '나만의 맞춤형 미국 영어 롤플레이',
       keyExpressions: [
-        { en: "Excuse me, could you help me with this?", ko: "실례합니다, 이것 좀 도와주실 수 있나요?" },
-        { en: "I'd really appreciate it!", ko: "정말 감사하겠습니다!" },
-        { en: "Could you say that one more time, please?", ko: "한 번만 다시 말씀해 주시겠어요?" }
+        { en: 'Excuse me, could you help me with this?', ko: '실례합니다, 이것 좀 도와주실 수 있나요?' },
+        { en: "I'd really appreciate it!", ko: '정말 감사하겠습니다!' },
+        { en: 'Could you say that one more time, please?', ko: '한 번만 다시 말씀해 주시겠어요?' }
       ],
       turns: [
         {
           tutorEn: `Hi! Welcome to our custom US English roleplay! Today we're practicing: "${scenario}". How would you like to start?`,
           tutorKo: `안녕! 나만의 미국 영어 롤플레이에 온 걸 환영해! 오늘 상황은 "${scenario}"이야. 어떻게 시작해 볼까?`,
           hints: [
-            { en: "Hi there! Excuse me, could you help me for a second?", ko: "안녕하세요! 실례지만 잠시 도와주실 수 있나요?" },
-            { en: "Hello! I'm ready to practice this situation in English.", ko: "안녕하세요! 이 상황을 영어로 연습할 준비가 됐어요." }
+            { en: 'Hi there! Excuse me, could you help me for a second?', ko: '안녕하세요! 실례지만 잠시 도와주실 수 있나요?' },
+            { en: "Hello! I'm ready to practice this situation in English.", ko: '안녕하세요! 이 상황을 영어로 연습할 준비가 됐어요.' }
           ]
         },
         {
           tutorEn: "Of course! I'd be happy to help. Could you tell me a bit more about what you need?",
-          tutorKo: "물론이죠! 기꺼이 도와드릴게요. 어떤 게 필요하신지 조금 더 말씀해 주시겠어요?",
+          tutorKo: '물론이죠! 기꺼이 도와드릴게요. 어떤 게 필요하신지 조금 더 말씀해 주시겠어요?',
           hints: [
-            { en: "Sure! I'm looking for the best option for today.", ko: "네! 오늘 가장 좋은 옵션을 찾고 있어요." },
-            { en: "Actually, it's my first time here. What do you recommend?", ko: "사실 여기 처음 왔어요. 어떤 걸 추천하시나요?" }
+            { en: "Sure! I'm looking for the best option for today.", ko: '네! 오늘 가장 좋은 옵션을 찾고 있어요.' },
+            { en: "Actually, it's my first time here. What do you recommend?", ko: '사실 여기 처음 왔어요. 어떤 걸 추천하시나요?' }
           ]
         },
         {
           tutorEn: "That makes total sense! Let me take care of that for you right away. Is there anything else you'd like to ask?",
-          tutorKo: "완전 이해했어요! 바로 처리해 드릴게요. 더 궁금하거나 요청하실 게 있나요?",
+          tutorKo: '완전 이해했어요! 바로 처리해 드릴게요. 더 궁금하거나 요청하실 게 있나요?',
           hints: [
-            { en: "No, that's everything! Thank you so much for your help.", ko: "아니요, 그게 다예요! 도와주셔서 정말 감사합니다." },
-            { en: "Yes, how long will it take from here?", ko: "네, 여기서 얼마나 걸릴까요?" }
+            { en: "No, that's everything! Thank you so much for your help.", ko: '아니요, 그게 다예요! 도와주셔서 정말 감사합니다.' },
+            { en: 'Yes, how long will it take from here?', ko: '네, 여기서 얼마나 걸릴까요?' }
           ]
         },
         {
-          tutorEn: "Awesome! You handled this custom scenario like a true native speaker. Great job!",
-          tutorKo: "멋져요! 직접 만든 상황을 진짜 원어민처럼 매끄럽게 해냈어요. 정말 잘했어요!",
+          tutorEn: 'Awesome! You handled this custom scenario like a true native speaker. Great job!',
+          tutorKo: '멋져요! 직접 만든 상황을 진짜 원어민처럼 매끄럽게 해냈어요. 정말 잘했어요!',
           hints: [
-            { en: "Thank you! Practicing my own situation was super helpful!", ko: "감사합니다! 제 상황을 직접 연습하니 정말 도움이 됐어요!" }
+            { en: 'Thank you! Practicing my own situation was super helpful!', ko: '감사합니다! 제 상황을 직접 연습하니 정말 도움이 됐어요!' }
           ]
         }
       ]
@@ -819,6 +1013,7 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
     state.subwayMode = !state.subwayMode;
     if (state.subwayMode) {
       state.handsFreeMode = false;
+      clearTimeout(state.handsFreeTimer);
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     }
     syncModeButtonsUI();
@@ -828,10 +1023,12 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
   const btnOpenVault = $('btnOpenVault');
   if (btnOpenVault) btnOpenVault.addEventListener('click', () => {
     renderVaultModal();
-    $('vaultModal').classList.remove('hidden');
+    if (vaultModal) vaultModal.classList.remove('hidden');
   });
   const btnCloseVault = $('btnCloseVault');
-  if (btnCloseVault) btnCloseVault.addEventListener('click', () => $('vaultModal').classList.add('hidden'));
+  if (btnCloseVault) btnCloseVault.addEventListener('click', () => {
+    if (vaultModal) vaultModal.classList.add('hidden');
+  });
 
   $('btnReplayTutor').addEventListener('click', () => speakEnglish(state.lastTutorEn, true));
   $('btnSpeakMic').addEventListener('click', toggleVoiceInput);
@@ -885,13 +1082,30 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
   $('btnCloseSettings').addEventListener('click', () => settingsModal.classList.add('hidden'));
   $('btnSaveSettings').addEventListener('click', () => {
     state.geminiApiKey = geminiKeyInput.value.trim();
-    localStorage.setItem('speaklive_gemini_key', state.geminiApiKey);
+    safeStorage.set('speaklive_gemini_key', state.geminiApiKey);
     settingsModal.classList.add('hidden');
+    showMotivationToast('⚙️ 설정이 저장되었습니다.');
   });
   $('btnClearKey').addEventListener('click', () => {
     state.geminiApiKey = '';
     geminiKeyInput.value = '';
-    localStorage.removeItem('speaklive_gemini_key');
+    safeStorage.remove('speaklive_gemini_key');
+    showMotivationToast('⚙️ API 키가 초기화되었습니다.');
+  });
+
+  // Backdrop click & ESC key to close utility modals
+  [settingsModal, vaultModal].forEach((modal) => {
+    if (!modal) return;
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.add('hidden');
+    });
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (settingsModal) settingsModal.classList.add('hidden');
+      if (vaultModal) vaultModal.classList.add('hidden');
+    }
   });
 
   // Init
