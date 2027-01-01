@@ -159,6 +159,12 @@
     weeklySentences: initialProgress.weekly,
     handsFreeMode: false,
     subwayMode: false,
+    reverseRoleplay: false,
+    hintStep: 3,
+    currentTurnHints: [],
+    consecutiveStruggles: 0,
+    consecutiveFluency: 0,
+    abRecording: false,
     customTopic: null,
     savedVault: loadSafeVault(initialProfileId),
     srsRevealed: false
@@ -812,7 +818,12 @@
     state.callSeconds = 0;
     state.speechRate = lvl.defaultSpeed;
     state.conversationHistory = [];
+    state.consecutiveStruggles = 0;
+    state.consecutiveFluency = 0;
     initMissionsForTopic(topic);
+    if (state.reverseRoleplay) {
+      classTopicTitle.textContent = `🔄 [역할반전] ${topic.title}`;
+    }
 
     speedSelect.value = String(state.speechRate);
     classLevelPill.textContent = `${lvl.emoji} ${lvl.label}`;
@@ -842,15 +853,53 @@
     const turn = topic.turns[Math.min(index, topic.turns.length - 1)];
     turnCounter.textContent = `대화 ${Math.min(index + 1, topic.turns.length)} / ${topic.turns.length}턴`;
 
-    state.lastTutorEn = turn.tutorEn;
-    state.lastTutorKo = turn.tutorKo;
+    let en = turn.tutorEn;
+    let ko = turn.tutorKo;
+    let hints = turn.hints || [];
+
+    // 🔄 역할 바꾸기 (리버스 롤플레이): 사용자가 점원/가이드/질문자, AI가 손님/학생 역할!
+    if (state.reverseRoleplay) {
+      const reverseTurns = [
+        {
+          en: `Hi! I'm visiting for "${topic.enTitle}" today. Could you greet me and ask how you can help?`,
+          ko: `안녕하세요! 오늘 "${topic.title}" 상황의 손님으로 왔어요. 먼저 인사하고 무엇을 도와드릴지 물어봐 주세요!`,
+          hints: [
+            { en: 'Welcome! How can I help you today?', ko: '어서 오세요! 오늘 무엇을 도와드릴까요?' },
+            { en: 'Hi there! What are you looking for today?', ko: '안녕하세요! 오늘 어떤 걸 찾고 계세요?' }
+          ]
+        },
+        {
+          en: "Thanks! I'm not sure what the best choice is here. What would you recommend for me?",
+          ko: '감사해요! 여기서 제일 좋은 선택이 뭔지 잘 모르겠어요. 저한테 뭘 추천해 주실래요?',
+          hints: [
+            { en: 'I really recommend our most popular option. Would you like to try it?', ko: '저희 제일 인기 메뉴를 추천드려요. 한번 시도해 보시겠어요?' },
+            { en: 'Sure! Let me show you the best one right over here.', ko: '물론이죠! 바로 이쪽에서 제일 좋은 걸 보여드릴게요.' }
+          ]
+        },
+        {
+          en: 'That sounds amazing! Could you also tell me how long it takes or if there is anything else I should know?',
+          ko: '정말 좋네요! 얼마나 걸리는지, 아니면 제가 알아야 할 게 더 있는지 알려주실 수 있나요?',
+          hints: [
+            { en: 'It only takes about five minutes! Just let me know if you need anything else.', ko: '딱 5분 정도밖에 안 걸려요! 더 필요하신 게 있으면 말씀해 주세요.' },
+            { en: 'Everything is ready for you. Have a wonderful day!', ko: '모든 준비가 끝났습니다. 멋진 하루 보내세요!' }
+          ]
+        }
+      ];
+      const rt = reverseTurns[Math.min(index, reverseTurns.length - 1)];
+      en = rt.en;
+      ko = rt.ko;
+      hints = rt.hints;
+    }
+
+    state.lastTutorEn = en;
+    state.lastTutorKo = ko;
     updateSubtitles();
 
-    appendChatMessage('tutor', turn.tutorEn, turn.tutorKo);
-    renderHints(turn.hints || []);
-    speakEnglish(turn.tutorEn);
+    appendChatMessage('tutor', en, ko);
+    renderHints(hints);
+    speakEnglish(en);
 
-    state.conversationHistory.push({ role: 'tutor', text: turn.tutorEn });
+    state.conversationHistory.push({ role: 'tutor', text: en });
   }
 
   function updateSubtitles() {
@@ -864,6 +913,7 @@
     const safeHints = Array.isArray(hints)
       ? hints.filter((h) => h && typeof h.en === 'string' && h.en.trim())
       : [];
+    state.currentTurnHints = safeHints;
 
     hintTray.classList.toggle('hidden', !state.hintsOn || safeHints.length === 0);
     hintChips.innerHTML = '';
@@ -874,15 +924,212 @@
       btn.className = 'hint-chip';
 
       const strong = document.createElement('strong');
-      strong.textContent = h.en;
+      strong.textContent = formatProgressiveHint(h.en, state.hintStep);
       const span = document.createElement('span');
-      span.textContent = h.ko || '';
+      span.textContent = state.hintStep === 3
+        ? (h.ko || '')
+        : `${h.ko || ''} (탭하면 다음 단계/발화)`;
 
       btn.appendChild(strong);
       btn.appendChild(span);
-      btn.addEventListener('click', () => handleUserReply(h.en));
+      btn.addEventListener('click', () => {
+        if (state.hintStep < 3) {
+          state.hintStep++;
+          syncHintStepTabs();
+          renderHints(state.currentTurnHints);
+          state.consecutiveStruggles++;
+          checkAdaptiveDifficulty();
+        } else {
+          handleUserReply(h.en);
+        }
+      });
       hintChips.appendChild(btn);
     });
+  }
+
+  function formatProgressiveHint(sentence, step) {
+    const words = String(sentence || '').trim().split(/\s+/).filter(Boolean);
+    if (step >= 3 || words.length <= 2) return sentence;
+    if (step === 1) {
+      const keyWords = words
+        .map((w) => w.replace(/[^a-zA-Z'-]/g, ''))
+        .filter((w) => w.length >= 3 && !/^(the|and|for|you|are|this|that|with|have|from)$/i.test(w))
+        .slice(0, 3);
+      return `🔑 핵심 단어: ${(keyWords.length ? keyWords : words.slice(0, 2)).join(' · ')}`;
+    }
+    // step === 2: Sentence frame (blank out every 3rd content word)
+    const framed = words.map((w, idx) => (idx > 0 && idx % 3 === 1 ? '____' : w)).join(' ');
+    return `🧩 문장 뼈대: ${framed}`;
+  }
+
+  function syncHintStepTabs() {
+    document.querySelectorAll('.hint-step-btn').forEach((b) => {
+      b.classList.toggle('active', Number(b.dataset.step) === state.hintStep);
+    });
+  }
+
+  function checkAdaptiveDifficulty() {
+    if (state.consecutiveStruggles >= 2) {
+      state.consecutiveStruggles = 0;
+      state.speechRate = Math.max(0.75, Number((state.speechRate - 0.08).toFixed(2)));
+      speedSelect.value = state.speechRate <= 0.78 ? '0.75' : '0.85';
+      state.koreanOn = true;
+      updateSubtitles();
+      showMotivationToast('🌱 실시간 난이도 적응: 조금 더 천천히·쉽게 도와드릴게요!');
+    } else if (state.consecutiveFluency >= 2) {
+      state.consecutiveFluency = 0;
+      state.speechRate = Math.min(1.08, Number((state.speechRate + 0.06).toFixed(2)));
+      speedSelect.value = state.speechRate >= 1.04 ? '1.08' : '0.98';
+      showMotivationToast('🚀 실시간 난이도 적응: 유창해요! 원어민 속도로 업그레이드!');
+    }
+  }
+
+  // ==================== A/B VOICE COMPARE (MediaRecorder, Serverless) ====================
+  async function runABVoiceCompare() {
+    const abBtn = $('btnABCompare');
+    const abLabel = $('abBtnLabel');
+    if (state.abRecording) return;
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      showMotivationToast('⚠️ 이 브라우저는 음성 녹음(MediaRecorder)을 지원하지 않아요.');
+      return;
+    }
+
+    const targetEn = state.lastTutorEn || 'Nice to meet you!';
+    try {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+      state.abRecording = true;
+      if (abBtn) abBtn.classList.add('active');
+      if (abLabel) abLabel.textContent = '녹음중(4s)';
+      showMotivationToast('🎙️ 4초간 영어로 따라 말해보세요! (내 목소리 → 원어민 A/B 비교)');
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        state.abRecording = false;
+        if (abBtn) abBtn.classList.remove('active');
+        if (abLabel) abLabel.textContent = 'A/B비교';
+
+        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        showMotivationToast('🔊 ① 내 목소리 재생 중...');
+        audio.onended = () => {
+          URL.revokeObjectURL(url);
+          showMotivationToast('🇺🇸 ② 미국 원어민 발음 비교 재생!');
+          speakEnglish(targetEn, true, 0.95);
+        };
+        audio.onerror = () => {
+          URL.revokeObjectURL(url);
+          speakEnglish(targetEn, true, 0.95);
+        };
+        audio.play().catch(() => {
+          URL.revokeObjectURL(url);
+          speakEnglish(targetEn, true, 0.95);
+        });
+      };
+
+      recorder.start();
+      setTimeout(() => {
+        if (recorder.state === 'recording') recorder.stop();
+      }, 4000);
+    } catch {
+      state.abRecording = false;
+      if (abBtn) abBtn.classList.remove('active');
+      if (abLabel) abLabel.textContent = 'A/B비교';
+      showMotivationToast('⚠️ 마이크 권한이 필요해요. 브라우저 마이크를 허용해 주세요.');
+    }
+  }
+
+  // ==================== CANVAS PNG WEEKLY SHARE CARD ====================
+  function downloadWeeklyShareCard() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Gradient Background (Speak Electric Blue)
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+    grad.addColorStop(0, '#0f172a');
+    grad.addColorStop(0.55, '#1c49ff');
+    grad.addColorStop(1, '#0284c7');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    // Inner Card
+    ctx.fillStyle = 'rgba(255,255,255,0.96)';
+    ctx.beginPath();
+    ctx.roundRect(70, 90, 940, 1170, 44);
+    ctx.fill();
+
+    // Header
+    ctx.fillStyle = '#1c49ff';
+    ctx.font = '800 42px sans-serif';
+    ctx.fillText('SpeakLive · 미국 영어 성장 리포트', 130, 185);
+
+    const profileSel = $('profileSelect');
+    const profileLabel = profileSel ? profileSel.options[profileSel.selectedIndex].text : '기본 프로필';
+    ctx.fillStyle = '#526071';
+    ctx.font = '700 30px sans-serif';
+    ctx.fillText(`${profileLabel}  |  ${getTodayKey()}`, 130, 238);
+
+    // Big Weekly Stat Box
+    ctx.fillStyle = '#eef2ff';
+    ctx.beginPath();
+    ctx.roundRect(130, 285, 820, 230, 28);
+    ctx.fill();
+
+    ctx.fillStyle = '#1e3a8a';
+    ctx.font = '700 28px sans-serif';
+    ctx.fillText('🔥 이번 주 미국 영어 발화량', 175, 345);
+
+    ctx.fillStyle = '#1c49ff';
+    ctx.font = '900 84px sans-serif';
+    ctx.fillText(`${state.weeklySentences}문장`, 175, 445);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '700 30px sans-serif';
+    ctx.fillText(`연속 학습 ${state.streakDays}일차 · 오늘 ${state.dailySentences}문장`, 175, 492);
+
+    // Top 3 Key Expressions
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '800 34px sans-serif';
+    ctx.fillText('✨ 오늘의 미국 원어민 핵심 표현 TOP 3', 130, 600);
+
+    const topic = getCurrentTopic();
+    const exps = (state.savedVault.length > 0 ? state.savedVault : (topic.keyExpressions || [])).slice(0, 3);
+    exps.forEach((exp, idx) => {
+      const y = 640 + idx * 145;
+      ctx.fillStyle = '#f7f8fa';
+      ctx.beginPath();
+      ctx.roundRect(130, y, 820, 122, 22);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 28px sans-serif';
+      ctx.fillText(`${idx + 1}. ${exp.en.slice(0, 44)}`, 165, y + 52);
+
+      ctx.fillStyle = '#526071';
+      ctx.font = '600 24px sans-serif';
+      ctx.fillText((exp.ko || '').slice(0, 42), 165, y + 95);
+    });
+
+    // Footer
+    ctx.fillStyle = '#1c49ff';
+    ctx.font = '800 26px sans-serif';
+    ctx.fillText('ittechkjh.github.io/staff-one · 100% 미국 영어 AI 화상 회화', 130, 1200);
+
+    const link = document.createElement('a');
+    link.download = `SpeakLive_Report_${getTodayKey()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showMotivationToast('📸 가족·부모님 공유용 성장 리포트 카드(PNG)를 저장했어요!');
   }
 
   function recordWeakness(category) {
@@ -981,6 +1228,16 @@
     safeStorage.set(`${p}last_day`, getTodayKey());
     updateDailyStreakUI();
     updateMissionProgress(wordCount);
+
+    // 실시간 난이도 자동 적응 카운터 업데이트
+    if (wordCount <= 3) {
+      state.consecutiveStruggles++;
+      state.consecutiveFluency = 0;
+    } else if (wordCount >= 8) {
+      state.consecutiveFluency++;
+      state.consecutiveStruggles = 0;
+    }
+    checkAdaptiveDifficulty();
 
     if (state.weeklySentences % 5 === 0) {
       showMotivationToast(`🏆 누적 ${state.weeklySentences}문장 돌파! 정말 잘하고 있어요!`);
@@ -1246,12 +1503,16 @@ Reply strictly in raw JSON (no markdown fences) with keys: "en" (1-2 natural US 
   function syncModeButtonsUI() {
     const chkHF = $('chkHandsFreeLobby');
     const chkSub = $('chkSubwayLobby');
+    const chkRev = $('chkReverseLobby');
     const btnHF = $('btnModeHandsFree');
     const btnSub = $('btnModeSubway');
+    const btnRev = $('btnModeReverse');
     if (chkHF) chkHF.checked = state.handsFreeMode;
     if (chkSub) chkSub.checked = state.subwayMode;
+    if (chkRev) chkRev.checked = state.reverseRoleplay;
     if (btnHF) btnHF.classList.toggle('active', state.handsFreeMode);
     if (btnSub) btnSub.classList.toggle('active', state.subwayMode);
+    if (btnRev) btnRev.classList.toggle('active', state.reverseRoleplay);
   }
 
   function startCustomRoleplay() {
@@ -1314,18 +1575,64 @@ Reply strictly in raw JSON (no markdown fences) with keys: "en" (1-2 natural US 
   const btnHeroStart = $('btnHeroStart');
   if (btnHeroStart) btnHeroStart.addEventListener('click', () => { state.customTopic = null; enterClassroom(); });
 
-  const btnStartCustom = $('btnStartCustomRoleplay');
-  if (btnStartCustom) btnStartCustom.addEventListener('click', startCustomRoleplay);
-
-  const customScenarioInput = $('customScenarioInput');
-  if (customScenarioInput) {
-    customScenarioInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        startCustomRoleplay();
-      }
+  const customScenarioForm = $('customScenarioForm');
+  if (customScenarioForm) {
+    customScenarioForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      startCustomRoleplay();
     });
   }
+
+  document.querySelectorAll('.cr-preset-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const input = $('customScenarioInput');
+      if (input) input.value = chip.dataset.preset || '';
+      startCustomRoleplay();
+    });
+  });
+
+  document.querySelectorAll('.hint-step-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.hintStep = Number(btn.dataset.step) || 3;
+      syncHintStepTabs();
+      renderHints(state.currentTurnHints);
+    });
+  });
+
+  const chkRev = $('chkReverseLobby');
+  if (chkRev) chkRev.addEventListener('change', (e) => {
+    state.reverseRoleplay = e.target.checked;
+    syncModeButtonsUI();
+    if (state.reverseRoleplay) showMotivationToast('🔄 역할 바꾸기 ON — 내가 질문하고 대화를 주도해요!');
+  });
+
+  const btnModeRev = $('btnModeReverse');
+  if (btnModeRev) btnModeRev.addEventListener('click', () => {
+    state.reverseRoleplay = !state.reverseRoleplay;
+    syncModeButtonsUI();
+    showMotivationToast(state.reverseRoleplay ? '🔄 역할 바꾸기 ON (다음 턴부터 반영)' : '🔄 역할 바꾸기 OFF');
+  });
+
+  const btnABCompare = $('btnABCompare');
+  if (btnABCompare) btnABCompare.addEventListener('click', runABVoiceCompare);
+
+  const btnShareWeeklyCard = $('btnShareWeeklyCard');
+  if (btnShareWeeklyCard) btnShareWeeklyCard.addEventListener('click', downloadWeeklyShareCard);
+
+  const btnDownloadReportCard = $('btnDownloadReportCard');
+  if (btnDownloadReportCard) btnDownloadReportCard.addEventListener('click', downloadWeeklyShareCard);
+
+  const btnClearVault = $('btnClearVault');
+  if (btnClearVault) btnClearVault.addEventListener('click', () => {
+    if (state.savedVault.length === 0) return;
+    if (!window.confirm('저장된 미국 영어 표현을 모두 비울까요?')) return;
+    state.savedVault = [];
+    safeStorage.set(`${getProfilePrefix(state.profileId)}vault`, '[]');
+    updateDailyStreakUI();
+    renderVaultModal();
+    renderSrsFlashcard();
+    showMotivationToast('🗑️ 표현장을 모두 비웠습니다.');
+  });
 
   const chkHF = $('chkHandsFreeLobby');
   if (chkHF) chkHF.addEventListener('change', (e) => {
@@ -1476,8 +1783,8 @@ Reply strictly in raw JSON (no markdown fences) with keys: "en" (1-2 natural US 
     showMotivationToast('⚙️ API 키가 초기화되었습니다.');
   });
 
-  // Backdrop click & ESC key to close utility modals
-  [settingsModal, vaultModal].forEach((modal) => {
+  // Backdrop click & ESC key to close all modals (including reportModal)
+  [settingsModal, vaultModal, reportModal].forEach((modal) => {
     if (!modal) return;
     modal.addEventListener('click', (e) => {
       if (e.target === modal) modal.classList.add('hidden');
@@ -1488,6 +1795,7 @@ Reply strictly in raw JSON (no markdown fences) with keys: "en" (1-2 natural US 
     if (e.key === 'Escape') {
       if (settingsModal) settingsModal.classList.add('hidden');
       if (vaultModal) vaultModal.classList.add('hidden');
+      if (reportModal) reportModal.classList.add('hidden');
     }
   });
 
