@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=16" />
+  <link rel="stylesheet" href="css/style.css?v=17" />
 </head>
 <body>
   <!-- ==================== 1. SPEAK-STYLE LANDING & LEVEL SELECTOR ==================== -->
@@ -383,7 +383,7 @@
 
   <!-- ==================== 2. SPEAK-STYLE 1:1 VIDEO CLASSROOM ==================== -->
   <div id="classroomView" class="classroom-view hidden">
-    <!-- Top Bar (Mobile 2-Row Clean) -->
+    <!-- Top Bar (Desktop Full / Mobile Clean 1-Row + Collapsible Options Drawer) -->
     <header class="class-topbar">
       <div class="class-left">
         <span class="live-badge"><span class="live-dot"></span>LIVE</span>
@@ -393,9 +393,11 @@
       <div class="class-center">
         <span id="callTimer" class="call-timer">00:00</span>
         <span id="turnCounter" class="turn-counter">1 / 6턴</span>
+        <button type="button" id="btnMobileOptions" class="btn-mobile-opt" aria-label="수업 옵션 열기">🎛️ 옵션</button>
+        <button type="button" id="btnEndCallMobile" class="btn-end-sm mobile-only">종료</button>
       </div>
-      <div class="class-right">
-        <button id="btnModeAiAudio" class="btn-class-chip" title="Gemini AI가 내 목소리 오디오를 직접 들어 인식률 극대화 (API 키 필요)">✨ AI고정밀음성</button>
+      <div id="classOptionsBar" class="class-right">
+        <button id="btnModeAiAudio" class="btn-class-chip" title="Gemini AI가 16kHz 고음질 오디오를 직접 들어 인식률 극대화">✨ AI고정밀음성</button>
         <button id="btnModeReverse" class="btn-class-chip" title="역할 바꾸기 (내가 질문·주도)">🔄 역할반전</button>
         <button id="btnModeHandsFree" class="btn-class-chip" title="튜터 말이 끝나면 자동으로 마이크 ON">🎧 핸즈프리</button>
         <button id="btnModeSubway" class="btn-class-chip" title="지하철·조용한 곳 무음 텍스트 연습">🚇 지하철</button>
@@ -410,7 +412,9 @@
         </label>
         <button id="btnToggleSub" class="btn-class-chip active">자막</button>
         <button id="btnToggleKo" class="btn-class-chip active">해석</button>
-        <button id="btnEndCallTop" class="btn-end-sm">종료</button>
+        <button id="btnToggleCamOpt" class="btn-class-chip mobile-only">📷 카메라</button>
+        <button id="btnABCompareOpt" class="btn-class-chip mobile-only">🎧 A/B비교</button>
+        <button id="btnEndCallTop" class="btn-end-sm desktop-only">종료</button>
       </div>
     </header>
 
@@ -452,7 +456,7 @@
 
         <!-- Bottom Speak-Style Call Dock -->
         <div class="call-dock">
-          <button id="btnToggleCam" class="dock-btn" aria-label="내 카메라 켜기 또는 끄기" title="내 카메라 켜기/끄기">
+          <button id="btnToggleCam" class="dock-btn desktop-only" aria-label="내 카메라 켜기 또는 끄기" title="내 카메라 켜기/끄기">
             <span class="dock-ico">📷</span>
             <span class="dock-txt">카메라</span>
           </button>
@@ -464,10 +468,10 @@
 
           <button id="btnSpeakMic" class="dock-btn-mic" aria-label="영어로 말하기 음성 인식 시작" title="탭하고 영어로 말하기">
             <span class="dock-ico">🎙️</span>
-            <span id="micBtnLabel" class="dock-txt">말하기</span>
+            <span id="micBtnLabel" class="dock-txt">탭해서 영어로 말하기</span>
           </button>
 
-          <button id="btnABCompare" class="dock-btn" aria-label="내 목소리와 원어민 발음 A/B 비교 녹음" title="내 목소리 vs 원어민 A/B 비교">
+          <button id="btnABCompare" class="dock-btn desktop-only" aria-label="내 목소리와 원어민 발음 A/B 비교 녹음" title="내 목소리 vs 원어민 A/B 비교">
             <span class="dock-ico">🎧</span>
             <span id="abBtnLabel" class="dock-txt">A/B비교</span>
           </button>
@@ -477,7 +481,7 @@
             <span class="dock-txt">힌트</span>
           </button>
 
-          <button id="btnEndCall" class="dock-btn danger" aria-label="수업 종료 및 리포트 보기" title="수업 종료 및 리포트">
+          <button id="btnEndCall" class="dock-btn danger desktop-only" aria-label="수업 종료 및 리포트 보기" title="수업 종료 및 리포트">
             <span class="dock-ico">📞</span>
             <span class="dock-txt">종료</span>
           </button>
@@ -695,7 +699,7 @@
   <!-- Milestone Toast -->
   <div id="motivationToast" class="motivation-toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="js/curriculum.js?v=16"></script>
-  <script src="js/app.js?v=16"></script>
+  <script src="js/curriculum.js?v=17"></script>
+  <script src="js/app.js?v=17"></script>
 </body>
 </html>

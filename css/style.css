@@ -2144,6 +2144,20 @@ select:focus-visible {
 .field-label input { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; }
 .settings-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
+.mobile-only { display: none !important; }
+.btn-mobile-opt {
+  display: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e2e8f0;
+  border: 1px solid var(--dark-border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 /* ==================== RESPONSIVE (TABLET & MOBILE) ==================== */
 @media (max-width: 960px) {
   .hero-section { grid-template-columns: 1fr; gap: 28px; padding: 8px 0 32px; }
@@ -2175,80 +2189,90 @@ select:focus-visible {
   .topic-grid { grid-template-columns: 1fr; gap: 10px; }
   .block-head h2 { font-size: 17.5px; }
 
-  /* Mobile Classroom — Zero Overflow, Zero Vertical Wrap */
+  /* Mobile Classroom — Clean App-Like 1-Row Topbar + Collapsible Options + Spacious Chat */
+  .mobile-only { display: inline-flex !important; }
+  .desktop-only { display: none !important; }
+  .btn-mobile-opt { display: inline-flex; align-items: center; gap: 4px; }
+  .btn-mobile-opt.open { background: var(--speak-blue); border-color: var(--speak-blue); color: #fff; }
+
   .class-topbar {
-    padding: 7px 10px;
+    padding: 8px 12px;
     flex-wrap: wrap;
-    row-gap: 6px;
+    row-gap: 8px;
     column-gap: 6px;
   }
   .class-left { flex: 1 1 auto; min-width: 0; gap: 6px; }
   .class-level-pill, .turn-counter { display: none; }
-  .class-topic-title { font-size: 13px; overflow: hidden; text-overflow: ellipsis; }
-  .call-timer { font-size: 12px; padding: 3px 7px; }
+  .class-topic-title { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; }
+  .call-timer { font-size: 12px; padding: 3px 8px; }
+
+  /* Collapsible Mobile Options Drawer */
   .class-right {
+    display: none;
     width: 100%;
+    flex-wrap: wrap;
     justify-content: flex-start;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    gap: 5px;
-    padding-bottom: 2px;
+    gap: 6px;
+    padding: 8px 0 2px;
+    border-top: 1px solid var(--dark-border);
   }
-  .cr-row { flex-direction: column; }
-  .btn-cr-start { padding: 11px 16px; }
-  .wt-footer { flex-direction: column; gap: 3px; }
-  .speed-control span { display: none; }
-  .speed-control select { font-size: 11.5px; padding: 4px 6px; }
-  .btn-class-chip, .btn-end-sm { font-size: 11.5px; padding: 4px 10px; }
+  .class-right.mobile-open {
+    display: flex;
+  }
+  .speed-control span { display: inline; font-size: 11.5px; }
+  .speed-control select { font-size: 12px; padding: 4px 8px; }
+  .btn-class-chip, .btn-end-sm { font-size: 12px; padding: 5px 11px; }
 
-  .class-body { grid-template-rows: minmax(225px, 44%) 1fr; }
-  .video-stage { padding: 8px 10px; gap: 8px; }
+  .class-body { grid-template-rows: auto 1fr; }
+  .video-stage { padding: 8px 10px 6px; gap: 8px; }
   .tutor-video-frame {
+    flex: none;
+    height: 196px;
     border-radius: 16px;
-    align-items: flex-start;
-    padding-top: 36px;
+    align-items: center;
+    padding-top: 0;
   }
-  .tutor-nametag { top: 8px; left: 8px; padding: 4px 9px; font-size: 11px; }
-  .tutor-avatar-wrap { margin-bottom: 0; gap: 5px; }
-  .tutor-portrait { width: 88px; height: 88px; }
-  .tutor-halo-ring { padding: 4px; }
-  .audio-wave { height: 14px; }
+  .tutor-nametag { top: 8px; left: 8px; padding: 4px 10px; font-size: 11.5px; }
 
-  .self-pip { width: 76px; height: 54px; top: 8px; right: 8px; border-radius: 10px; }
-  .self-avatar { font-size: 19px; }
-  .cam-off-fallback span { font-size: 8.5px; }
+  .self-pip { width: 72px; height: 52px; top: 8px; right: 8px; border-radius: 10px; }
+  .self-avatar { font-size: 18px; }
+  .cam-off-fallback span { font-size: 9px; }
 
   .subtitle-overlay {
     left: 8px;
     right: 8px;
     bottom: 8px;
-    padding: 7px 10px;
-    border-radius: 11px;
-    max-height: 72px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    max-height: 78px;
     overflow-y: auto;
   }
-  .sub-en { font-size: 13px; line-height: 1.32; }
-  .sub-ko { font-size: 11px; line-height: 1.28; }
+  .sub-en { font-size: 14px; line-height: 1.35; }
+  .sub-ko { font-size: 12px; line-height: 1.3; }
 
+  /* Mobile Call Dock: Just 3 spacious thumb buttons (다시듣기 + HUGE 말하기 + 힌트) */
   .call-dock {
-    padding: 6px 5px;
-    gap: 4px;
-    border-radius: 14px;
+    padding: 7px 8px;
+    gap: 8px;
+    border-radius: 16px;
     justify-content: space-between;
   }
-  .dock-btn { min-width: 0; flex: 1; padding: 6px 2px; border-radius: 10px; }
-  .dock-ico { font-size: 15px; }
-  .dock-txt { font-size: 9.5px; }
-  .dock-btn-mic { flex: 1.9; padding: 9px 10px; gap: 5px; }
-  .dock-btn-mic .dock-txt { font-size: 12px; }
+  .dock-btn { min-width: 64px; flex: 0 0 auto; padding: 8px 10px; border-radius: 12px; }
+  .dock-ico { font-size: 16px; }
+  .dock-txt { font-size: 11px; }
+  .dock-btn-mic { flex: 1; padding: 12px 14px; gap: 7px; }
+  .dock-btn-mic .dock-txt { font-size: 14px; }
 
   .panel-header { padding: 8px 12px; }
-  .panel-header h3 { font-size: 12.5px; }
-  .chat-log { padding: 9px 10px; gap: 8px; }
-  .msg-bubble { padding: 8px 11px; font-size: 13px; }
-  .hint-tray { padding: 6px 10px; }
-  .hint-chips { flex-direction: row; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 6px; }
-  .hint-chip { flex: 0 0 84%; padding: 7px 10px; font-size: 12px; }
+  .panel-header h3 { font-size: 13px; }
+  .mission-bar { padding: 6px 10px; }
+  .ai-mode-notice { padding: 5px 10px; font-size: 11.5px; }
+  .chat-log { padding: 10px 12px; gap: 10px; }
+  .msg-bubble { padding: 10px 13px; font-size: 14px; line-height: 1.5; }
+  .msg-ko { font-size: 12.5px; }
+  .hint-tray { padding: 7px 10px; }
+  .hint-chips { flex-direction: row; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 8px; }
+  .hint-chip { flex: 0 0 82%; padding: 8px 11px; font-size: 12.5px; }
 
   .modal-card { padding: 20px 16px; }
   .report-actions { flex-direction: column; }

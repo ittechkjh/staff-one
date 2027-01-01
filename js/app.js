@@ -925,7 +925,7 @@
     state.isListening = false;
     btnSpeakMic.classList.remove('listening');
     micLiveIndicator.classList.remove('listening');
-    micBtnLabel.textContent = '말하기';
+    micBtnLabel.textContent = '탭해서 영어로 말하기';
     updateLiveSttBar(false);
   }
 
@@ -988,13 +988,13 @@
         const pct = Math.min(100, Math.max(8, Math.round(rms * 420)));
         if (fill) fill.style.width = `${pct}%`;
 
-        // Auto-detect speech end (after speaking, 1.7s silence -> auto send!)
-        if (rms > 0.025) {
+        // Auto-detect speech end (after speaking, 2.3s silence -> auto send!)
+        if (rms > 0.022) {
           heardSpeech = true;
           silenceStart = 0;
         } else if (heardSpeech) {
           if (!silenceStart) silenceStart = performance.now();
-          else if (performance.now() - silenceStart > 1700) {
+          else if (performance.now() - silenceStart > 2300) {
             stopMicMeter();
             if (onAutoSilenceStop) onAutoSilenceStop();
             return;
@@ -1085,18 +1085,85 @@
     }
   }
 
+  // Convert any mobile MediaRecorder blob -> 16kHz Mono Volume-Normalized PCM WAV (highest accuracy for Gemini Audio!)
+  async function convertToNormalized16kWav(inputBlob) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!AudioCtx || !OfflineCtx) return inputBlob;
+
+    let tempCtx = null;
+    try {
+      const arrayBuf = await inputBlob.arrayBuffer();
+      tempCtx = new AudioCtx();
+      const decoded = await tempCtx.decodeAudioData(arrayBuf.slice(0));
+      const targetRate = 16000;
+      const targetLen = Math.max(1, Math.ceil(decoded.duration * targetRate));
+
+      const offline = new OfflineCtx(1, targetLen, targetRate);
+      const src = offline.createBufferSource();
+      src.buffer = decoded;
+      src.connect(offline.destination);
+      src.start(0);
+      const rendered = await offline.startRendering();
+      const samples = rendered.getChannelData(0);
+
+      // Peak volume normalization (boosts quiet phone mics cleanly without clipping)
+      let maxAbs = 0;
+      for (let i = 0; i < samples.length; i++) {
+        const a = Math.abs(samples[i]);
+        if (a > maxAbs) maxAbs = a;
+      }
+      const gain = maxAbs > 0.005 ? Math.min(8.0, 0.9 / maxAbs) : 1.0;
+
+      // Write standard 44-byte PCM WAV header + Int16 samples
+      const wavBuffer = new ArrayBuffer(44 + samples.length * 2);
+      const view = new DataView(wavBuffer);
+      const writeStr = (off, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + samples.length * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, targetRate, true);
+      view.setUint32(28, targetRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, samples.length * 2, true);
+
+      let offset = 44;
+      for (let i = 0; i < samples.length; i++) {
+        const s = Math.max(-1, Math.min(1, samples[i] * gain));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+        offset += 2;
+      }
+      return new Blob([wavBuffer], { type: 'audio/wav' });
+    } catch {
+      return inputBlob;
+    } finally {
+      if (tempCtx) {
+        try { tempCtx.close(); } catch { /* ignore */ }
+      }
+    }
+  }
+
   async function sendAudioDirectlyToGemini(audioBlob) {
     if (state.isProcessingTurn || classroomView.classList.contains('hidden')) return;
     state.isProcessingTurn = true;
     const mySession = state.sessionId;
-    tutorStatusText.textContent = '✨ AI가 목소리 인식 중...';
+    tutorStatusText.textContent = '✨ 16kHz 고음질 AI 인식 중...';
 
     try {
-      const b64 = await blobToBase64(audioBlob);
-      const rawMime = (audioBlob.type || 'audio/webm').split(';')[0].trim();
-      const cleanMime = /^(audio\/webm|audio\/mp4|audio\/ogg|audio\/wav|audio\/mpeg)$/i.test(rawMime)
+      const cleanBlob = await convertToNormalized16kWav(audioBlob);
+      const b64 = await blobToBase64(cleanBlob);
+      const rawMime = (cleanBlob.type || 'audio/wav').split(';')[0].trim();
+      const cleanMime = /^(audio\/wav|audio\/webm|audio\/mp4|audio\/ogg|audio\/mpeg)$/i.test(rawMime)
         ? rawMime
-        : 'audio/webm';
+        : 'audio/wav';
       const topic = getCurrentTopic();
       const lvl = getCurrentLevelObj();
       const recentHistory = state.conversationHistory
@@ -1104,41 +1171,46 @@
         .map((m) => `${m.role === 'tutor' ? 'T' : 'S'}: ${m.text}`)
         .join('\n');
 
-      const prompt = `You are ${getCurrentTutor().name}, a US English tutor. Level: ${lvl.label}. Topic: "${topic.enTitle}".
+      const prompt = `You are ${getCurrentTutor().name}, an expert US English tutor with native-level understanding of Korean-accented English.
+Level: ${lvl.label}. Topic: "${topic.enTitle}".
 Tutor just asked: "${state.lastTutorEn}"
 Recent history:
 ${recentHistory || '(start)'}
 
-Listen VERY carefully to the Korean student's English audio (be forgiving of Korean accent, slight pronunciation errors, or short pauses, and use the conversation context above to understand what they meant).
-1) Put the exact English words they spoke in "heard". (If they spoke Korean or mixed Korean+English, transcribe it naturally into the English they intended).
-2) If they asked a question, answer it directly first, then continue naturally in 1-2 short US English sentences in "en".
+TASK:
+1) Transcribe the student's spoken English audio accurately in "heard" (account for Korean accent/pronunciation, e.g. R/L, F/P, V/B, Z/J, and use the conversation context above).
+2) If the student asked a question, answer it directly first, then continue naturally in 1-2 short US English sentences in "en".
 3) Return raw JSON only: {"heard":"...","en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"en":"...","ko":"..."}]}`;
 
-      const model = ALLOWED_GEMINI_MODELS.includes(state.geminiModel) && /^gemini-2\.5/i.test(state.geminiModel)
-        ? state.geminiModel
-        : 'gemini-2.5-flash-lite';
+      // gemini-2.5-flash gives noticeably higher Korean-accented English ASR accuracy than flash-lite!
+      const audioModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
       const t0 = performance.now();
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { inlineData: { mimeType: cleanMime, data: b64 } },
-                { text: prompt }
-              ]
-            }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              temperature: 0.4,
-              maxOutputTokens: 320,
-              thinkingConfig: { thinkingBudget: 0 }
-            }
-          })
-        }
-      );
+      let res = null;
+      for (const model of audioModels) {
+        res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { inlineData: { mimeType: cleanMime, data: b64 } },
+                  { text: prompt }
+                ]
+              }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.2,
+                maxOutputTokens: 320,
+                thinkingConfig: { thinkingBudget: 0 }
+              }
+            })
+          }
+        );
+        if (res.ok) break;
+        if (res.status !== 404 && res.status !== 429) break;
+      }
 
       if (state.sessionId !== mySession) return;
       if (!res.ok) {
@@ -2446,6 +2518,28 @@ Return raw JSON only: {"en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"
     userTextInput.value = '';
     handleUserReply(val);
   });
+
+  const btnMobileOptions = $('btnMobileOptions');
+  const classOptionsBar = $('classOptionsBar');
+  if (btnMobileOptions && classOptionsBar) {
+    btnMobileOptions.addEventListener('click', () => {
+      const isOpen = classOptionsBar.classList.toggle('mobile-open');
+      btnMobileOptions.classList.toggle('open', isOpen);
+      btnMobileOptions.textContent = isOpen ? '🎛️ 닫기' : '🎛️ 옵션';
+    });
+  }
+
+  const btnEndCallMobile = $('btnEndCallMobile');
+  if (btnEndCallMobile) btnEndCallMobile.addEventListener('click', showLessonReport);
+
+  const btnToggleCamOpt = $('btnToggleCamOpt');
+  if (btnToggleCamOpt) btnToggleCamOpt.addEventListener('click', () => {
+    if (state.camEnabled) stopWebcam();
+    else startWebcam();
+  });
+
+  const btnABCompareOpt = $('btnABCompareOpt');
+  if (btnABCompareOpt) btnABCompareOpt.addEventListener('click', runABVoiceCompare);
 
   $('btnEndCall').addEventListener('click', showLessonReport);
   $('btnEndCallTop').addEventListener('click', showLessonReport);
