@@ -23,8 +23,14 @@
     isListening: false,
     recognition: null,
     conversationHistory: [],
-    geminiApiKey: localStorage.getItem('speaklive_gemini_key') || ''
+    geminiApiKey: localStorage.getItem('speaklive_gemini_key') || '',
+    dailySentences: Number(localStorage.getItem('speaklive_daily_sentences') || 0)
   };
+
+  function updateDailyStreakUI() {
+    const el = document.getElementById('dailyStreakPill');
+    if (el) el.textContent = `🔥 오늘 ${state.dailySentences}문장 발화`;
+  }
 
   // DOM References
   const $ = (id) => document.getElementById(id);
@@ -262,7 +268,7 @@
       state.isListening = true;
       btnSpeakMic.classList.add('listening');
       micLiveIndicator.classList.add('listening');
-      micBtnLabel.textContent = '듣고 있어요... (영어로 말하세요)';
+      micBtnLabel.textContent = '듣는 중...';
     };
 
     rec.onresult = (e) => {
@@ -287,7 +293,7 @@
     state.isListening = false;
     btnSpeakMic.classList.remove('listening');
     micLiveIndicator.classList.remove('listening');
-    micBtnLabel.textContent = '영어로 말하기';
+    micBtnLabel.textContent = '말하기';
   }
 
   function toggleVoiceInput() {
@@ -388,42 +394,47 @@
     const words = clean.split(/\s+/).filter(Boolean);
     const lower = clean.toLowerCase();
 
-    // Simple, genuinely helpful grammar/naturalness coach
-    if (words.length <= 2) {
-      return {
-        tip: '짧게 대답했어요! 한 문장으로 길게 말해볼까요?',
-        suggestion: state.level === 'elementary'
-          ? `예: "Yes, I like ${clean}!" 처럼 완전한 문장으로 말해보세요.`
-          : `예: "I think ${clean} is really great because..." 로 이유를 덧붙여 보세요!`
-      };
-    }
-    if (/\bi am\s+\w+ing\b/i.test(clean) || /\bmy favorite\b/i.test(lower) || /\bbecause\b/i.test(lower)) {
-      return {
-        tip: '완벽한 문장 구조예요! 원어민처럼 아주 자연스러워요 👏',
-        suggestion: '문장 연결과 어휘 선택이 아주 좋습니다.'
-      };
-    }
     if (/\bi\s+like\s+play\b/i.test(lower)) {
       return {
-        tip: '문법 팁: like 뒤에는 동사원형 대신 -ing 또는 to를 붙여요!',
-        suggestion: clean.replace(/like\s+play/i, 'like playing')
+        tip: '문법 교정 · like 뒤에는 -ing 형태가 자연스러워요!',
+        wrong: clean,
+        right: clean.replace(/like\s+play/i, 'like playing')
       };
     }
     if (/\bi\s+go\s+to\s+home\b/i.test(lower)) {
       return {
-        tip: '원어민 표현 팁: home 앞에는 to를 빼는 게 자연스러워요!',
-        suggestion: clean.replace(/go\s+to\s+home/i, 'go home')
+        tip: '미국식 표현 교정 · home 앞에는 to를 빼고 말해요!',
+        wrong: clean,
+        right: clean.replace(/go\s+to\s+home/i, 'go home')
+      };
+    }
+    if (/\bi\s+am\s+agree\b/i.test(lower)) {
+      return {
+        tip: '문법 교정 · agree는 동사라서 am 없이 바로 써요!',
+        wrong: clean,
+        right: clean.replace(/i\s+am\s+agree/i, 'I agree')
+      };
+    }
+    if (words.length <= 2) {
+      return {
+        tip: '스픽 팁 · 한 문장으로 길게 말해보세요!',
+        wrong: clean,
+        right: state.level === 'elementary'
+          ? `Yes, I really like ${clean}!`
+          : `I think ${clean} is really great.`
       };
     }
     if (state.level === 'high' && words.length < 7) {
       return {
-        tip: '고등 심화 팁: "Actually," 나 "In my opinion," 으로 시작하면 훨씬 유창해져요!',
-        suggestion: `In my opinion, ${clean.charAt(0).toLowerCase() + clean.slice(1)}`
+        tip: '미국 원어민 업그레이드 표현',
+        wrong: clean,
+        right: `Honestly, ${clean.charAt(0).toLowerCase() + clean.slice(1)}`
       };
     }
     return {
-      tip: '아주 잘 말했어요! 자신감 있게 또박또박 이어가세요 ✨',
-      suggestion: '핵심 단어에 강세를 주며 한 번 더 소리 내어 읽어보면 더 좋아요.'
+      tip: '완벽한 미국식 문장이에요! 자연스럽게 잘 말했어요 👏',
+      wrong: '',
+      right: `${clean} ✓`
     };
   }
 
@@ -434,6 +445,9 @@
     const wordCount = clean.split(/\s+/).filter(Boolean).length;
     state.totalUserTurns++;
     state.totalWordsSpoken += wordCount;
+    state.dailySentences++;
+    localStorage.setItem('speaklive_daily_sentences', String(state.dailySentences));
+    updateDailyStreakUI();
 
     const feedback = analyzeUserEnglish(clean);
     appendChatMessage('user', clean, null, feedback);
@@ -522,7 +536,11 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
     if (feedback) {
       const fb = document.createElement('div');
       fb.className = 'feedback-card';
-      fb.innerHTML = `<strong>✨ AI 피드백:</strong> ${escapeHtml(feedback.tip)}<br/><span>${escapeHtml(feedback.suggestion)}</span>`;
+      fb.innerHTML = `
+        <div class="fb-head">✨ ${escapeHtml(feedback.tip)}</div>
+        ${feedback.wrong ? `<div class="fb-diff-wrong">${escapeHtml(feedback.wrong)}</div>` : ''}
+        <div class="fb-diff-right">${escapeHtml(feedback.right)}</div>
+      `;
       row.appendChild(fb);
     }
 
@@ -598,6 +616,8 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
   });
 
   $('btnStartCall').addEventListener('click', enterClassroom);
+  const btnHeroStart = $('btnHeroStart');
+  if (btnHeroStart) btnHeroStart.addEventListener('click', enterClassroom);
   $('btnReplayTutor').addEventListener('click', () => speakEnglish(state.lastTutorEn));
   $('btnSpeakMic').addEventListener('click', toggleVoiceInput);
   $('btnToggleCam').addEventListener('click', () => {
@@ -608,14 +628,14 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
   $('btnToggleSub').addEventListener('click', (e) => {
     state.subtitlesOn = !state.subtitlesOn;
     e.currentTarget.classList.toggle('active', state.subtitlesOn);
-    e.currentTarget.textContent = state.subtitlesOn ? '자막 ON' : '자막 OFF';
+    e.currentTarget.textContent = state.subtitlesOn ? '자막' : '자막 꺼짐';
     updateSubtitles();
   });
 
   $('btnToggleKo').addEventListener('click', (e) => {
     state.koreanOn = !state.koreanOn;
     e.currentTarget.classList.toggle('active', state.koreanOn);
-    e.currentTarget.textContent = state.koreanOn ? '해석 ON' : '해석 OFF';
+    e.currentTarget.textContent = state.koreanOn ? '해석' : '해석 꺼짐';
     updateSubtitles();
   });
 
@@ -664,5 +684,6 @@ Reply strictly in JSON with keys: "en" (1-2 natural sentences at ${lvl.label} le
     window.speechSynthesis.onvoiceschanged = () => {};
   }
   initSpeechRecognition();
+  updateDailyStreakUI();
   renderLobby();
 })();

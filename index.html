@@ -2,126 +2,183 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SpeakLive | 초·중·고 맞춤 1:1 화상 영어 회화</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SpeakLive | 초·중·고 미국 원어민 AI 화상 영어</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=2" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=3" />
 </head>
 <body>
-  <!-- ==================== 1. LOBBY / LEVEL & TOPIC SELECTION ==================== -->
+  <!-- ==================== 1. SPEAK-STYLE LANDING & LEVEL SELECTOR ==================== -->
   <div id="lobbyView" class="lobby-view">
     <header class="top-nav">
       <div class="nav-inner">
         <div class="brand">
-          <span class="brand-icon">🎥</span>
+          <span class="brand-mark">S</span>
           <span class="brand-name">SpeakLive</span>
-          <span class="brand-tag">초·중·고 화상 영어</span>
+          <span class="brand-pill">미국 영어 AI 화상</span>
         </div>
         <div class="nav-right">
-          <span class="status-pill"><span class="dot-green"></span>원어민 AI 튜터 대기 중</span>
-          <button id="btnOpenSettings" class="btn-outline-sm" title="음성/API 설정">⚙️ 설정</button>
+          <span class="streak-pill" id="dailyStreakPill">🔥 오늘 0문장 발화</span>
+          <button id="btnOpenSettings" class="btn-ghost-sm" title="API/음성 설정">⚙️ 설정</button>
         </div>
       </div>
     </header>
 
     <main class="lobby-main">
-      <!-- Hero -->
-      <section class="hero-card">
-        <div class="hero-text">
-          <div class="hero-badge">1:1 실시간 화상 · 음성 인식 · 즉시 표현 교정</div>
-          <h1>내 수준에 딱 맞는<br /><span class="highlight">초·중·고 일상 화상 영어</span></h1>
-          <p>웹캠과 마이크로 원어민 튜터와 얼굴을 보며 일상 영어를 연습하세요. 수준별 말하기 속도, 자막, 한글 해석, 추천 답변 힌트와 실시간 교정 피드백까지 무료로 제공합니다.</p>
-        </div>
-        <div class="hero-stats">
-          <div class="stat-box">
-            <strong>3단계</strong>
-            <span>초·중·고 맞춤 난이도</span>
+      <!-- Speak-Style Hero -->
+      <section class="hero-section">
+        <div class="hero-copy">
+          <div class="eyebrow-tag">
+            <span class="eyebrow-dot"></span>
+            24시간 예약 없이 바로 시작하는 미국 원어민 AI 화상 영어
           </div>
-          <div class="stat-box">
-            <strong>12+</strong>
-            <span>실전 일상 회화 주제</span>
+          <h1>
+            눈치 보지 않고<br />
+            <span class="blue-accent">입이 트이는</span> 화상 영어
+          </h1>
+          <p class="hero-desc">
+            초급(초등)·중급(중등)·고급(고등) 수준에 맞춘 <strong>100% 미국 영어</strong> 일상 회화.
+            웹캠과 마이크로 원어민 AI 튜터와 대화하고, 실시간 빨간줄→초록줄 표현 교정까지 즉시 받아보세요.
+          </p>
+          <div class="hero-cta-row">
+            <button id="btnHeroStart" class="btn-speak-primary">
+              🎥 지금 바로 화상 수업 시작
+            </button>
+            <a href="#curriculumSection" class="btn-speak-secondary">
+              초·중·고 커리큘럼 고르기 ↓
+            </a>
           </div>
-          <div class="stat-box">
-            <strong>실시간</strong>
-            <span>음성인식 &amp; 교정 리포트</span>
+          <div class="hero-trust-row">
+            <span>✓ 100% 미국 영어(US) 발음</span>
+            <span>✓ 실시간 문법·표현 교정</span>
+            <span>✓ 별도 설치 없이 바로 실행</span>
+          </div>
+        </div>
+
+        <!-- Speak-Style Live Phone Preview Mockup -->
+        <div class="hero-mockup">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-topbar">
+              <span class="mock-live">● LIVE · US</span>
+              <span class="mock-tutor">Emma (캘리포니아)</span>
+            </div>
+            <div class="phone-avatar-stage">
+              <div class="mock-halo">
+                <span class="mock-emoji">👩‍🏫</span>
+              </div>
+              <div class="mock-wave">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <p class="mock-en">"What do you like to do after school?"</p>
+              <p class="mock-ko">학교 끝나고 보통 뭐 하는 걸 좋아해?</p>
+            </div>
+            <div class="phone-feedback-card">
+              <div class="pf-label">✨ 실시간 AI 표현 교정</div>
+              <div class="pf-wrong">I like play soccer after school.</div>
+              <div class="pf-right">I like <strong>playing</strong> soccer after school. ✓</div>
+            </div>
+            <div class="phone-mic-bar">
+              <span>🎙️ 탭해서 영어로 말하기</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Step 1: Level Selector -->
-      <section class="section-block">
-        <div class="section-header">
-          <span class="step-num">STEP 1</span>
-          <h2>학습 수준을 선택하세요</h2>
+      <!-- Speak-Style 3-Pillar Feature Strip -->
+      <section class="pillars-grid">
+        <div class="pillar-card">
+          <div class="pillar-ico">🇺🇸</div>
+          <h3>전 레벨 100% 미국 영어</h3>
+          <p>초·중·고 전 과정이 미국 원어민 발음(en-US)으로 제공되며, 0.75x~1.12x 속도 조절이 가능합니다.</p>
         </div>
-        <div class="level-grid" id="levelGrid">
-          <button class="level-card active" data-level="elementary">
-            <div class="level-top">
-              <span class="level-emoji">🌱</span>
-              <span class="level-badge elem">초등 수준</span>
-            </div>
-            <h3>초등 기초 일상 영어</h3>
-            <p>짧고 쉬운 문장 · 천천히 또박또박 발음(0.85x) · 한글 해석 &amp; 추천 답변 힌트 제공</p>
-            <div class="level-meta">CEFR A1 · 기초 어휘 500</div>
-          </button>
-
-          <button class="level-card" data-level="middle">
-            <div class="level-top">
-              <span class="level-emoji">📘</span>
-              <span class="level-badge mid">중등 수준</span>
-            </div>
-            <h3>중등 실전 일상 회화</h3>
-            <p>카페·길찾기·취미·쇼핑 등 실생활 표현 · 자연스러운 속도(1.0x) · 문법 교정 피드백</p>
-            <div class="level-meta">CEFR A2–B1 · 실전 패턴</div>
-          </button>
-
-          <button class="level-card" data-level="high">
-            <div class="level-top">
-              <span class="level-emoji">🎓</span>
-              <span class="level-badge high">고등 수준</span>
-            </div>
-            <h3>고등 심화 · 의견 말하기</h3>
-            <p>진로·SNS·해외여행 트러블·환경 등 심화 일상 · 원어민 속도(1.08x) · 고급 표현 업그레이드</p>
-            <div class="level-meta">CEFR B1–B2 · 원어민 패러프레이징</div>
-          </button>
+        <div class="pillar-card">
+          <div class="pillar-ico">⚡</div>
+          <h3>실시간 빨간줄 → 초록줄 교정</h3>
+          <p>틀린 문법이나 어색한 콩글리시를 말해도 바로 더 자연스러운 미국식 표현으로 고쳐줍니다.</p>
+        </div>
+        <div class="pillar-card">
+          <div class="pillar-ico">🎥</div>
+          <h3>부담 없는 1:1 화상 롤플레이</h3>
+          <p>카페 주문, 길 찾기, 학교생활, 진로 토론까지 일상 상황을 실제 화상 통화처럼 연습합니다.</p>
         </div>
       </section>
 
-      <!-- Step 2: Tutor Selector -->
-      <section class="section-block">
-        <div class="section-header">
-          <span class="step-num">STEP 2</span>
-          <h2>함께할 원어민 튜터를 선택하세요</h2>
+      <!-- Curriculum Builder -->
+      <section id="curriculumSection" class="builder-wrapper">
+        <!-- Step 1: Level -->
+        <div class="builder-block">
+          <div class="block-head">
+            <span class="step-pill">STEP 1</span>
+            <h2>학습 수준을 선택하세요</h2>
+          </div>
+          <div class="level-grid" id="levelGrid">
+            <button class="level-card active" data-level="elementary">
+              <div class="level-head">
+                <span class="level-badge elem">초급 · 초등</span>
+                <span class="level-cefr">CEFR A1</span>
+              </div>
+              <h3>초등 기초 일상 영어</h3>
+              <p>짧고 쉬운 문장 · 천천히 미국식 발음(0.85x) · 한글 해석 &amp; 추천 답변 힌트</p>
+            </button>
+
+            <button class="level-card" data-level="middle">
+              <div class="level-head">
+                <span class="level-badge mid">중급 · 중등</span>
+                <span class="level-cefr">CEFR A2–B1</span>
+              </div>
+              <h3>중등 실전 일상 회화</h3>
+              <p>카페·길찾기·취미·쇼핑 실전 패턴 · 자연스러운 미국식 속도(0.98x) · 문법 교정</p>
+            </button>
+
+            <button class="level-card" data-level="high">
+              <div class="level-head">
+                <span class="level-badge high">고급 · 고등</span>
+                <span class="level-cefr">CEFR B1–B2</span>
+              </div>
+              <h3>고등 심화 · 의견 말하기</h3>
+              <p>진로·AI토론·여행 트러블·환경 · 원어민 속도(1.08x) · 고급 표현 업그레이드</p>
+            </button>
+          </div>
         </div>
-        <div class="tutor-grid" id="tutorGrid"></div>
+
+        <!-- Step 2: US Tutors -->
+        <div class="builder-block">
+          <div class="block-head">
+            <span class="step-pill">STEP 2</span>
+            <h2>미국 원어민 AI 튜터를 선택하세요</h2>
+          </div>
+          <div class="tutor-grid" id="tutorGrid"></div>
+        </div>
+
+        <!-- Step 3: Everyday Topics -->
+        <div class="builder-block">
+          <div class="block-head">
+            <span class="step-pill">STEP 3</span>
+            <h2 id="topicSectionTitle">🌱 초등 수준 일상 회화 주제를 선택하세요</h2>
+          </div>
+          <div class="topic-grid" id="topicGrid"></div>
+        </div>
       </section>
 
-      <!-- Step 3: Everyday Topic Selector -->
-      <section class="section-block">
-        <div class="section-header">
-          <span class="step-num">STEP 3</span>
-          <h2 id="topicSectionTitle">초등 일상 회화 주제를 선택하세요</h2>
-        </div>
-        <div class="topic-grid" id="topicGrid"></div>
-      </section>
-
-      <!-- Launch CTA -->
+      <!-- Sticky Bottom Launch Bar -->
       <div class="launch-bar">
         <div class="launch-summary">
-          <span id="selectedSummaryText">🌱 초등 수준 · Emma (미국) · 자기소개와 첫인사</span>
+          <span class="launch-dot"></span>
+          <span id="selectedSummaryText">초급(초등) · Emma (미국) · 자기소개와 첫인사</span>
         </div>
-        <button id="btnStartCall" class="btn-primary-lg">
-          🎥 1:1 화상 영어 수업 입장하기
+        <button id="btnStartCall" class="btn-speak-launch">
+          🎥 1:1 화상 수업 입장하기
         </button>
       </div>
     </main>
   </div>
 
-  <!-- ==================== 2. LIVE 1:1 VIDEO CLASSROOM ==================== -->
+  <!-- ==================== 2. SPEAK-STYLE 1:1 VIDEO CLASSROOM ==================== -->
   <div id="classroomView" class="classroom-view hidden">
-    <!-- Top Bar -->
+    <!-- Top Bar (Mobile 2-Row Clean) -->
     <header class="class-topbar">
       <div class="class-left">
         <span class="live-badge"><span class="live-dot"></span>LIVE</span>
@@ -130,48 +187,43 @@
       </div>
       <div class="class-center">
         <span id="callTimer" class="call-timer">00:00</span>
-        <span id="turnCounter" class="turn-counter">대화 0 / 6턴</span>
+        <span id="turnCounter" class="turn-counter">1 / 6턴</span>
       </div>
       <div class="class-right">
-        <label class="speed-control" title="튜터 말하기 속도">
+        <label class="speed-control" title="미국 원어민 말하기 속도">
           <span>속도</span>
           <select id="speedSelect">
-            <option value="0.75">0.75x (매우 느림)</option>
-            <option value="0.85">0.85x (초등 추천)</option>
-            <option value="1.0">1.0x (보통)</option>
-            <option value="1.12">1.12x (원어민)</option>
+            <option value="0.75">0.75x</option>
+            <option value="0.85">0.85x</option>
+            <option value="0.98">1.0x</option>
+            <option value="1.08">1.1x</option>
           </select>
         </label>
-        <button id="btnToggleSub" class="btn-class-chip active">자막 ON</button>
-        <button id="btnToggleKo" class="btn-class-chip active">해석 ON</button>
-        <button id="btnEndCallTop" class="btn-end-sm">수업 종료</button>
+        <button id="btnToggleSub" class="btn-class-chip active">자막</button>
+        <button id="btnToggleKo" class="btn-class-chip active">해석</button>
+        <button id="btnEndCallTop" class="btn-end-sm">종료</button>
       </div>
     </header>
 
     <!-- Main Split Workspace -->
     <div class="class-body">
-      <!-- Left: Video Stage -->
+      <!-- Left / Top: Video Stage -->
       <section class="video-stage">
         <div class="tutor-video-frame" id="tutorVideoFrame">
-          <!-- Studio Background & Animated Tutor -->
-          <div class="studio-bg">
-            <div class="studio-window"></div>
-            <div class="studio-plant"></div>
-            <div class="studio-bookshelf"></div>
+          <div class="studio-bg"></div>
+
+          <div class="tutor-nametag">
+            <span id="tutorVideoName">Emma · 미국 (US)</span>
+            <span id="tutorStatusText" class="tutor-speaking-badge">대기 중</span>
           </div>
 
           <div class="tutor-avatar-wrap" id="tutorAvatarWrap">
-            <div class="tutor-portrait" id="tutorPortrait">
-              <!-- Dynamic SVG Tutor rendered by JS -->
+            <div class="tutor-halo-ring">
+              <div class="tutor-portrait" id="tutorPortrait"></div>
             </div>
             <div class="audio-wave" id="tutorAudioWave">
               <span></span><span></span><span></span><span></span><span></span>
             </div>
-          </div>
-
-          <div class="tutor-nametag">
-            <span id="tutorVideoName">Emma · 미국 튜터</span>
-            <span id="tutorStatusText" class="tutor-speaking-badge">대기 중</span>
           </div>
 
           <!-- Live Subtitle Overlay -->
@@ -185,57 +237,56 @@
             <video id="localVideo" autoplay muted playsinline></video>
             <div id="camOffFallback" class="cam-off-fallback">
               <div class="self-avatar">🧑‍🎓</div>
-              <span>카메라 꺼짐</span>
+              <span>카메라 OFF</span>
             </div>
             <div class="pip-label">
-              <span>나 (Student)</span>
+              <span>나</span>
               <span id="micLiveIndicator" class="mic-dot"></span>
             </div>
           </div>
         </div>
 
-        <!-- Bottom Call Controls -->
+        <!-- Bottom Speak-Style Call Dock -->
         <div class="call-dock">
           <button id="btnToggleCam" class="dock-btn" title="내 카메라 켜기/끄기">
             <span class="dock-ico">📷</span>
             <span class="dock-txt">카메라</span>
           </button>
 
-          <button id="btnReplayTutor" class="dock-btn" title="튜터 문장 다시 듣기">
+          <button id="btnReplayTutor" class="dock-btn" title="다시 듣기">
             <span class="dock-ico">🔊</span>
-            <span class="dock-txt">다시 듣기</span>
+            <span class="dock-txt">다시듣기</span>
           </button>
 
-          <button id="btnSpeakMic" class="dock-btn-mic" title="클릭하고 영어로 말하기">
-            <span class="mic-pulse"></span>
+          <button id="btnSpeakMic" class="dock-btn-mic" title="탭하고 영어로 말하기">
             <span class="dock-ico">🎙️</span>
-            <span id="micBtnLabel" class="dock-txt">영어로 말하기</span>
+            <span id="micBtnLabel" class="dock-txt">말하기</span>
           </button>
 
-          <button id="btnToggleHints" class="dock-btn active" title="추천 답변 힌트 보기">
+          <button id="btnToggleHints" class="dock-btn active" title="추천 답변 힌트">
             <span class="dock-ico">💡</span>
-            <span class="dock-txt">답변 힌트</span>
+            <span class="dock-txt">힌트</span>
           </button>
 
-          <button id="btnEndCall" class="dock-btn danger" title="수업 종료 및 리포트 보기">
+          <button id="btnEndCall" class="dock-btn danger" title="수업 종료 및 리포트">
             <span class="dock-ico">📞</span>
             <span class="dock-txt">종료</span>
           </button>
         </div>
       </section>
 
-      <!-- Right: Live Transcript, Hints & AI Feedback -->
+      <!-- Right / Bottom: Transcript, Speak Correction & Hints -->
       <aside class="learning-panel">
         <div class="panel-header">
           <h3>💬 실시간 대화 &amp; AI 표현 교정</h3>
-          <span id="sttSupportBadge" class="stt-badge">음성인식 지원</span>
+          <span id="sttSupportBadge" class="stt-badge">US 음성인식</span>
         </div>
 
         <div id="chatLog" class="chat-log"></div>
 
-        <!-- Level-tailored Reply Hints -->
+        <!-- Swipeable Reply Hints -->
         <div id="hintTray" class="hint-tray">
-          <div class="hint-title">💡 이렇게 말해 보세요 (클릭하면 바로 말하기)</div>
+          <div class="hint-title">💡 이렇게 말해 보세요 (탭하면 바로 발화)</div>
           <div id="hintChips" class="hint-chips"></div>
         </div>
 
@@ -244,7 +295,7 @@
           <input
             type="text"
             id="userTextInput"
-            placeholder="마이크가 없다면 영어로 직접 입력해 보세요..."
+            placeholder="영어로 직접 입력해서 대화할 수도 있어요..."
             autocomplete="off"
           />
           <button type="submit" class="btn-send">전송</button>
@@ -258,7 +309,7 @@
     <div class="modal-card report-card">
       <div class="report-head">
         <span class="report-trophy">🏆</span>
-        <h2>오늘의 화상 영어 수업 리포트</h2>
+        <h2>오늘의 화상 영어 리포트</h2>
         <p id="reportSubtitle">초등 수준 · 자기소개와 첫인사 완료!</p>
       </div>
 
@@ -272,7 +323,7 @@
           <strong id="repTurns">0회</strong>
         </div>
         <div class="metric-tile">
-          <span class="m-label">말한 영어 단어</span>
+          <span class="m-label">말한 단어</span>
           <strong id="repWords">0단어</strong>
         </div>
         <div class="metric-tile accent">
@@ -282,47 +333,47 @@
       </div>
 
       <div class="report-section">
-        <h4>✨ 오늘 배운 핵심 표현 복습 (클릭해서 다시 듣기)</h4>
+        <h4>✨ 오늘의 미국 영어 핵심 표현 (탭해서 다시 듣기)</h4>
         <div id="repExpressions" class="rep-expressions"></div>
       </div>
 
       <div class="report-section">
-        <h4>📝 AI 튜터 한마디</h4>
+        <h4>📝 AI 튜터 피드백</h4>
         <p id="repTutorComment" class="rep-comment"></p>
       </div>
 
       <div class="report-actions">
-        <button id="btnRetryLesson" class="btn-outline">🔄 같은 주제 다시 연습</button>
-        <button id="btnBackToLobby" class="btn-primary">🏠 다른 레벨/주제 선택하기</button>
+        <button id="btnRetryLesson" class="btn-outline">🔄 다시 연습하기</button>
+        <button id="btnBackToLobby" class="btn-primary">🏠 다른 레벨/주제 선택</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 4. SETTINGS MODAL (Optional Gemini API Key) ==================== -->
+  <!-- ==================== 4. SETTINGS MODAL ==================== -->
   <div id="settingsModal" class="modal-backdrop hidden">
     <div class="modal-card settings-card">
       <div class="modal-head-row">
-        <h3>⚙️ 화상 영어 설정</h3>
+        <h3>⚙️ AI 화상 영어 설정</h3>
         <button id="btnCloseSettings" class="btn-close-x">✕</button>
       </div>
       <div class="settings-body">
         <p class="settings-desc">
-          기본 내장 AI 대화 엔진은 <strong>API 키 없이 무료로 즉시 작동</strong>합니다.<br />
-          만약 더 자유로운 프리토킹을 원하시면 본인의 Google Gemini API 키를 선택 입력할 수 있습니다 (브라우저 로컬에만 저장).
+          기본 내장 미국 영어 AI 튜터는 <strong>API 키 없이 100% 무료</strong>로 작동합니다.<br />
+          더 자유로운 무제한 프리토킹을 원하시면 Google Gemini API 키를 선택 입력할 수 있습니다 (내 브라우저에만 저장).
         </p>
         <label class="field-label">
           <span>Google Gemini API Key (선택 사항)</span>
-          <input type="password" id="geminiKeyInput" placeholder="AIza... (비워두면 기본 내장 튜터 사용)" />
+          <input type="password" id="geminiKeyInput" placeholder="AIza... (비워두면 기본 내장 튜터)" />
         </label>
         <div class="settings-actions">
-          <button id="btnClearKey" class="btn-outline-sm">키 초기화</button>
+          <button id="btnClearKey" class="btn-ghost-sm">키 초기화</button>
           <button id="btnSaveSettings" class="btn-primary-sm">저장</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="js/curriculum.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/curriculum.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>
