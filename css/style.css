@@ -487,17 +487,33 @@ select:focus-visible {
   padding: 10px 6px 14px;
 }
 
-.mock-halo {
-  width: 78px;
-  height: 78px;
-  margin: 0 auto 10px;
+.mock-video-thumb {
+  width: 100%;
+  height: 126px;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 10px;
+  border: 2px solid rgba(96, 165, 250, 0.55);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.mock-video-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.tutor-thumb-img {
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(28, 73, 255, 0.4), rgba(28, 73, 255, 0.1));
-  border: 2px solid #60a5fa;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 38px;
+  object-fit: cover;
+  object-position: center 20%;
+  flex-shrink: 0;
+  border: 2px solid #bfdbfe;
+  box-shadow: 0 4px 12px rgba(28, 73, 255, 0.16);
 }
 
 .mock-wave {
@@ -1396,18 +1412,60 @@ select:focus-visible {
   border-radius: 22px;
   overflow: hidden;
   background: var(--dark-panel);
-  border: 1px solid var(--dark-border);
+  border: 2px solid var(--dark-border);
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 0;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
-.studio-bg {
+.tutor-video-frame.speaking {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25), 0 18px 40px rgba(28, 73, 255, 0.28);
+}
+
+.tutor-video-img {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 35%, rgba(28, 73, 255, 0.28), transparent 62%),
-              linear-gradient(180deg, #111827 0%, #0a0e1a 100%);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+  transform-origin: center 30%;
+  animation: tutorBreathe 6s ease-in-out infinite alternate;
+  transition: filter 0.25s ease;
+}
+
+.tutor-video-frame.speaking .tutor-video-img {
+  animation: tutorTalkMotion 0.9s ease-in-out infinite alternate;
+  filter: brightness(1.05) contrast(1.03);
+}
+
+@keyframes tutorBreathe {
+  0%   { transform: scale(1.01) translateY(0px); }
+  100% { transform: scale(1.04) translateY(-3px); }
+}
+
+@keyframes tutorTalkMotion {
+  0%   { transform: scale(1.03) translateY(0px) rotate(-0.4deg); }
+  50%  { transform: scale(1.055) translateY(-3px) rotate(0.4deg); }
+  100% { transform: scale(1.04) translateY(-1px) rotate(-0.2deg); }
+}
+
+.video-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 14, 26, 0.42) 0%,
+    rgba(10, 14, 26, 0.02) 30%,
+    rgba(10, 14, 26, 0.05) 60%,
+    rgba(10, 14, 26, 0.72) 100%
+  );
+  pointer-events: none;
 }
 
 .tutor-nametag {
@@ -1483,16 +1541,17 @@ select:focus-visible {
 }
 
 .audio-wave {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 20px;
-  opacity: 0.25;
+  gap: 3px;
+  height: 14px;
+  opacity: 0.3;
+  margin-left: 2px;
 }
 
 .tutor-video-frame.speaking .audio-wave { opacity: 1; }
-.audio-wave span { width: 5px; height: 7px; border-radius: 99px; background: #60a5fa; }
-.tutor-video-frame.speaking .audio-wave span { animation: waveBar 0.5s ease-in-out infinite alternate; }
+.audio-wave span { width: 3px; height: 5px; border-radius: 99px; background: #38bdf8; }
+.tutor-video-frame.speaking .audio-wave span { animation: waveBar 0.45s ease-in-out infinite alternate; }
 .tutor-video-frame.speaking .audio-wave span:nth-child(2) { animation-delay: 0.1s; }
 .tutor-video-frame.speaking .audio-wave span:nth-child(3) { animation-delay: 0.2s; }
 .tutor-video-frame.speaking .audio-wave span:nth-child(4) { animation-delay: 0.28s; }

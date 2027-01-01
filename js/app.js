@@ -569,7 +569,7 @@
 
     tutorGrid.innerHTML = window.SPEAKLIVE_TUTORS.map((t) => `
       <button class="tutor-card ${t.id === state.tutorId ? 'active' : ''}" data-tutor="${escapeHtml(t.id)}">
-        <div class="tutor-thumb" style="background:${escapeHtml(t.accentBg)}">${escapeHtml(t.emoji)}</div>
+        <img class="tutor-thumb-img" src="${escapeHtml(t.avatar || 'assets/tutor-emma.jpg')}" alt="${escapeHtml(t.name)} 미국 원어민 튜터" />
         <div class="tutor-info">
           <h4>${escapeHtml(t.name)}</h4>
           <span class="tutor-accent">${escapeHtml(t.country)}</span>
@@ -845,7 +845,11 @@
     classLevelPill.textContent = `${lvl.emoji} ${lvl.label}`;
     classTopicTitle.textContent = topic.title;
     tutorVideoName.textContent = `${tutor.name} · ${tutor.country} 튜터`;
-    tutorPortrait.innerHTML = renderTutorSVG(tutor);
+    const tutorVideoImg = $('tutorVideoImg');
+    if (tutorVideoImg) {
+      tutorVideoImg.src = tutor.avatar || 'assets/tutor-emma.jpg';
+      tutorVideoImg.alt = `${tutor.name} 미국 원어민 AI 튜터 화상 화면`;
+    }
     chatLog.innerHTML = '';
 
     lobbyView.classList.add('hidden');
