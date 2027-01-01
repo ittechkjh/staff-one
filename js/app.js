@@ -243,6 +243,7 @@
     currentMissions: [],
     geminiApiKey: safeStorage.get('speaklive_gemini_key', ''),
     geminiModel: initialGeminiModel,
+    lastLatencyMs: 0,
     apiUsage: loadApiUsage(),
     dailySentences: initialProgress.daily,
     streakDays: initialProgress.streak,
@@ -593,7 +594,8 @@
     if (!aiModeNotice) return;
     if (state.geminiApiKey) {
       const u = state.apiUsage;
-      aiModeNotice.textContent = `🤖 Gemini (${state.geminiModel}) · 오늘 ${u.todayReq}회 / ${u.todayTotalTokens.toLocaleString()}토큰 사용`;
+      const latTxt = state.lastLatencyMs > 0 ? ` · ⚡ ${(state.lastLatencyMs / 1000).toFixed(1)}초` : '';
+      aiModeNotice.textContent = `🤖 Gemini (${state.geminiModel}${latTxt}) · 오늘 ${u.todayReq}회 / ${u.todayTotalTokens.toLocaleString()}토큰`;
     } else {
       aiModeNotice.textContent = '💡 API 키 미설정: 고정 대본 모드로 진행 중 (⚙️ 설정에서 Gemini 키 입력 시 질문·자유응답 활성화)';
     }
@@ -852,11 +854,11 @@
       const preview = `${state.sttBufferFinal} ${state.sttBufferInterim}`.trim();
       if (preview) {
         updateLiveSttBar(true, `🎙️ "${preview}"`);
-        // 2.2초 침묵 감지 시 문장 완성으로 판단해 자동 전송!
+        // 1.35초 침묵 감지 시 문장 완성으로 판단해 빠르게 자동 전송!
         clearTimeout(state.sttSilenceTimer);
         state.sttSilenceTimer = setTimeout(() => {
           flushSttTranscript();
-        }, 2200);
+        }, 1350);
       }
     };
 
@@ -1577,29 +1579,19 @@
   async function tryGeminiTutorReply(userText, topic) {
     const lvl = getCurrentLevelObj();
     const recentHistory = state.conversationHistory
-      .slice(-10)
-      .map((m) => `${m.role === 'tutor' ? 'Tutor' : 'Student'}: ${m.text}`)
+      .slice(-6)
+      .map((m) => `${m.role === 'tutor' ? 'T' : 'S'}: ${m.text}`)
       .join('\n');
 
-    const prompt = `You are ${getCurrentTutor().name}, a friendly US native English video tutor for a Korean ${lvl.label} student practicing "${topic.enTitle}"${state.reverseRoleplay ? ' (Reverse Roleplay: the student leads as staff/guide/interviewer and you act as the customer/guest)' : ''}.
-Feedback strictness: ${state.feedbackStrength}.
-
-Recent conversation history:
-${recentHistory || '(Start of conversation)'}
-
-Latest student message: "${userText}"
-
-CRITICAL INSTRUCTION:
-- If the student asks a question or asks back, you MUST first answer their question directly and accurately, and then naturally continue the conversation in the current roleplay context.
-- Keep your reply natural, encouraging, and appropriate for ${lvl.label} US English (1-3 sentences).
-
-Reply strictly in raw JSON (no markdown fences) with keys:
-- "en": your English reply
-- "ko": natural Korean translation of your reply
-- "hints": array of 2 objects with "en" and "ko" suggesting the student's next reply.`;
+    const prompt = `Role: ${getCurrentTutor().name} (US English tutor). Level: ${lvl.label}. Topic: "${topic.enTitle}"${state.reverseRoleplay ? ' (Reverse Roleplay: student leads)' : ''}.
+History:
+${recentHistory || '(start)'}
+Student: "${userText}"
+Rule: If student asked a question, answer it directly first, then continue naturally in 1-2 short US English sentences.
+Return raw JSON only: {"en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"en":"...","ko":"..."}]}`;
 
     const primaryModel = ALLOWED_GEMINI_MODELS.includes(state.geminiModel) ? state.geminiModel : 'gemini-2.5-flash';
-    const candidateModels = [primaryModel, 'gemini-2.5-flash', 'gemini-2.5-flash-lite']
+    const candidateModels = [primaryModel, 'gemini-2.5-flash-lite', 'gemini-2.5-flash']
       .filter((m, idx, arr) => arr.indexOf(m) === idx);
 
     let lastStatus = 0;
@@ -1608,7 +1600,18 @@ Reply strictly in raw JSON (no markdown fences) with keys:
     for (const model of candidateModels) {
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
+      const t0 = performance.now();
       try {
+        const genConfig = {
+          responseMimeType: 'application/json',
+          temperature: 0.6,
+          maxOutputTokens: 280
+        };
+        // gemini-2.5-flash 계열은 기본 사고(Thinking) 모드 때문에 3~5초 느려지므로 실시간 회화에서는 OFF(0) 처리!
+        if (/^gemini-2\.5-flash/i.test(model)) {
+          genConfig.thinkingConfig = { thinkingBudget: 0 };
+        }
+
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
           {
@@ -1617,11 +1620,7 @@ Reply strictly in raw JSON (no markdown fences) with keys:
             signal: controller ? controller.signal : undefined,
             body: JSON.stringify({
               contents: [{ parts: [{ text: prompt }] }],
-              generationConfig: {
-                responseMimeType: 'application/json',
-                temperature: 0.6,
-                maxOutputTokens: 512
-              }
+              generationConfig: genConfig
             })
           }
         );
@@ -1635,7 +1634,6 @@ Reply strictly in raw JSON (no markdown fences) with keys:
           } catch {
             // ignore
           }
-          // 404(모델 없음)이면 다음 최신 무료 모델로 자동 폴백!
           if (res.status === 404) continue;
           showMotivationToast(`⚠️ Gemini 오류 (HTTP ${res.status}): ${lastErrMsg}`);
           return null;
@@ -1644,6 +1642,7 @@ Reply strictly in raw JSON (no markdown fences) with keys:
         const data = await res.json();
         const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (!raw) return null;
+        state.lastLatencyMs = Math.round(performance.now() - t0);
         recordGeminiUsage(data?.usageMetadata, prompt.length, raw.length);
         const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
         if (model !== state.geminiModel) {
