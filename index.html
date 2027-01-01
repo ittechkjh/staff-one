@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=12" />
+  <link rel="stylesheet" href="css/style.css?v=13" />
 </head>
 <body>
   <!-- ==================== 1. SPEAK-STYLE LANDING & LEVEL SELECTOR ==================== -->
@@ -618,6 +618,41 @@
             <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
           </select>
         </label>
+
+        <!-- Gemini API Usage Dashboard -->
+        <div class="api-usage-card">
+          <div class="api-usage-head">
+            <strong>📊 Gemini API 사용량 현황</strong>
+            <button type="button" id="btnResetApiUsage" class="btn-usage-reset">사용량 초기화</button>
+          </div>
+          <div class="api-usage-grid">
+            <div class="usage-tile">
+              <span>오늘 호출</span>
+              <strong id="usageTodayReq">0회</strong>
+            </div>
+            <div class="usage-tile">
+              <span>오늘 토큰</span>
+              <strong id="usageTodayTok">0</strong>
+            </div>
+            <div class="usage-tile">
+              <span>누적 호출</span>
+              <strong id="usageTotalReq">0회</strong>
+            </div>
+            <div class="usage-tile">
+              <span>누적 토큰</span>
+              <strong id="usageTotalTok">0</strong>
+            </div>
+          </div>
+          <div class="usage-sub-row">
+            <span id="usageTokenBreakdown">입력 0 · 출력 0 토큰</span>
+            <span id="usageQuotaNote">무료 티어 일일 참고 0%</span>
+          </div>
+          <div class="usage-bar-bg">
+            <div id="usageBarFill" class="usage-bar-fill" style="width: 0%;"></div>
+          </div>
+          <p class="usage-footnote">* 이 브라우저에서 호출한 Gemini API 응답의 실제 <code>usageMetadata</code> 토큰 기준입니다.</p>
+        </div>
+
         <div class="settings-actions">
           <button id="btnClearKey" class="btn-ghost-sm">키 초기화</button>
           <button id="btnSaveSettings" class="btn-primary-sm">저장</button>
@@ -653,7 +688,7 @@
   <!-- Milestone Toast -->
   <div id="motivationToast" class="motivation-toast hidden" role="status" aria-live="polite"></div>
 
-  <script src="js/curriculum.js?v=12"></script>
-  <script src="js/app.js?v=12"></script>
+  <script src="js/curriculum.js?v=13"></script>
+  <script src="js/app.js?v=13"></script>
 </body>
 </html>

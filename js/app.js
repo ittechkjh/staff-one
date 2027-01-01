@@ -123,6 +123,81 @@
   const initialProfileId = safeStorage.get('speaklive_active_profile', 'default');
   const initialProgress = loadDailyAndStreak(initialProfileId);
 
+  function loadApiUsage() {
+    const today = getTodayKey();
+    const raw = safeStorage.getJSON('speaklive_api_usage', null);
+    const base = {
+      day: today,
+      todayReq: 0,
+      todayInputTokens: 0,
+      todayOutputTokens: 0,
+      todayTotalTokens: 0,
+      totalReq: 0,
+      totalTokens: 0
+    };
+    if (!raw || typeof raw !== 'object') return base;
+    const isSameDay = raw.day === today;
+    return {
+      day: today,
+      todayReq: isSameDay ? Math.max(0, Number(raw.todayReq) || 0) : 0,
+      todayInputTokens: isSameDay ? Math.max(0, Number(raw.todayInputTokens) || 0) : 0,
+      todayOutputTokens: isSameDay ? Math.max(0, Number(raw.todayOutputTokens) || 0) : 0,
+      todayTotalTokens: isSameDay ? Math.max(0, Number(raw.todayTotalTokens) || 0) : 0,
+      totalReq: Math.max(0, Number(raw.totalReq) || 0),
+      totalTokens: Math.max(0, Number(raw.totalTokens) || 0)
+    };
+  }
+
+  function saveApiUsage() {
+    safeStorage.set('speaklive_api_usage', JSON.stringify(state.apiUsage));
+  }
+
+  function recordGeminiUsage(usageMeta, promptLen, replyLen) {
+    const today = getTodayKey();
+    if (state.apiUsage.day !== today) {
+      state.apiUsage.day = today;
+      state.apiUsage.todayReq = 0;
+      state.apiUsage.todayInputTokens = 0;
+      state.apiUsage.todayOutputTokens = 0;
+      state.apiUsage.todayTotalTokens = 0;
+    }
+    const inTok = Number(usageMeta?.promptTokenCount) || Math.ceil((promptLen || 0) / 4);
+    const outTok = Number(usageMeta?.candidatesTokenCount) || Math.ceil((replyLen || 0) / 4);
+    const totTok = Number(usageMeta?.totalTokenCount) || (inTok + outTok);
+
+    state.apiUsage.todayReq += 1;
+    state.apiUsage.todayInputTokens += inTok;
+    state.apiUsage.todayOutputTokens += outTok;
+    state.apiUsage.todayTotalTokens += totTok;
+    state.apiUsage.totalReq += 1;
+    state.apiUsage.totalTokens += totTok;
+    saveApiUsage();
+    updateApiUsageUI();
+    updateAiModeNotice();
+  }
+
+  function updateApiUsageUI() {
+    const u = state.apiUsage;
+    const elTodayReq = $('usageTodayReq');
+    const elTodayTok = $('usageTodayTok');
+    const elTotalReq = $('usageTotalReq');
+    const elTotalTok = $('usageTotalTok');
+    const elBreak = $('usageTokenBreakdown');
+    const elQuota = $('usageQuotaNote');
+    const elBar = $('usageBarFill');
+
+    if (elTodayReq) elTodayReq.textContent = `${u.todayReq.toLocaleString()}회`;
+    if (elTodayTok) elTodayTok.textContent = u.todayTotalTokens.toLocaleString();
+    if (elTotalReq) elTotalReq.textContent = `${u.totalReq.toLocaleString()}회`;
+    if (elTotalTok) elTotalTok.textContent = u.totalTokens.toLocaleString();
+    if (elBreak) elBreak.textContent = `오늘 입력 ${u.todayInputTokens.toLocaleString()} · 출력 ${u.todayOutputTokens.toLocaleString()} 토큰`;
+
+    // Google AI Studio 무료 티어 참고 일일 한도(약 250회 기준 시각화)
+    const pct = Math.min(100, Math.round((u.todayReq / 250) * 100));
+    if (elQuota) elQuota.textContent = `일일 무료 참고(250회) ${pct}%`;
+    if (elBar) elBar.style.width = `${pct}%`;
+  }
+
   const ALLOWED_GEMINI_MODELS = [
     'gemini-2.5-flash',
     'gemini-2.5-flash-lite',
@@ -168,6 +243,7 @@
     currentMissions: [],
     geminiApiKey: safeStorage.get('speaklive_gemini_key', ''),
     geminiModel: initialGeminiModel,
+    apiUsage: loadApiUsage(),
     dailySentences: initialProgress.daily,
     streakDays: initialProgress.streak,
     weeklySentences: initialProgress.weekly,
@@ -516,7 +592,8 @@
   function updateAiModeNotice() {
     if (!aiModeNotice) return;
     if (state.geminiApiKey) {
-      aiModeNotice.textContent = `🤖 Gemini AI 프리토킹 활성화 (${state.geminiModel}) — 질문·자유 대화 실시간 응답`;
+      const u = state.apiUsage;
+      aiModeNotice.textContent = `🤖 Gemini (${state.geminiModel}) · 오늘 ${u.todayReq}회 / ${u.todayTotalTokens.toLocaleString()}토큰 사용`;
     } else {
       aiModeNotice.textContent = '💡 API 키 미설정: 고정 대본 모드로 진행 중 (⚙️ 설정에서 Gemini 키 입력 시 질문·자유응답 활성화)';
     }
@@ -1567,6 +1644,7 @@ Reply strictly in raw JSON (no markdown fences) with keys:
         const data = await res.json();
         const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (!raw) return null;
+        recordGeminiUsage(data?.usageMetadata, prompt.length, raw.length);
         const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
         if (model !== state.geminiModel) {
           state.geminiModel = model;
@@ -2064,8 +2142,27 @@ Reply strictly in raw JSON (no markdown fences) with keys:
   $('btnOpenSettings').addEventListener('click', () => {
     geminiKeyInput.value = state.geminiApiKey;
     if (geminiModelSelect) geminiModelSelect.value = state.geminiModel;
+    updateApiUsageUI();
     settingsModal.classList.remove('hidden');
   });
+  const btnResetApiUsage = $('btnResetApiUsage');
+  if (btnResetApiUsage) {
+    btnResetApiUsage.addEventListener('click', () => {
+      state.apiUsage = {
+        day: getTodayKey(),
+        todayReq: 0,
+        todayInputTokens: 0,
+        todayOutputTokens: 0,
+        todayTotalTokens: 0,
+        totalReq: 0,
+        totalTokens: 0
+      };
+      saveApiUsage();
+      updateApiUsageUI();
+      updateAiModeNotice();
+      showMotivationToast('📊 API 사용량 기록을 초기화했습니다.');
+    });
+  }
   $('btnCloseSettings').addEventListener('click', () => settingsModal.classList.add('hidden'));
   $('btnSaveSettings').addEventListener('click', () => {
     state.geminiApiKey = geminiKeyInput.value.trim();
