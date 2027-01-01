@@ -123,9 +123,15 @@
   const initialProfileId = safeStorage.get('speaklive_active_profile', 'default');
   const initialProgress = loadDailyAndStreak(initialProfileId);
 
-  const ALLOWED_GEMINI_MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
-  const savedGeminiModel = safeStorage.get('speaklive_gemini_model', 'gemini-4-hydrogen');
-  const initialGeminiModel = ALLOWED_GEMINI_MODELS.includes(savedGeminiModel) ? savedGeminiModel : 'gemini-4-hydrogen';
+  const ALLOWED_GEMINI_MODELS = [
+    'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+    'gemini-4-hydrogen',
+    'gemini-3.8-flash',
+    'gemini-3.5-flash-lite'
+  ];
+  const savedGeminiModel = safeStorage.get('speaklive_gemini_model', 'gemini-2.5-flash');
+  const initialGeminiModel = ALLOWED_GEMINI_MODELS.includes(savedGeminiModel) ? savedGeminiModel : 'gemini-2.5-flash';
 
   const state = {
     profileId: initialProfileId,
@@ -140,6 +146,9 @@
     pendingTurnTimer: null,
     pendingReportTimer: null,
     handsFreeTimer: null,
+    sttSilenceTimer: null,
+    sttBufferFinal: '',
+    sttBufferInterim: '',
     lipSyncInterval: null,
     sessionId: 0,
     isProcessingTurn: false,
@@ -179,10 +188,12 @@
     clearTimeout(state.pendingTurnTimer);
     clearTimeout(state.pendingReportTimer);
     clearTimeout(state.handsFreeTimer);
+    clearTimeout(state.sttSilenceTimer);
     clearInterval(state.lipSyncInterval);
     state.pendingTurnTimer = null;
     state.pendingReportTimer = null;
     state.handsFreeTimer = null;
+    state.sttSilenceTimer = null;
     state.lipSyncInterval = null;
     setTutorMouthOpen(false);
   }
@@ -705,7 +716,26 @@
     window.speechSynthesis.speak(utter);
   }
 
-  // ==================== SPEECH RECOGNITION (STT) ====================
+  // ==================== SPEECH RECOGNITION (STT — Interim Live + Silence Auto-Send) ====================
+  function flushSttTranscript() {
+    clearTimeout(state.sttSilenceTimer);
+    state.sttSilenceTimer = null;
+    const combined = `${state.sttBufferFinal} ${state.sttBufferInterim}`.trim();
+    state.sttBufferFinal = '';
+    state.sttBufferInterim = '';
+    stopListeningSafe();
+    if (combined) {
+      handleUserReply(combined);
+    }
+  }
+
+  function updateLiveSttBar(show, text) {
+    const bar = $('liveSttBar');
+    const txt = $('liveSttText');
+    if (bar) bar.classList.toggle('hidden', !show);
+    if (txt && text !== undefined) txt.textContent = text;
+  }
+
   function initSpeechRecognition() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -717,30 +747,69 @@
 
     const rec = new SpeechRecognition();
     rec.lang = 'en-US';
-    rec.interimResults = false;
+    rec.continuous = true;
+    rec.interimResults = true;
     rec.maxAlternatives = 1;
 
     rec.onstart = () => {
       state.isListening = true;
+      state.sttBufferFinal = '';
+      state.sttBufferInterim = '';
       btnSpeakMic.classList.add('listening');
       micLiveIndicator.classList.add('listening');
-      micBtnLabel.textContent = '듣는 중...';
+      micBtnLabel.textContent = '말하는 중...';
+      updateLiveSttBar(true, '🎙️ 듣고 있어요... 편하게 영어로 말씀하세요 (말 끝나면 자동 전송)');
     };
 
     rec.onresult = (e) => {
-      const transcript = e.results?.[0]?.[0]?.transcript?.trim();
-      if (transcript) {
-        handleUserReply(transcript);
+      let finalChunk = '';
+      let interimChunk = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const seg = e.results[i][0].transcript;
+        if (e.results[i].isFinal) finalChunk += `${seg} `;
+        else interimChunk += seg;
+      }
+      if (finalChunk) state.sttBufferFinal = `${state.sttBufferFinal} ${finalChunk}`.trim();
+      state.sttBufferInterim = interimChunk.trim();
+
+      const preview = `${state.sttBufferFinal} ${state.sttBufferInterim}`.trim();
+      if (preview) {
+        updateLiveSttBar(true, `🎙️ "${preview}"`);
+        // 2.2초 침묵 감지 시 문장 완성으로 판단해 자동 전송!
+        clearTimeout(state.sttSilenceTimer);
+        state.sttSilenceTimer = setTimeout(() => {
+          flushSttTranscript();
+        }, 2200);
       }
     };
 
-    rec.onerror = () => stopListeningUI();
-    rec.onend = () => stopListeningUI();
+    rec.onerror = (e) => {
+      const code = e && e.error ? e.error : '';
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        showMotivationToast('🎙️ 마이크 권한이 차단되어 있어요. 브라우저 주소창 자물쇠에서 마이크를 허용해 주세요!');
+      } else if (code === 'audio-capture') {
+        showMotivationToast('🎙️ 연결된 마이크를 찾을 수 없어요. 하단 텍스트 입력창으로도 대화할 수 있어요!');
+      } else if (code === 'no-speech') {
+        showMotivationToast('🎙️ 목소리가 잘 안 들렸어요. 마이크 가까이에서 한 번 더 말씀해 보세요!');
+      }
+      stopListeningUI();
+    };
+
+    rec.onend = () => {
+      const leftover = `${state.sttBufferFinal} ${state.sttBufferInterim}`.trim();
+      if (leftover && !state.isProcessingTurn && !classroomView.classList.contains('hidden')) {
+        flushSttTranscript();
+      } else {
+        stopListeningUI();
+      }
+    };
 
     state.recognition = rec;
   }
 
   function stopListeningSafe() {
+    clearTimeout(state.sttSilenceTimer);
+    state.sttSilenceTimer = null;
     if (state.recognition && state.isListening) {
       try {
         state.recognition.stop();
@@ -756,15 +825,19 @@
     btnSpeakMic.classList.remove('listening');
     micLiveIndicator.classList.remove('listening');
     micBtnLabel.textContent = '말하기';
+    updateLiveSttBar(false);
   }
 
   function toggleVoiceInput() {
     if (!state.recognition) {
+      showMotivationToast('🎙️ 이 브라우저는 음성 인식을 지원하지 않아요. 크롬/사파리에서 열거나 텍스트로 입력해 보세요!');
       userTextInput.focus();
       return;
     }
     if (state.isListening) {
-      stopListeningSafe();
+      const hasText = `${state.sttBufferFinal} ${state.sttBufferInterim}`.trim();
+      if (hasText) flushSttTranscript();
+      else stopListeningSafe();
     } else {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       clearTimeout(state.handsFreeTimer);
@@ -1291,6 +1364,26 @@
       }
     }
 
+    // Smart Built-in Q&A / Free-Talk Reply before scripted turn
+    const smartReply = generateSmartFreeTalkReply(clean, topic);
+    if (smartReply) {
+      state.pendingTurnTimer = setTimeout(() => {
+        if (state.sessionId !== mySession) return;
+        turnCounter.textContent = topic.id === 'free-talk'
+          ? `자유 프리토킹 ${state.totalUserTurns}턴`
+          : `대화 ${Math.min(state.turnIndex + 1, topic.turns.length)} / ${topic.turns.length}턴`;
+        state.lastTutorEn = smartReply.en;
+        state.lastTutorKo = smartReply.ko;
+        updateSubtitles();
+        appendChatMessage('tutor', smartReply.en, smartReply.ko);
+        state.conversationHistory.push({ role: 'tutor', text: smartReply.en });
+        renderHints(smartReply.hints || []);
+        speakEnglish(smartReply.en);
+        state.isProcessingTurn = false;
+      }, 480);
+      return;
+    }
+
     // Built-in Curriculum Flow with tracked cancellable timers
     if (nextIdx < topic.turns.length) {
       state.turnIndex = nextIdx;
@@ -1308,18 +1401,110 @@
     }
   }
 
-  async function tryGeminiTutorReply(userText, topic) {
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
-    try {
-      const lvl = getCurrentLevelObj();
-      const model = ALLOWED_GEMINI_MODELS.includes(state.geminiModel) ? state.geminiModel : 'gemini-4-hydrogen';
-      const recentHistory = state.conversationHistory
-        .slice(-10)
-        .map((m) => `${m.role === 'tutor' ? 'Tutor' : 'Student'}: ${m.text}`)
-        .join('\n');
+  function generateSmartFreeTalkReply(userText, topic) {
+    const lower = userText.toLowerCase();
+    const tutor = getCurrentTutor();
 
-      const prompt = `You are ${getCurrentTutor().name}, a friendly US native English video tutor for a Korean ${lvl.label} student practicing "${topic.enTitle}"${state.reverseRoleplay ? ' (Reverse Roleplay: the student leads as staff/guide/interviewer and you act as the customer/guest)' : ''}.
+    if (/\b(how are you|how's it going|how do you do)\b/i.test(lower)) {
+      return {
+        en: "I'm doing awesome today, thanks for asking! How about you? Did anything fun happen today?",
+        ko: '오늘 정말 컨디션 좋아요, 물어봐 줘서 고마워요! 당신은 어때요? 오늘 재미있는 일 있었나요?',
+        hints: [
+          { en: "I'm doing great! Today was a pretty good day.", ko: '아주 좋아요! 오늘 꽤 좋은 하루였어요.' },
+          { en: "I'm a little busy, but happy to talk with you.", ko: '조금 바쁘지만 대화해서 기뻐요.' }
+        ]
+      };
+    }
+    if (/\b(what is your name|who are you|your name)\b/i.test(lower)) {
+      return {
+        en: `I'm ${tutor.name} from the US! I'm your personal English speaking partner. What should I call you?`,
+        ko: `저는 미국에서 온 ${tutor.name}예요! 당신의 1:1 영어 회화 파트너죠. 어떻게 불러드리면 될까요?`,
+        hints: [
+          { en: 'Nice to meet you! You can call me Jin.', ko: '만나서 반가워요! 진이라고 불러주세요.' }
+        ]
+      };
+    }
+    if (/\b(where are you from|where do you live)\b/i.test(lower)) {
+      return {
+        en: `I'm from ${tutor.country.replace(/\s*\(US\)/, '')}! Have you ever visited the United States, or is there a city you want to visit?`,
+        ko: `저는 ${tutor.country} 출신이에요! 미국에 가본 적 있나요, 아니면 가보고 싶은 도시가 있나요?`,
+        hints: [
+          { en: 'I really want to visit New York and California someday!', ko: '언젠가 뉴욕이랑 캘리포니아에 꼭 가보고 싶어요!' },
+          { en: "Not yet, but I'd love to travel there with my family.", ko: '아직 없지만 가족들과 꼭 여행 가고 싶어요.' }
+        ]
+      };
+    }
+    if (/\b(repeat|again|say that|didn't understand|pardon|sorry\?)\b/i.test(lower)) {
+      return {
+        en: `No problem at all! Let me say that more slowly: "${state.lastTutorEn}" Take your time!`,
+        ko: `전혀 괜찮아요! 더 천천히 다시 말해 줄게요: "${state.lastTutorKo}" 천천히 대답해 보세요!`,
+        hints: state.currentTurnHints
+      };
+    }
+    if (/\b(food|eat|hungry|pizza|chicken|coffee|cafe|lunch|dinner)\b/i.test(lower)) {
+      return {
+        en: "Ooh, now you're making me hungry! Korean food and American comfort food are both amazing. What do you feel like eating today?",
+        ko: '우와, 배고파지는데요! 한국 음식도 미국 음식도 다 최고죠. 오늘은 어떤 음식이 제일 당기세요?',
+        hints: [
+          { en: 'I really feel like eating spicy food or pasta today.', ko: '오늘은 매운 음식이나 파스타가 당겨요.' },
+          { en: 'I just want a cool iced drink and a snack.', ko: '시원한 음료랑 간식이 먹고 싶어요.' }
+        ]
+      };
+    }
+    if (/\b(movie|music|game|kpop|youtube|hobby|weekend|sport|soccer)\b/i.test(lower)) {
+      return {
+        en: "That sounds super fun! I love hearing about hobbies. How often do you get to enjoy that?",
+        ko: '정말 재미있겠네요! 취미 이야기 듣는 걸 좋아해요. 그건 보통 얼마나 자주 즐기시나요?',
+        hints: [
+          { en: 'I usually do it every weekend with my friends.', ko: '보통 주말마다 친구들이랑 같이 해요.' },
+          { en: 'Almost every day after I finish my work or study!', ko: '공부나 일 끝나고 거의 매일 해요!' }
+        ]
+      };
+    }
+    if (userText.includes('?')) {
+      return {
+        en: `That's a really great question! Honestly, I think it depends on the situation, and practicing a little every day makes a huge difference. What do you think about it?`,
+        ko: '정말 좋은 질문이에요! 솔직히 상황에 따라 다르겠지만, 매일 조금씩 연습하는 게 정말 큰 차이를 만든다고 생각해요. 당신 생각은 어때요?',
+        hints: [
+          { en: 'I totally agree! Consistency is the most important part.', ko: '완전 동의해요! 꾸준함이 제일 중요하죠.' },
+          { en: 'That makes sense. Can we talk more about this?', ko: '일리가 있네요. 이 주제로 더 이야기해 볼까요?' }
+        ]
+      };
+    }
+
+    // Free-talk continuation when in free-talk mode
+    if (topic && topic.id === 'free-talk') {
+      const followUps = [
+        {
+          en: "Oh, that's really interesting! Tell me more—what made you think of that today?",
+          ko: '오, 정말 흥미롭네요! 더 들려주세요—오늘 어떻게 그 생각을 하게 되셨어요?',
+          hints: [
+            { en: 'Actually, it happened earlier today and I wanted to share it.', ko: '사실 오늘 있었던 일이라 공유하고 싶었어요.' },
+            { en: "I've been curious about it for a while!", ko: '예전부터 궁금했거든요!' }
+          ]
+        },
+        {
+          en: "I love that! You expressed yourself really naturally in English. What else is on your mind today?",
+          ko: '너무 좋아요! 영어로 정말 자연스럽게 잘 표현하셨어요. 오늘 또 나누고 싶은 이야기가 있나요?',
+          hints: [
+            { en: 'Let me tell you about my plans for this weekend.', ko: '이번 주말 계획을 들려드릴게요.' },
+            { en: 'Can you ask me a fun random question in English?', ko: '영어로 재미있는 랜덤 질문 하나 해주시겠어요?' }
+          ]
+        }
+      ];
+      return followUps[state.totalUserTurns % followUps.length];
+    }
+    return null;
+  }
+
+  async function tryGeminiTutorReply(userText, topic) {
+    const lvl = getCurrentLevelObj();
+    const recentHistory = state.conversationHistory
+      .slice(-10)
+      .map((m) => `${m.role === 'tutor' ? 'Tutor' : 'Student'}: ${m.text}`)
+      .join('\n');
+
+    const prompt = `You are ${getCurrentTutor().name}, a friendly US native English video tutor for a Korean ${lvl.label} student practicing "${topic.enTitle}"${state.reverseRoleplay ? ' (Reverse Roleplay: the student leads as staff/guide/interviewer and you act as the customer/guest)' : ''}.
 Feedback strictness: ${state.feedbackStrength}.
 
 Recent conversation history:
@@ -1336,49 +1521,74 @@ Reply strictly in raw JSON (no markdown fences) with keys:
 - "ko": natural Korean translation of your reply
 - "hints": array of 2 objects with "en" and "ko" suggesting the student's next reply.`;
 
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller ? controller.signal : undefined,
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              temperature: 0.6,
-              maxOutputTokens: 512
-            }
-          })
-        }
-      );
-      if (!res.ok) {
-        let shortErr = res.statusText || '요청 실패';
-        try {
-          const errJson = await res.json();
-          if (errJson?.error?.message) {
-            shortErr = String(errJson.error.message).slice(0, 60);
+    const primaryModel = ALLOWED_GEMINI_MODELS.includes(state.geminiModel) ? state.geminiModel : 'gemini-2.5-flash';
+    const candidateModels = [primaryModel, 'gemini-2.5-flash', 'gemini-2.5-flash-lite']
+      .filter((m, idx, arr) => arr.indexOf(m) === idx);
+
+    let lastStatus = 0;
+    let lastErrMsg = '';
+
+    for (const model of candidateModels) {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller ? controller.signal : undefined,
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.6,
+                maxOutputTokens: 512
+              }
+            })
           }
-        } catch {
-          // ignore JSON parse error on error body
+        );
+
+        if (!res.ok) {
+          lastStatus = res.status;
+          lastErrMsg = res.statusText || '요청 실패';
+          try {
+            const errJson = await res.json();
+            if (errJson?.error?.message) lastErrMsg = String(errJson.error.message).slice(0, 60);
+          } catch {
+            // ignore
+          }
+          // 404(모델 없음)이면 다음 최신 무료 모델로 자동 폴백!
+          if (res.status === 404) continue;
+          showMotivationToast(`⚠️ Gemini 오류 (HTTP ${res.status}): ${lastErrMsg}`);
+          return null;
         }
-        showMotivationToast(`⚠️ Gemini 오류 (HTTP ${res.status}): ${shortErr}`);
+
+        const data = await res.json();
+        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!raw) return null;
+        const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        if (model !== state.geminiModel) {
+          state.geminiModel = model;
+          safeStorage.set('speaklive_gemini_model', model);
+          updateAiModeNotice();
+        }
+        return JSON.parse(cleaned);
+      } catch (err) {
+        const msg = err && err.name === 'AbortError'
+          ? '⏱️ Gemini 응답 시간 초과 (12초) — 내장 자유 대화로 이어가요'
+          : '⚠️ Gemini 연결 실패 — 내장 자유 대화로 이어가요';
+        showMotivationToast(msg);
         return null;
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
       }
-      const data = await res.json();
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!raw) return null;
-      const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
-      return JSON.parse(cleaned);
-    } catch (err) {
-      const msg = err && err.name === 'AbortError'
-        ? '⏱️ Gemini 응답 시간 초과 (12초) — 기본 튜터로 자동 전환했어요'
-        : '⚠️ Gemini 연결 실패 — 기본 튜터로 자동 전환했어요';
-      showMotivationToast(msg);
-      return null;
-    } finally {
-      if (timeoutId) clearTimeout(timeoutId);
     }
+
+    if (lastStatus) {
+      showMotivationToast(`⚠️ Gemini 오류 (HTTP ${lastStatus}): ${lastErrMsg}`);
+    }
+    return null;
   }
 
   function appendChatMessage(sender, enText, koText, feedback) {
@@ -1625,9 +1835,41 @@ Reply strictly in raw JSON (no markdown fences) with keys:
     enterClassroom();
   }
 
+  function startFreeTalkSession() {
+    const tutor = getCurrentTutor();
+    state.customTopic = {
+      id: 'free-talk',
+      icon: '💬',
+      title: '자유 프리토킹 (무제한)',
+      enTitle: 'Open Everyday Free-Talk',
+      desc: '정해진 대본 없이 미국 원어민 튜터와 자유롭게 대화하기',
+      keyExpressions: [
+        { en: 'How has your day been so far?', ko: '오늘 하루 지금까지 어땠어요?' },
+        { en: 'By the way, what do you think about ...?', ko: '그런데 ...에 대해 어떻게 생각해요?' },
+        { en: 'That sounds awesome! Tell me more.', ko: '정말 멋지네요! 더 들려주세요.' }
+      ],
+      turns: [
+        {
+          tutorEn: `Hey! I'm ${tutor.name}! We can talk about anything you want today—your day, hobbies, travel, or ask me any question in English! What's on your mind?`,
+          tutorKo: `안녕! 나는 ${tutor.name}야! 오늘은 정해진 대본 없이 네 하루, 취미, 여행, 궁금한 질문 뭐든 영어로 편하게 이야기해 보자! 무슨 이야기부터 해볼까?`,
+          hints: [
+            { en: 'Hi! How are you doing today? Where are you from?', ko: '안녕! 오늘 어때? 어디 출신이야?' },
+            { en: "Today was pretty busy, so I'm happy to chat in English!", ko: '오늘 꽤 바빠서 영어로 수다 떨게 돼서 좋아!' },
+            { en: 'Can we talk about delicious food or travel?', ko: '맛있는 음식이나 여행 이야기를 해볼까요?' }
+          ]
+        }
+      ]
+    };
+    enterClassroom();
+  }
+
   $('btnStartCall').addEventListener('click', () => { state.customTopic = null; enterClassroom(); });
   const btnHeroStart = $('btnHeroStart');
   if (btnHeroStart) btnHeroStart.addEventListener('click', () => { state.customTopic = null; enterClassroom(); });
+  const btnHeroFreeTalk = $('btnHeroFreeTalk');
+  if (btnHeroFreeTalk) btnHeroFreeTalk.addEventListener('click', startFreeTalkSession);
+  const btnSendSttNow = $('btnSendSttNow');
+  if (btnSendSttNow) btnSendSttNow.addEventListener('click', flushSttTranscript);
 
   const customScenarioForm = $('customScenarioForm');
   if (customScenarioForm) {
