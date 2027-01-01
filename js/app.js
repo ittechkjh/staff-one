@@ -192,21 +192,22 @@
     if (elTotalTok) elTotalTok.textContent = u.totalTokens.toLocaleString();
     if (elBreak) elBreak.textContent = `오늘 입력 ${u.todayInputTokens.toLocaleString()} · 출력 ${u.todayOutputTokens.toLocaleString()} 토큰`;
 
-    // Google AI Studio 무료 티어 참고 일일 한도(약 250회 기준 시각화)
-    const pct = Math.min(100, Math.round((u.todayReq / 250) * 100));
-    if (elQuota) elQuota.textContent = `일일 무료 참고(250회) ${pct}%`;
+    // 모델별 Google AI Studio 무료 티어 일일 참고치 (앱 자체 제한 없음)
+    const refLimit = /lite/i.test(state.geminiModel) ? 1000 : 250;
+    const pct = Math.min(100, Math.round((u.todayReq / refLimit) * 100));
+    if (elQuota) elQuota.textContent = `앱 제한 없음 · 무료 참고(${refLimit.toLocaleString()}회) ${pct}%`;
     if (elBar) elBar.style.width = `${pct}%`;
   }
 
   const ALLOWED_GEMINI_MODELS = [
-    'gemini-2.5-flash',
     'gemini-2.5-flash-lite',
+    'gemini-2.5-flash',
     'gemini-4-hydrogen',
     'gemini-3.8-flash',
     'gemini-3.5-flash-lite'
   ];
-  const savedGeminiModel = safeStorage.get('speaklive_gemini_model', 'gemini-2.5-flash');
-  const initialGeminiModel = ALLOWED_GEMINI_MODELS.includes(savedGeminiModel) ? savedGeminiModel : 'gemini-2.5-flash';
+  const savedGeminiModel = safeStorage.get('speaklive_gemini_model', 'gemini-2.5-flash-lite');
+  const initialGeminiModel = ALLOWED_GEMINI_MODELS.includes(savedGeminiModel) ? savedGeminiModel : 'gemini-2.5-flash-lite';
 
   const state = {
     profileId: initialProfileId,
@@ -250,6 +251,10 @@
     weeklySentences: initialProgress.weekly,
     handsFreeMode: false,
     subwayMode: false,
+    aiAudioMode: false,
+    aiAudioRecorder: null,
+    aiAudioStream: null,
+    aiAudioChunks: [],
     reverseRoleplay: false,
     hintStep: 3,
     currentTurnHints: [],
@@ -828,7 +833,7 @@
     rec.lang = 'en-US';
     rec.continuous = true;
     rec.interimResults = true;
-    rec.maxAlternatives = 1;
+    rec.maxAlternatives = 5;
 
     rec.onstart = () => {
       state.isListening = true;
@@ -844,8 +849,16 @@
       let finalChunk = '';
       let interimChunk = '';
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        const seg = e.results[i][0].transcript;
-        if (e.results[i].isFinal) finalChunk += `${seg} `;
+        const resList = e.results[i];
+        // Pick highest-confidence clean English alternative among up to 5 candidates
+        let best = resList[0];
+        for (let a = 1; a < resList.length; a++) {
+          if ((resList[a].confidence || 0) > (best.confidence || 0) && /[a-zA-Z]/.test(resList[a].transcript)) {
+            best = resList[a];
+          }
+        }
+        const seg = best ? best.transcript : '';
+        if (resList.isFinal) finalChunk += `${seg} `;
         else interimChunk += seg;
       }
       if (finalChunk) state.sttBufferFinal = `${state.sttBufferFinal} ${finalChunk}`.trim();
@@ -907,7 +920,191 @@
     updateLiveSttBar(false);
   }
 
+  // ==================== GEMINI NATIVE AUDIO DIRECT RECOGNITION (HIGH ACCURACY) ====================
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const res = String(reader.result || '');
+        const idx = res.indexOf(',');
+        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  async function toggleAiAudioRecording() {
+    if (state.aiAudioRecorder && state.aiAudioRecorder.state === 'recording') {
+      state.aiAudioRecorder.stop();
+      return;
+    }
+    if (!state.geminiApiKey) {
+      showMotivationToast('✨ AI 고정밀 음성은 ⚙️ 설정에서 Gemini API 키를 먼저 입력해야 사용할 수 있어요!');
+      return;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      showMotivationToast('⚠️ 이 브라우저는 오디오 녹음을 지원하지 않아요.');
+      return;
+    }
+
+    try {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      clearTimeout(state.handsFreeTimer);
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+      state.aiAudioStream = stream;
+      state.aiAudioRecorder = recorder;
+      state.aiAudioChunks = [];
+      state.isListening = true;
+      btnSpeakMic.classList.add('listening');
+      micLiveIndicator.classList.add('listening');
+      micBtnLabel.textContent = '전송하기';
+      updateLiveSttBar(true, '✨ AI 고정밀 음성 녹음 중... 말 끝나면 [지금 전송] 또는 마이크 버튼을 누르세요!');
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) state.aiAudioChunks.push(e.data);
+      };
+
+      recorder.onstop = async () => {
+        if (state.aiAudioStream) {
+          state.aiAudioStream.getTracks().forEach((t) => t.stop());
+          state.aiAudioStream = null;
+        }
+        state.aiAudioRecorder = null;
+        stopListeningUI();
+
+        const blob = new Blob(state.aiAudioChunks, { type: recorder.mimeType || 'audio/webm' });
+        state.aiAudioChunks = [];
+        if (blob.size < 800) {
+          showMotivationToast('🎙️ 음성이 너무 짧아요. 한 문장 이상 말씀해 보세요!');
+          return;
+        }
+        await sendAudioDirectlyToGemini(blob);
+      };
+
+      recorder.start();
+    } catch {
+      stopListeningUI();
+      showMotivationToast('🎙️ 마이크 권한을 허용해 주세요!');
+    }
+  }
+
+  async function sendAudioDirectlyToGemini(audioBlob) {
+    if (state.isProcessingTurn || classroomView.classList.contains('hidden')) return;
+    state.isProcessingTurn = true;
+    const mySession = state.sessionId;
+    tutorStatusText.textContent = '✨ AI가 목소리 분석 중...';
+
+    try {
+      const b64 = await blobToBase64(audioBlob);
+      const cleanMime = (audioBlob.type || 'audio/webm').split(';')[0];
+      const topic = getCurrentTopic();
+      const lvl = getCurrentLevelObj();
+      const recentHistory = state.conversationHistory
+        .slice(-6)
+        .map((m) => `${m.role === 'tutor' ? 'T' : 'S'}: ${m.text}`)
+        .join('\n');
+
+      const prompt = `Listen to the Korean student's English audio carefully (even with Korean accent).
+Role: ${getCurrentTutor().name} (US English tutor). Level: ${lvl.label}. Topic: "${topic.enTitle}".
+History:
+${recentHistory || '(start)'}
+1) Transcribe what the student said in "heard" (accurate English).
+2) If they asked a question, answer it directly first, then continue naturally in 1-2 short US English sentences in "en".
+3) Return raw JSON only: {"heard":"...","en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"en":"...","ko":"..."}]}`;
+
+      const model = ALLOWED_GEMINI_MODELS.includes(state.geminiModel) && /^gemini-2\.5/i.test(state.geminiModel)
+        ? state.geminiModel
+        : 'gemini-2.5-flash-lite';
+      const t0 = performance.now();
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { inlineData: { mimeType: cleanMime, data: b64 } },
+                { text: prompt }
+              ]
+            }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              temperature: 0.5,
+              maxOutputTokens: 320,
+              thinkingConfig: { thinkingBudget: 0 }
+            }
+          })
+        }
+      );
+
+      if (state.sessionId !== mySession) return;
+      if (!res.ok) {
+        showMotivationToast(`⚠️ AI 음성 인식 오류 (HTTP ${res.status}) — 일반 마이크 모드로 시도해 주세요`);
+        state.isProcessingTurn = false;
+        return;
+      }
+
+      const data = await res.json();
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!raw) {
+        state.isProcessingTurn = false;
+        return;
+      }
+      state.lastLatencyMs = Math.round(performance.now() - t0);
+      recordGeminiUsage(data?.usageMetadata, prompt.length + 300, raw.length);
+      const parsed = JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim());
+
+      const heard = String(parsed.heard || '').trim();
+      const en = String(parsed.en || '').trim();
+      const ko = String(parsed.ko || '').trim();
+
+      if (heard) {
+        const wc = heard.split(/\s+/).filter(Boolean).length;
+        state.totalUserTurns++;
+        state.totalWordsSpoken += wc;
+        state.dailySentences++;
+        state.weeklySentences++;
+        const p = getProfilePrefix(state.profileId);
+        safeStorage.set(`${p}daily_sentences`, state.dailySentences);
+        safeStorage.set(`${p}weekly_sentences`, state.weeklySentences);
+        safeStorage.set(`${p}last_day`, getTodayKey());
+        updateDailyStreakUI();
+        updateMissionProgress(wc);
+        const fb = analyzeUserEnglish(heard);
+        appendChatMessage('user', heard, null, fb);
+        state.conversationHistory.push({ role: 'user', text: heard });
+      }
+
+      if (en) {
+        state.turnIndex++;
+        turnCounter.textContent = `AI고정밀 ${state.totalUserTurns}턴`;
+        state.lastTutorEn = en;
+        state.lastTutorKo = ko;
+        updateSubtitles();
+        appendChatMessage('tutor', en, ko);
+        state.conversationHistory.push({ role: 'tutor', text: en });
+        renderHints(parsed.hints || []);
+        speakEnglish(en);
+      }
+    } catch {
+      showMotivationToast('⚠️ AI 오디오 처리 중 오류가 발생했어요. 다시 시도해 주세요.');
+    } finally {
+      state.isProcessingTurn = false;
+    }
+  }
+
   function toggleVoiceInput() {
+    if (state.aiAudioMode && state.geminiApiKey) {
+      toggleAiAudioRecording();
+      return;
+    }
     if (!state.recognition) {
       showMotivationToast('🎙️ 이 브라우저는 음성 인식을 지원하지 않아요. 크롬/사파리에서 열거나 텍스트로 입력해 보세요!');
       userTextInput.focus();
@@ -1848,12 +2045,14 @@ Return raw JSON only: {"en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"
     const btnHF = $('btnModeHandsFree');
     const btnSub = $('btnModeSubway');
     const btnRev = $('btnModeReverse');
+    const btnAiAud = $('btnModeAiAudio');
     if (chkHF) chkHF.checked = state.handsFreeMode;
     if (chkSub) chkSub.checked = state.subwayMode;
     if (chkRev) chkRev.checked = state.reverseRoleplay;
     if (btnHF) btnHF.classList.toggle('active', state.handsFreeMode);
     if (btnSub) btnSub.classList.toggle('active', state.subwayMode);
     if (btnRev) btnRev.classList.toggle('active', state.reverseRoleplay);
+    if (btnAiAud) btnAiAud.classList.toggle('active', state.aiAudioMode);
   }
 
   function startCustomRoleplay() {
@@ -1946,7 +2145,26 @@ Return raw JSON only: {"en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"
   const btnHeroFreeTalk = $('btnHeroFreeTalk');
   if (btnHeroFreeTalk) btnHeroFreeTalk.addEventListener('click', startFreeTalkSession);
   const btnSendSttNow = $('btnSendSttNow');
-  if (btnSendSttNow) btnSendSttNow.addEventListener('click', flushSttTranscript);
+  if (btnSendSttNow) btnSendSttNow.addEventListener('click', () => {
+    if (state.aiAudioRecorder && state.aiAudioRecorder.state === 'recording') {
+      state.aiAudioRecorder.stop();
+    } else {
+      flushSttTranscript();
+    }
+  });
+
+  const btnModeAiAudio = $('btnModeAiAudio');
+  if (btnModeAiAudio) btnModeAiAudio.addEventListener('click', () => {
+    if (!state.geminiApiKey) {
+      showMotivationToast('✨ AI 고정밀 음성은 ⚙️ 설정에서 Gemini API 키를 넣으면 켜져요!');
+      return;
+    }
+    state.aiAudioMode = !state.aiAudioMode;
+    syncModeButtonsUI();
+    showMotivationToast(state.aiAudioMode
+      ? '✨ AI 고정밀 음성 ON — Gemini가 내 목소리를 직접 들어 인식률이 대폭 올라가요!'
+      : '✨ AI 고정밀 음성 OFF (브라우저 기본 음성 인식)');
+  });
 
   const customScenarioForm = $('customScenarioForm');
   if (customScenarioForm) {
@@ -2144,6 +2362,68 @@ Return raw JSON only: {"en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"
     updateApiUsageUI();
     settingsModal.classList.remove('hidden');
   });
+  const btnTestApiConn = $('btnTestApiConn');
+  if (btnTestApiConn) {
+    btnTestApiConn.addEventListener('click', async () => {
+      const key = geminiKeyInput.value.trim();
+      const chosenModel = geminiModelSelect ? geminiModelSelect.value : state.geminiModel;
+      if (!key) {
+        showMotivationToast('⚠️ 먼저 Google Gemini API 키를 입력해 주세요!');
+        return;
+      }
+      btnTestApiConn.textContent = '테스트 중...';
+      btnTestApiConn.disabled = true;
+      const t0 = performance.now();
+      try {
+        const tryList = [chosenModel, 'gemini-2.5-flash-lite', 'gemini-2.5-flash']
+          .filter((m, idx, arr) => arr.indexOf(m) === idx);
+        let okModel = null;
+        let lastStatus = 0;
+        for (const m of tryList) {
+          const r = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: 'Say OK' }] }],
+                generationConfig: { maxOutputTokens: 8, ...(/^gemini-2\.5-flash/i.test(m) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) }
+              })
+            }
+          );
+          if (r.ok) {
+            okModel = m;
+            const d = await r.json();
+            recordGeminiUsage(d?.usageMetadata, 6, 2);
+            break;
+          }
+          lastStatus = r.status;
+          if (r.status !== 404) break;
+        }
+        const sec = ((performance.now() - t0) / 1000).toFixed(1);
+        if (okModel) {
+          state.geminiApiKey = key;
+          state.geminiModel = okModel;
+          safeStorage.set('speaklive_gemini_key', key);
+          safeStorage.set('speaklive_gemini_model', okModel);
+          if (geminiModelSelect) geminiModelSelect.value = okModel;
+          updateAiModeNotice();
+          updateApiUsageUI();
+          showMotivationToast(okModel === chosenModel
+            ? `✅ 연결 성공! (${okModel} · ⚡ ${sec}초)`
+            : `✅ ${chosenModel} 미지원 → 가장 빠른 ${okModel}로 자동 연결! (⚡ ${sec}초)`);
+        } else {
+          showMotivationToast(`❌ 연결 실패 (HTTP ${lastStatus}) — API 키가 올바른지 확인해 주세요.`);
+        }
+      } catch {
+        showMotivationToast('❌ 네트워크 오류 — 인터넷 연결을 확인해 주세요.');
+      } finally {
+        btnTestApiConn.textContent = '🔌 연결 테스트';
+        btnTestApiConn.disabled = false;
+      }
+    });
+  }
+
   const btnResetApiUsage = $('btnResetApiUsage');
   if (btnResetApiUsage) {
     btnResetApiUsage.addEventListener('click', () => {
