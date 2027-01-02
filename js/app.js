@@ -962,6 +962,9 @@
     if (!AudioCtx) return;
     try {
       const ctx = new AudioCtx();
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
       state.micAudioCtx = ctx;
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
@@ -1043,11 +1046,12 @@
       state.aiAudioStream = stream;
       state.aiAudioRecorder = recorder;
       state.aiAudioChunks = [];
+      state.aiRecordStartTime = performance.now();
       state.isListening = true;
       btnSpeakMic.classList.add('listening');
       micLiveIndicator.classList.add('listening');
-      micBtnLabel.textContent = '전송하기';
-      updateLiveSttBar(true, '✨ AI 고정밀 음성 듣는 중... 영어로 말씀하시면 끝나자마자 자동 인식해요!');
+      micBtnLabel.textContent = '말 끝남 · 전송';
+      updateLiveSttBar(true, '✨ 듣는 중... 영어로 말씀 후 [지금 전송]을 누르거나 2.3초 기다려 주세요');
 
       startMicMeterWithVAD(stream, () => {
         if (state.aiAudioRecorder && state.aiAudioRecorder.state === 'recording') {
@@ -1061,6 +1065,7 @@
 
       recorder.onstop = async () => {
         stopMicMeter();
+        const recSec = ((performance.now() - (state.aiRecordStartTime || performance.now())) / 1000).toFixed(1);
         if (state.aiAudioStream) {
           state.aiAudioStream.getTracks().forEach((t) => t.stop());
           state.aiAudioStream = null;
@@ -1070,14 +1075,17 @@
 
         const blob = new Blob(state.aiAudioChunks, { type: recorder.mimeType || 'audio/webm' });
         state.aiAudioChunks = [];
-        if (blob.size < 800) {
-          showMotivationToast('🎙️ 음성이 너무 짧아요. 마이크 가까이에서 한 문장 말씀해 보세요!');
+        if (blob.size < 400) {
+          showMotivationToast('🎙️ 녹음된 소리가 없어요. 마이크 권한과 볼륨을 확인해 주세요!');
           return;
         }
+        updateLiveSttBar(true, `✨ ${recSec}초 음성 분석 중...`);
         await sendAudioDirectlyToGemini(blob);
+        updateLiveSttBar(false);
       };
 
-      recorder.start();
+      // 250ms timeslice ensures Android Chrome / Safari always flush audio chunks reliably
+      recorder.start(250);
     } catch {
       stopMicMeter();
       stopListeningUI();
@@ -1202,7 +1210,7 @@ TASK:
               generationConfig: {
                 responseMimeType: 'application/json',
                 temperature: 0.2,
-                maxOutputTokens: 320,
+                maxOutputTokens: 1024,
                 thinkingConfig: { thinkingBudget: 0 }
               }
             })
@@ -1213,8 +1221,13 @@ TASK:
       }
 
       if (state.sessionId !== mySession) return;
-      if (!res.ok) {
-        showMotivationToast(`⚠️ AI 음성 인식 오류 (HTTP ${res.status}) — 일반 마이크 모드로 시도해 주세요`);
+      if (!res || !res.ok) {
+        let errDetail = '';
+        try {
+          const ej = await res.json();
+          errDetail = ej?.error?.message ? `: ${String(ej.error.message).slice(0, 50)}` : '';
+        } catch { /* ignore */ }
+        showMotivationToast(`⚠️ AI 음성 오류 (HTTP ${res ? res.status : 'NET'}${errDetail})`);
         state.isProcessingTurn = false;
         return;
       }
@@ -1222,16 +1235,33 @@ TASK:
       const data = await res.json();
       const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!raw) {
+        showMotivationToast('⚠️ 음성이 비어 있거나 인식되지 않았어요. 조금 더 크게 말씀해 보세요!');
         state.isProcessingTurn = false;
         return;
       }
       state.lastLatencyMs = Math.round(performance.now() - t0);
       recordGeminiUsage(data?.usageMetadata, prompt.length + 300, raw.length);
-      const parsed = JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim());
+      const cleaned = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+      let parsed;
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch {
+        // Recover partial JSON if needed
+        const mHeard = cleaned.match(/"heard"\s*:\s*"([^"]+)"/);
+        const mEn = cleaned.match(/"en"\s*:\s*"([^"]+)"/);
+        const mKo = cleaned.match(/"ko"\s*:\s*"([^"]+)"/);
+        parsed = { heard: mHeard?.[1] || '', en: mEn?.[1] || '', ko: mKo?.[1] || '', hints: [] };
+      }
 
       const heard = String(parsed.heard || '').trim();
       const en = String(parsed.en || '').trim();
       const ko = String(parsed.ko || '').trim();
+
+      if (!heard && !en) {
+        showMotivationToast('🎙️ 목소리가 잘 안 들렸어요. 마이크 가까이에서 한 문장 말씀해 주세요!');
+        state.isProcessingTurn = false;
+        return;
+      }
 
       if (heard) {
         const wc = heard.split(/\s+/).filter(Boolean).length;
@@ -1970,7 +2000,7 @@ Return raw JSON only: {"en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"
         const genConfig = {
           responseMimeType: 'application/json',
           temperature: 0.6,
-          maxOutputTokens: 280
+          maxOutputTokens: 1024
         };
         // gemini-2.5-flash 계열은 기본 사고(Thinking) 모드 때문에 3~5초 느려지므로 실시간 회화에서는 OFF(0) 처리!
         if (/^gemini-2\.5-flash/i.test(model)) {
