@@ -956,6 +956,26 @@
     if (fill) fill.style.width = '8%';
   }
 
+  function playStartBeep(freq = 880, durMs = 65) {
+    if (state.subwayMode) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    try {
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durMs / 1000);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + durMs / 1000);
+      setTimeout(() => { try { ctx.close(); } catch { /* ignore */ } }, durMs + 80);
+    } catch { /* ignore */ }
+  }
+
   function startMicMeterWithVAD(stream, onAutoSilenceStop) {
     stopMicMeter();
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -991,13 +1011,13 @@
         const pct = Math.min(100, Math.max(8, Math.round(rms * 420)));
         if (fill) fill.style.width = `${pct}%`;
 
-        // Auto-detect speech end (after speaking, 2.3s silence -> auto send!)
-        if (rms > 0.022) {
+        // Allow natural mid-sentence thinking pauses (3.5s silence after speech -> auto send)
+        if (rms > 0.025) {
           heardSpeech = true;
           silenceStart = 0;
         } else if (heardSpeech) {
           if (!silenceStart) silenceStart = performance.now();
-          else if (performance.now() - silenceStart > 2300) {
+          else if (performance.now() - silenceStart > 3500) {
             stopMicMeter();
             if (onAutoSilenceStop) onAutoSilenceStop();
             return;
@@ -1029,8 +1049,11 @@
     try {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       clearTimeout(state.handsFreeTimer);
+      // Wait 180ms after cancelling TTS so speaker echo does not bleed into the microphone
+      await new Promise((r) => setTimeout(r, 180));
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
+          channelCount: 1,
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true
@@ -1051,7 +1074,8 @@
       btnSpeakMic.classList.add('listening');
       micLiveIndicator.classList.add('listening');
       micBtnLabel.textContent = '말 끝남 · 전송';
-      updateLiveSttBar(true, '✨ 듣는 중... 영어로 말씀 후 [지금 전송]을 누르거나 2.3초 기다려 주세요');
+      playStartBeep(880, 60);
+      updateLiveSttBar(true, '✨ 삐 소리 후 천천히 말하고 [지금 전송]을 누르세요 (3.5초 대기 자동전송)');
 
       startMicMeterWithVAD(stream, () => {
         if (state.aiAudioRecorder && state.aiAudioRecorder.state === 'recording') {
@@ -1110,18 +1134,26 @@
       const offline = new OfflineCtx(1, targetLen, targetRate);
       const src = offline.createBufferSource();
       src.buffer = decoded;
-      src.connect(offline.destination);
+      // 85Hz high-pass filter removes low-frequency room hum, fan noise & phone handling rumble
+      const hp = offline.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 85;
+      src.connect(hp);
+      hp.connect(offline.destination);
       src.start(0);
       const rendered = await offline.startRendering();
       const samples = rendered.getChannelData(0);
 
-      // Peak volume normalization (boosts quiet phone mics cleanly without clipping)
+      // Detect silence/empty mic before sending to Gemini (prevents hallucinated English!)
       let maxAbs = 0;
       for (let i = 0; i < samples.length; i++) {
         const a = Math.abs(samples[i]);
         if (a > maxAbs) maxAbs = a;
       }
-      const gain = maxAbs > 0.005 ? Math.min(8.0, 0.9 / maxAbs) : 1.0;
+      if (maxAbs < 0.008) {
+        return null; // Too quiet / silent mic
+      }
+      const gain = Math.min(6.0, 0.88 / maxAbs);
 
       // Write standard 44-byte PCM WAV header + Int16 samples
       const wavBuffer = new ArrayBuffer(44 + samples.length * 2);
@@ -1167,6 +1199,11 @@
 
     try {
       const cleanBlob = await convertToNormalized16kWav(audioBlob);
+      if (cleanBlob === null) {
+        showMotivationToast('🎙️ 마이크에 목소리가 거의 안 들어왔어요! 조금 더 크게 가까이서 말씀해 주세요.');
+        state.isProcessingTurn = false;
+        return;
+      }
       const b64 = await blobToBase64(cleanBlob);
       const rawMime = (cleanBlob.type || 'audio/wav').split(';')[0].trim();
       const cleanMime = /^(audio\/wav|audio\/webm|audio\/mp4|audio\/ogg|audio\/mpeg)$/i.test(rawMime)
@@ -1179,16 +1216,17 @@
         .map((m) => `${m.role === 'tutor' ? 'T' : 'S'}: ${m.text}`)
         .join('\n');
 
-      const prompt = `You are ${getCurrentTutor().name}, an expert US English tutor with native-level understanding of Korean-accented English.
+      const prompt = `You are ${getCurrentTutor().name}, an expert US English tutor who is a specialist in understanding Korean-accented English speech.
 Level: ${lvl.label}. Topic: "${topic.enTitle}".
 Tutor just asked: "${state.lastTutorEn}"
 Recent history:
 ${recentHistory || '(start)'}
 
-TASK:
-1) Transcribe the student's spoken English audio accurately in "heard" (account for Korean accent/pronunciation, e.g. R/L, F/P, V/B, Z/J, and use the conversation context above).
-2) If the student asked a question, answer it directly first, then continue naturally in 1-2 short US English sentences in "en".
-3) Return raw JSON only: {"heard":"...","en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"en":"...","ko":"..."}]}`;
+CRITICAL SPEECH RECOGNITION RULES:
+1) Listen VERY carefully to the audio. Account for Korean English pronunciation patterns (R/L, F/P, V/B, Z/J, TH/S, added final vowels) and use the Tutor's question above to disambiguate words (e.g. "copy"->"coffee" in a cafe, "lice"->"rice" for food, "pork"->"park" for weekend).
+2) ANTI-HALLUCINATION: If the audio contains ONLY background noise, silence, or unintelligible mumble with NO real speech, return {"heard":"","en":"","ko":"","hints":[]}. NEVER invent a sentence the student did not say.
+3) If the student spoke, put their exact intended English in "heard", answer any question they asked directly first in "en" (1-2 natural US English sentences), provide natural Korean in "ko", and 2 helpful "hints".
+Return raw JSON only: {"heard":"...","en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"en":"...","ko":"..."}]}`;
 
       // Use the user's active working model first, then standard Gemini Flash fallbacks
       const audioModels = [state.geminiModel, 'gemini-2.5-flash', 'gemini-2.5-flash-lite']
