@@ -1190,34 +1190,41 @@ TASK:
 2) If the student asked a question, answer it directly first, then continue naturally in 1-2 short US English sentences in "en".
 3) Return raw JSON only: {"heard":"...","en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"en":"...","ko":"..."}]}`;
 
-      // gemini-2.5-flash gives noticeably higher Korean-accented English ASR accuracy than flash-lite!
-      const audioModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+      // Use the user's active working model first, then standard Gemini Flash fallbacks
+      const audioModels = [state.geminiModel, 'gemini-2.5-flash', 'gemini-2.5-flash-lite']
+        .filter((m, idx, arr) => m && arr.indexOf(m) === idx);
       const t0 = performance.now();
       let res = null;
       for (const model of audioModels) {
-        res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { inlineData: { mimeType: cleanMime, data: b64 } },
-                  { text: prompt }
-                ]
-              }],
-              generationConfig: {
-                responseMimeType: 'application/json',
-                temperature: 0.2,
-                maxOutputTokens: 1024,
-                thinkingConfig: { thinkingBudget: 0 }
-              }
-            })
-          }
-        );
-        if (res.ok) break;
-        if (res.status !== 404 && res.status !== 429) break;
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const tid = ctrl ? setTimeout(() => ctrl.abort(), 14000) : null;
+        try {
+          res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: ctrl ? ctrl.signal : undefined,
+              body: JSON.stringify({
+                contents: [{
+                  parts: [
+                    { inlineData: { mimeType: cleanMime, data: b64 } },
+                    { text: prompt }
+                  ]
+                }],
+                generationConfig: {
+                  responseMimeType: 'application/json',
+                  temperature: 0.2,
+                  maxOutputTokens: 1024
+                }
+              })
+            }
+          );
+        } finally {
+          if (tid) clearTimeout(tid);
+        }
+        if (res && res.ok) break;
+        if (res && res.status !== 404 && res.status !== 429 && res.status !== 400) break;
       }
 
       if (state.sessionId !== mySession) return;
@@ -2002,10 +2009,6 @@ Return raw JSON only: {"en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"
           temperature: 0.6,
           maxOutputTokens: 1024
         };
-        // gemini-2.5-flash 계열은 기본 사고(Thinking) 모드 때문에 3~5초 느려지므로 실시간 회화에서는 OFF(0) 처리!
-        if (/^gemini-2\.5-flash/i.test(model)) {
-          genConfig.thinkingConfig = { thinkingBudget: 0 };
-        }
 
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(state.geminiApiKey)}`,
@@ -2584,60 +2587,132 @@ Return raw JSON only: {"en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"
     settingsModal.classList.remove('hidden');
   });
   const btnTestApiConn = $('btnTestApiConn');
+  const apiTestResult = $('apiTestResult');
+  function showInlineApiResult(ok, msg) {
+    if (apiTestResult) {
+      apiTestResult.className = `api-test-result ${ok ? 'ok' : 'err'}`;
+      apiTestResult.textContent = msg;
+      apiTestResult.classList.remove('hidden');
+    }
+    showMotivationToast(msg);
+  }
+
   if (btnTestApiConn) {
     btnTestApiConn.addEventListener('click', async () => {
       const key = geminiKeyInput.value.trim();
       const chosenModel = geminiModelSelect ? geminiModelSelect.value : state.geminiModel;
       if (!key) {
-        showMotivationToast('⚠️ 먼저 Google Gemini API 키를 입력해 주세요!');
+        showInlineApiResult(false, '⚠️ 먼저 Google Gemini API 키를 입력해 주세요!');
         return;
       }
-      btnTestApiConn.textContent = '테스트 중...';
+      btnTestApiConn.textContent = '확인 중...';
       btnTestApiConn.disabled = true;
+      if (apiTestResult) apiTestResult.classList.add('hidden');
       const t0 = performance.now();
+
       try {
-        const tryList = [chosenModel, 'gemini-2.5-flash-lite', 'gemini-2.5-flash']
-          .filter((m, idx, arr) => arr.indexOf(m) === idx);
+        // Step 1: Query Google AI Studio for the actual live models available on this API key (8s timeout)
+        const listCtrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const listTid = listCtrl ? setTimeout(() => listCtrl.abort(), 8000) : null;
+        let discoveredModels = [];
+        try {
+          const listRes = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`,
+            { signal: listCtrl ? listCtrl.signal : undefined }
+          );
+          if (listRes.ok) {
+            const listData = await listRes.json();
+            discoveredModels = (listData.models || [])
+              .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+              .map((m) => String(m.name || '').replace(/^models\//, ''))
+              .filter((n) => /gemini/i.test(n) && !/embedding|imagen|veo|tts|robotics/i.test(n));
+          } else if (listRes.status === 400 || listRes.status === 403) {
+            let reason = listRes.statusText || '인증 오류';
+            try {
+              const ej = await listRes.json();
+              if (ej?.error?.message) reason = String(ej.error.message).slice(0, 80);
+            } catch { /* ignore */ }
+            showInlineApiResult(false, `❌ API 키 오류 (HTTP ${listRes.status}): ${reason}`);
+            return;
+          }
+        } finally {
+          if (listTid) clearTimeout(listTid);
+        }
+
+        // Prioritize fast flash models from discovered list
+        const fastDiscovered = discoveredModels
+          .filter((n) => /flash/i.test(n))
+          .sort((a, b) => (a.includes('lite') ? -1 : 0) - (b.includes('lite') ? -1 : 0));
+
+        const tryList = [chosenModel, ...fastDiscovered, 'gemini-2.5-flash-lite', 'gemini-2.5-flash', ...discoveredModels]
+          .filter((m, idx, arr) => m && arr.indexOf(m) === idx)
+          .slice(0, 5);
+
         let okModel = null;
         let lastStatus = 0;
+        let lastReason = '';
+
         for (const m of tryList) {
-          const r = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`,
-            {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: 'Say OK' }] }],
-                generationConfig: { maxOutputTokens: 8, ...(/^gemini-2\.5-flash/i.test(m) ? { thinkingConfig: { thinkingBudget: 0 } } : {}) }
-              })
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const tid = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+          try {
+            const r = await fetch(
+              `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key)}`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                signal: ctrl ? ctrl.signal : undefined,
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: 'Say OK' }] }],
+                  generationConfig: { maxOutputTokens: 16 }
+                })
+              }
+            );
+            if (r.ok) {
+              okModel = m;
+              const d = await r.json();
+              recordGeminiUsage(d?.usageMetadata, 6, 2);
+              break;
             }
-          );
-          if (r.ok) {
-            okModel = m;
-            const d = await r.json();
-            recordGeminiUsage(d?.usageMetadata, 6, 2);
-            break;
+            lastStatus = r.status;
+            try {
+              const ej = await r.json();
+              if (ej?.error?.message) lastReason = String(ej.error.message).slice(0, 70);
+            } catch { /* ignore */ }
+            if (r.status !== 404 && r.status !== 400) break;
+          } finally {
+            if (tid) clearTimeout(tid);
           }
-          lastStatus = r.status;
-          if (r.status !== 404) break;
         }
+
         const sec = ((performance.now() - t0) / 1000).toFixed(1);
         if (okModel) {
+          if (!ALLOWED_GEMINI_MODELS.includes(okModel)) ALLOWED_GEMINI_MODELS.unshift(okModel);
+          if (geminiModelSelect && !Array.from(geminiModelSelect.options).some((o) => o.value === okModel)) {
+            const opt = document.createElement('option');
+            opt.value = okModel;
+            opt.textContent = `${okModel} (자동 감지됨 ✓)`;
+            geminiModelSelect.insertBefore(opt, geminiModelSelect.firstChild);
+          }
           state.geminiApiKey = key;
           state.geminiModel = okModel;
+          state.aiAudioMode = true;
           safeStorage.set('speaklive_gemini_key', key);
           safeStorage.set('speaklive_gemini_model', okModel);
+          safeStorage.set('speaklive_ai_audio_mode', '1');
           if (geminiModelSelect) geminiModelSelect.value = okModel;
+          syncModeButtonsUI();
           updateAiModeNotice();
           updateApiUsageUI();
-          showMotivationToast(okModel === chosenModel
-            ? `✅ 연결 성공! (${okModel} · ⚡ ${sec}초)`
-            : `✅ ${chosenModel} 미지원 → 가장 빠른 ${okModel}로 자동 연결! (⚡ ${sec}초)`);
+          showInlineApiResult(true, `✅ 연결 성공! [${okModel}] (⚡ ${sec}초) · 이제 창을 닫고 바로 영어로 대화하세요!`);
         } else {
-          showMotivationToast(`❌ 연결 실패 (HTTP ${lastStatus}) — API 키가 올바른지 확인해 주세요.`);
+          showInlineApiResult(false, `❌ 연결 실패 (HTTP ${lastStatus || 'TIMEOUT'})${lastReason ? ': ' + lastReason : ''} — Google AI Studio에서 키를 다시 확인해 주세요.`);
         }
-      } catch {
-        showMotivationToast('❌ 네트워크 오류 — 인터넷 연결을 확인해 주세요.');
+      } catch (err) {
+        const msg = err && err.name === 'AbortError'
+          ? '⏱️ 응답 시간 초과 (8초) — 네트워크 상태를 확인해 주세요.'
+          : '❌ 네트워크 연결 오류 — 인터넷 연결을 확인해 주세요.';
+        showInlineApiResult(false, msg);
       } finally {
         btnTestApiConn.textContent = '🔌 연결 테스트';
         btnTestApiConn.disabled = false;

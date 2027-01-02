@@ -237,6 +237,27 @@ select:focus-visible {
   font-size: 13.5px;
 }
 
+.api-test-result {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 9px 12px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.api-test-result.ok {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
+.api-test-result.err {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
 .btn-usage-reset {
   background: #fff;
   border: 1px solid var(--border);
