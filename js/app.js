@@ -200,14 +200,16 @@
   }
 
   const ALLOWED_GEMINI_MODELS = [
-    'gemini-2.5-flash-lite',
-    'gemini-2.5-flash',
     'gemini-4-hydrogen',
     'gemini-3.8-flash',
     'gemini-3.5-flash-lite'
   ];
-  const savedGeminiModel = safeStorage.get('speaklive_gemini_model', 'gemini-2.5-flash-lite');
-  const initialGeminiModel = ALLOWED_GEMINI_MODELS.includes(savedGeminiModel) ? savedGeminiModel : 'gemini-2.5-flash-lite';
+  const savedGeminiModel = safeStorage.get('speaklive_gemini_model', 'gemini-4-hydrogen');
+  // Migrate retired gemini-2.x models automatically to working gemini-4-hydrogen
+  const initialGeminiModel = ALLOWED_GEMINI_MODELS.includes(savedGeminiModel) ? savedGeminiModel : 'gemini-4-hydrogen';
+  if (savedGeminiModel && !ALLOWED_GEMINI_MODELS.includes(savedGeminiModel)) {
+    safeStorage.set('speaklive_gemini_model', initialGeminiModel);
+  }
 
   const savedGeminiKey = safeStorage.get('speaklive_gemini_key', '');
   const savedAiAudioPref = safeStorage.get('speaklive_ai_audio_mode', '');
@@ -1228,12 +1230,14 @@ CRITICAL SPEECH RECOGNITION RULES:
 3) If the student spoke, put their exact intended English in "heard", answer any question they asked directly first in "en" (1-2 natural US English sentences), provide natural Korean in "ko", and 2 helpful "hints".
 Return raw JSON only: {"heard":"...","en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"en":"...","ko":"..."}]}`;
 
-      // Use the user's active working model first, then standard Gemini Flash fallbacks
-      const audioModels = [state.geminiModel, 'gemini-2.5-flash', 'gemini-2.5-flash-lite']
+      // Use the user's active working model first, then live 2027 Gemini fallbacks
+      const audioModels = [state.geminiModel, 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']
         .filter((m, idx, arr) => m && arr.indexOf(m) === idx);
       const t0 = performance.now();
       let res = null;
+      let usedModel = audioModels[0];
       for (const model of audioModels) {
+        usedModel = model;
         const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         const tid = ctrl ? setTimeout(() => ctrl.abort(), 14000) : null;
         try {
@@ -1261,7 +1265,14 @@ Return raw JSON only: {"heard":"...","en":"...","ko":"...","hints":[{"en":"...",
         } finally {
           if (tid) clearTimeout(tid);
         }
-        if (res && res.ok) break;
+        if (res && res.ok) {
+          if (usedModel !== state.geminiModel) {
+            state.geminiModel = usedModel;
+            safeStorage.set('speaklive_gemini_model', usedModel);
+            updateAiModeNotice();
+          }
+          break;
+        }
         if (res && res.status !== 404 && res.status !== 429 && res.status !== 400) break;
       }
 
@@ -2030,8 +2041,8 @@ Student: "${userText}"
 Rule: If student asked a question, answer it directly first, then continue naturally in 1-2 short US English sentences.
 Return raw JSON only: {"en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"en":"...","ko":"..."}]}`;
 
-    const primaryModel = ALLOWED_GEMINI_MODELS.includes(state.geminiModel) ? state.geminiModel : 'gemini-2.5-flash';
-    const candidateModels = [primaryModel, 'gemini-2.5-flash-lite', 'gemini-2.5-flash']
+    const primaryModel = ALLOWED_GEMINI_MODELS.includes(state.geminiModel) ? state.geminiModel : 'gemini-4-hydrogen';
+    const candidateModels = [primaryModel, 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite']
       .filter((m, idx, arr) => arr.indexOf(m) === idx);
 
     let lastStatus = 0;
@@ -2682,9 +2693,9 @@ Return raw JSON only: {"en":"...","ko":"...","hints":[{"en":"...","ko":"..."},{"
           .filter((n) => /flash/i.test(n))
           .sort((a, b) => (a.includes('lite') ? -1 : 0) - (b.includes('lite') ? -1 : 0));
 
-        const tryList = [chosenModel, ...fastDiscovered, 'gemini-2.5-flash-lite', 'gemini-2.5-flash', ...discoveredModels]
+        const tryList = [chosenModel, ...fastDiscovered, 'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', ...discoveredModels]
           .filter((m, idx, arr) => m && arr.indexOf(m) === idx)
-          .slice(0, 5);
+          .slice(0, 6);
 
         let okModel = null;
         let lastStatus = 0;
